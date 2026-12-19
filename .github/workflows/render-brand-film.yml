@@ -1,4 +1,4 @@
-name: Render Brand Film (75s Zariyah + Captions + Sidechain)
+name: Render Brand Film — Cobalt Press (Alexandria Font)
 
 on:
   workflow_dispatch:
@@ -31,15 +31,19 @@ jobs:
           npm install --no-audit --no-fund
           pip install --quiet numpy scipy pillow qrcode requests edge-tts
 
-      - name: Build assets, maps, photos, QR, Female VO, Captions & SFX
+      - name: Build assets, download Alexandria font, maps, photos, QR & audio
         run: |
           python3 scripts/build_assets.py
           python3 scripts/fetch_photos.py
           python3 scripts/generate_extras.py
           python3 scripts/build_brand_film_audio.py
-          if [ ! -f public/Cairo.ttf ] && [ -f public/fonts/Cairo.ttf ]; then
-            cp public/fonts/Cairo.ttf public/Cairo.ttf
-          fi
+          python3 - << 'PYEOF'
+          import urllib.request, os
+          url = "https://github.com/google/fonts/raw/main/ofl/alexandria/Alexandria%5Bwght%5D.ttf"
+          urllib.request.urlretrieve(url, "public/Alexandria.ttf")
+          assert os.path.getsize("public/Alexandria.ttf") > 50000, "Alexandria font download failed!"
+          print("Downloaded public/Alexandria.ttf:", os.path.getsize("public/Alexandria.ttf"), "bytes")
+          PYEOF
 
       - name: Broadcast Mix — Sidechain Ducking + SFX + Loudnorm (75s)
         run: |
@@ -55,7 +59,7 @@ jobs:
               [ducked][sfx][vox]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=10[aout]" \
             -map "[aout]" -ar 48000 -ac 2 -t 75 public/brand_film_mix.wav
 
-      - name: Render 75s Brand Film
+      - name: Render 75s Cobalt Press Brand Film
         run: |
           mkdir -p out
           npx remotion render src/brand-film-index.ts MatbaatRaqamFilm \
@@ -65,22 +69,22 @@ jobs:
         run: |
           ffmpeg -y -i out/brand_muted.mp4 -i public/brand_film_mix.wav \
             -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
-            -shortest -movflags +faststart out/matbaat-raqam-brand-film.mp4
-          ffmpeg -i out/matbaat-raqam-brand-film.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+            -shortest -movflags +faststart out/matbaat-raqam-cobalt-press.mp4
+          ffmpeg -i out/matbaat-raqam-cobalt-press.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
 
       - name: Visual QA — Extract 6 Scene Frames into Contact Sheet
         run: |
           mkdir -p out/qa
-          ffmpeg -y -ss 8 -i out/matbaat-raqam-brand-film.mp4 -frames:v 1 out/qa/s1.png
-          ffmpeg -y -ss 19 -i out/matbaat-raqam-brand-film.mp4 -frames:v 1 out/qa/s2.png
-          ffmpeg -y -ss 32 -i out/matbaat-raqam-brand-film.mp4 -frames:v 1 out/qa/s3.png
-          ffmpeg -y -ss 48 -i out/matbaat-raqam-brand-film.mp4 -frames:v 1 out/qa/s4.png
-          ffmpeg -y -ss 61 -i out/matbaat-raqam-brand-film.mp4 -frames:v 1 out/qa/s5.png
-          ffmpeg -y -ss 71 -i out/matbaat-raqam-brand-film.mp4 -frames:v 1 out/qa/s6.png
+          ffmpeg -y -ss 8 -i out/matbaat-raqam-cobalt-press.mp4 -frames:v 1 out/qa/s1.png
+          ffmpeg -y -ss 19 -i out/matbaat-raqam-cobalt-press.mp4 -frames:v 1 out/qa/s2.png
+          ffmpeg -y -ss 32 -i out/matbaat-raqam-cobalt-press.mp4 -frames:v 1 out/qa/s3.png
+          ffmpeg -y -ss 48 -i out/matbaat-raqam-cobalt-press.mp4 -frames:v 1 out/qa/s4.png
+          ffmpeg -y -ss 61 -i out/matbaat-raqam-cobalt-press.mp4 -frames:v 1 out/qa/s5.png
+          ffmpeg -y -ss 71 -i out/matbaat-raqam-cobalt-press.mp4 -frames:v 1 out/qa/s6.png
           python3 - << 'PYEOF'
           from PIL import Image
           imgs = [Image.open(f"out/qa/s{i}.png").resize((360, 640)) for i in range(1, 7)]
-          sheet = Image.new("RGB", (360 * 3, 640 * 2), (5, 6, 8))
+          sheet = Image.new("RGB", (360 * 3, 640 * 2), (7, 45, 133))
           for idx, im in enumerate(imgs):
               sheet.paste(im, ((idx % 3) * 360, (idx // 3) * 640))
           sheet.save("out/qa/qa_contact_sheet.png")
@@ -88,10 +92,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: matbaat-raqam-brand-film
-          path: out/matbaat-raqam-brand-film.mp4
+          name: matbaat-raqam-cobalt-press
+          path: out/matbaat-raqam-cobalt-press.mp4
 
       - uses: actions/upload-artifact@v4
         with:
-          name: brand-film-qa
+          name: cobalt-press-qa
           path: out/qa/qa_contact_sheet.png
