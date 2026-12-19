@@ -14,14 +14,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Python audio & imaging libs
-        run: pip install pillow numpy scipy
+      - name: Install Python audio, imaging & QR libs
+        run: pip install pillow numpy scipy qrcode
       - name: Install ffmpeg & Arabic fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
-      - name: Build maps, fonts, soundtrack & licensed print photography
+      - name: Build maps, fonts, soundtrack, photos, audio energy & QR
         run: |
           python scripts/build_assets.py
           python scripts/fetch_photos.py
+          python scripts/generate_extras.py
           ls -lh public/
           echo "=== WAV LOUDNESS CHECK ==="
           ffmpeg -i public/soundtrack.wav -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
