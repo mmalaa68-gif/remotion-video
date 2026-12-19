@@ -1,0 +1,130 @@
+name: Render Raqam Flagship 50s Cut
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/flagship50/**"
+      - "src/Flagship50Root.tsx"
+      - "src/flagship50-index.ts"
+      - "scripts/build_flagship50_audio.py"
+      - ".github/workflows/render-flagship50.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Node & Python deps
+        run: |
+          npm install --no-audit --no-fund
+          pip install --quiet numpy scipy pillow qrcode requests edge-tts opencv-python-headless
+
+      - name: Build assets, brighten photos, map aliases, real SFX & Alexandria font
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_photos.py
+          python3 scripts/brighten_photos.py
+          python3 scripts/generate_extras.py
+          python3 scripts/fetch_freesound_sfx.py || true
+          python3 scripts/build_flagship50_audio.py
+
+          python3 - << 'PYEOF'
+          import urllib.request, os, glob, shutil
+          url = "https://github.com/google/fonts/raw/main/ofl/alexandria/Alexandria%5Bwght%5D.ttf"
+          urllib.request.urlretrieve(url, "public/Alexandria.ttf")
+          assert os.path.getsize("public/Alexandria.ttf") > 50000
+
+          def alias_first(patterns, dest):
+              if os.path.exists(dest):
+                  return
+              for pat in patterns:
+                  matches = sorted(glob.glob(pat))
+                  if matches:
+                      shutil.copy2(matches[0], dest)
+                      print(f"Aliased {matches[0]} -> {dest}")
+                      return
+              raise FileNotFoundError(f"Missing asset for {dest} (checked {patterns})")
+
+          press = sorted(glob.glob("public/bg_press*.jpg") + glob.glob("public/photos/*.jpg"))
+          assert press, "No press photos found!"
+          shutil.copy2(press[0], "public/flagship_press1.jpg")
+          shutil.copy2(press[min(1, len(press)-1)], "public/flagship_press2.jpg")
+          shutil.copy2(press[min(2, len(press)-1)], "public/flagship_press3.jpg")
+
+          alias_first(["public/*map*.png", "public/*bahri*.png", "public/*sat*.png", "public/*.png"], "public/flagship_map.png")
+          alias_first(["public/*whatsapp*.png", "public/*qr_wa*.png", "public/qr*.png"], "public/flagship_qr_wa.png")
+          alias_first(["public/*qr_map*.png", "public/*qr_loc*.png", "public/qr*.png"], "public/flagship_qr_map.png")
+          print("All Flagship50 asset aliases ready.")
+          PYEOF
+
+      - name: Broadcast Mix — Sidechain Ducking + Real CC0 SFX + Loudnorm (50s)
+        run: |
+          ffmpeg -y \
+            -i public/soundtrack.wav \
+            -i public/flagship50_vo.wav \
+            -i public/flagship50_sfx.wav \
+            -filter_complex "\
+              [0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:50,volume=0.52,afade=t=out:st=47:d=3[music]; \
+              [1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:50,asplit=2[sc][vox]; \
+              [2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:50,volume=0.82[sfx]; \
+              [music][sc]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=420[ducked]; \
+              [ducked][sfx][vox]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=10[aout]" \
+            -map "[aout]" -ar 48000 -ac 2 -t 50 public/flagship50_mix.wav
+
+      - name: Render 50s Flagship Cut
+        run: |
+          mkdir -p out
+          npx remotion render src/flagship50-index.ts RaqamFlagship50 \
+            out/flagship50_muted.mp4 --muted --codec=h264 --crf=17
+
+      - name: Mux Audio & Verify Loudness
+        run: |
+          ffmpeg -y -i out/flagship50_muted.mp4 -i public/flagship50_mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart out/raqam-flagship-50s.mp4
+          ffmpeg -i out/raqam-flagship-50s.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+
+      - name: Visual & Pacing QA — 5-Act Contact Sheet + Cinetic tempo.py
+        run: |
+          mkdir -p out/qa50
+          ffmpeg -y -ss 3 -i out/raqam-flagship-50s.mp4 -frames:v 1 out/qa50/a1.png
+          ffmpeg -y -ss 13 -i out/raqam-flagship-50s.mp4 -frames:v 1 out/qa50/a2.png
+          ffmpeg -y -ss 23 -i out/raqam-flagship-50s.mp4 -frames:v 1 out/qa50/a3.png
+          ffmpeg -y -ss 34 -i out/raqam-flagship-50s.mp4 -frames:v 1 out/qa50/a4.png
+          ffmpeg -y -ss 45 -i out/raqam-flagship-50s.mp4 -frames:v 1 out/qa50/a5.png
+          python3 - << 'PYEOF'
+          from PIL import Image
+          imgs = [Image.open(f"out/qa50/a{i}.png").resize((360, 640)) for i in range(1, 6)]
+          sheet = Image.new("RGB", (360 * 5, 640), (7, 45, 133))
+          for idx, im in enumerate(imgs):
+              sheet.paste(im, (idx * 360, 0))
+          sheet.save("out/qa50/qa_flagship50.png")
+          PYEOF
+          mkdir -p /tmp/cinetic
+          curl -fsSL "https://raw.githubusercontent.com/Leonxlnx/cinetic/main/skills/cinetic-studio/scripts/tempo.py" -o /tmp/cinetic/tempo.py
+          python3 /tmp/cinetic/tempo.py out/raqam-flagship-50s.mp4 --out out/qa50/pace_flagship50.json --tail 1 || true
+          python3 scripts/pace_summary.py out/qa50/pace_flagship50.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-flagship-50s
+          path: out/raqam-flagship-50s.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flagship50-qa
+          path: |
+            out/qa50/qa_flagship50.png
+            out/qa50/pace_flagship50.json
