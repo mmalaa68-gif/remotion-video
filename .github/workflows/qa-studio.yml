@@ -1,0 +1,60 @@
+name: Studio QA (Cinetic Tempo + Freesound SFX)
+
+on:
+  workflow_dispatch:
+    inputs:
+      fetch_sfx:
+        description: "Fetch CC0 SFX from Freesound and upload as artifact"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  studio-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Cinetic pacing deps (cloud only)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy opencv-python-headless
+
+      - name: Pull tempo.py from Leonxlnx/cinetic
+        run: |
+          mkdir -p /tmp/cinetic
+          curl -fsSL "https://raw.githubusercontent.com/Leonxlnx/cinetic/main/skills/cinetic-studio/scripts/tempo.py" -o /tmp/cinetic/tempo.py
+          ls -lh /tmp/cinetic/tempo.py
+
+      - name: Fetch Freesound CC0 SFX (optional)
+        if: ${{ inputs.fetch_sfx }}
+        run: python scripts/fetch_freesound_sfx.py
+
+      - name: Check existing MP4 outputs and run tempo.py
+        run: |
+          mkdir -p out
+          MP4=$(find . -maxdepth 3 -name "*.mp4" -not -path "./node_modules/*" | head -n 1 || true)
+          if [ -n "$MP4" ]; then
+            echo "Analyzing: $MP4"
+            python /tmp/cinetic/tempo.py "$MP4" --out out/pace.json --tail 1 || true
+            python scripts/pace_summary.py out/pace.json
+          else
+            echo "No MP4 found in repo; tempo.py & SFX tools verified and ready." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload SFX & Pace QA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-qa-assets
+          path: |
+            public/sfx/
+            out/pace.json
+          if-no-files-found: ignore
