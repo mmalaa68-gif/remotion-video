@@ -1,5 +1,13 @@
 import { Composition } from "remotion";
 import { MainVideo } from "./MainVideo";
+
 export const RemotionRoot = () => (
-  <Composition id="MainVideo" component={MainVideo} durationInFrames={150} fps={30} width={1080} height={1920} />
+  <Composition
+    id="MainVideo"
+    component={MainVideo}
+    durationInFrames={900}
+    fps={30}
+    width={1080}
+    height={1920}
+  />
 );
