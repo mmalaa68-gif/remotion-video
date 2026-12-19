@@ -14,25 +14,50 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Python audio, imaging & QR libs
-        run: pip install pillow numpy scipy qrcode
+      - name: Install Python libs (imaging, audio, QR, Arabic TTS)
+        run: pip install pillow numpy scipy qrcode edge-tts
       - name: Install ffmpeg & Arabic fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
-      - name: Build maps, fonts, soundtrack, photos, audio energy & QR
+      - name: Build maps, fonts, soundtrack, photos, QR & Arabic voiceover
         run: |
           python scripts/build_assets.py
           python scripts/fetch_photos.py
           python scripts/generate_extras.py
-          ls -lh public/
-          echo "=== WAV LOUDNESS CHECK ==="
-          ffmpeg -i public/soundtrack.wav -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
+          python scripts/build_voiceover.py
+          ls -lh public/ public/vo/
+      - name: Mix Arabic voiceover over ducked soundtrack
+        run: |
+          if [ -s public/vo/vo_1.mp3 ] && [ -s public/vo/vo_6.mp3 ]; then
+            ffmpeg -y \
+              -i public/soundtrack.wav \
+              -i public/vo/vo_1.mp3 \
+              -i public/vo/vo_2.mp3 \
+              -i public/vo/vo_3.mp3 \
+              -i public/vo/vo_4.mp3 \
+              -i public/vo/vo_5.mp3 \
+              -i public/vo/vo_6.mp3 \
+              -filter_complex "\
+                [0:a]volume=0.28[bg]; \
+                [1:a]adelay=1000|1000,volume=1.35[v1]; \
+                [2:a]adelay=12200|12200,volume=1.35[v2]; \
+                [3:a]adelay=26200|26200,volume=1.35[v3]; \
+                [4:a]adelay=38200|38200,volume=1.35[v4]; \
+                [5:a]adelay=50200|50200,volume=1.35[v5]; \
+                [6:a]adelay=63200|63200,volume=1.35[v6]; \
+                [bg][v1][v2][v3][v4][v5][v6]amix=inputs=7:duration=first:dropout_transition=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[aout]" \
+              -map "[aout]" -ar 48000 -ac 2 public/master_audio.wav
+          else
+            echo "Voiceover fallback to music only"
+            cp public/soundtrack.wav public/master_audio.wav
+          fi
+          ffmpeg -i public/master_audio.wav -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
       - name: Install Node dependencies
         run: npm install
       - name: Render raw Reels video
         run: npx remotion render MainVideo out/video_raw.mp4 --muted
-      - name: Mux stereo AAC soundtrack & verify
+      - name: Mux final master audio (AAC 48kHz stereo) & verify
         run: |
-          ffmpeg -y -i out/video_raw.mp4 -i public/soundtrack.wav \
+          ffmpeg -y -i out/video_raw.mp4 -i public/master_audio.wav \
             -map 0:v:0 -map 1:a:0 \
             -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
             -shortest -movflags +faststart out/video.mp4
