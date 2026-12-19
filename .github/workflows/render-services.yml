@@ -1,0 +1,76 @@
+name: Render Raqam Services Reel
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/ServicesReel.tsx"
+      - "src/ServicesRoot.tsx"
+      - "src/services-index.ts"
+      - "scripts/build_services_vo.py"
+      - ".github/workflows/render-services.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Node & Python deps
+        run: |
+          npm ci
+          pip install numpy scipy pillow qrcode requests edge-tts
+
+      - name: Build assets, photos, QR & Voiceover
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_photos.py
+          python3 scripts/generate_extras.py
+          python3 scripts/build_services_vo.py
+
+      - name: Mix Arabic VO + Ducked Music (38s)
+        run: |
+          ffmpeg -y \
+            -i public/soundtrack.wav \
+            -i public/svo/s1.mp3 \
+            -i public/svo/s2.mp3 \
+            -i public/svo/s3.mp3 \
+            -i public/svo/s4.mp3 \
+            -i public/svo/s5.mp3 \
+            -i public/svo/s6.mp3 \
+            -filter_complex "\
+              [0:a]atrim=0:38,volume=0.22,afade=t=out:st=36:d=2[bg]; \
+              [1:a]adelay=300|300,volume=1.15[v1]; \
+              [2:a]adelay=4600|4600,volume=1.15[v2]; \
+              [3:a]adelay=11600|11600,volume=1.15[v3]; \
+              [4:a]adelay=18600|18600,volume=1.15[v4]; \
+              [5:a]adelay=25600|25600,volume=1.15[v5]; \
+              [6:a]adelay=31100|31100,volume=1.15[v6]; \
+              [bg][v1][v2][v3][v4][v5][v6]amix=inputs=7:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[aout]" \
+            -map "[aout]" -ar 48000 -ac 2 -t 38 public/services_mix.wav
+
+      - name: Render Muted Video (1080x1920 38s)
+        run: |
+          npx remotion render src/services-index.ts RaqamServicesReel out/services_muted.mp4 --muted --codec=h264 --crf=18
+
+      - name: Mux Video + Audio
+        run: |
+          ffmpeg -y -i out/services_muted.mp4 -i public/services_mix.wav \
+            -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -shortest out/raqam-services-reel.mp4
+          ffmpeg -i out/raqam-services-reel.mp4 -af volumedetect -f null /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-services-reel
+          path: out/raqam-services-reel.mp4
