@@ -18,18 +18,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install system deps
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
 
       - name: Install Node & Python deps
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           pip install numpy scipy pillow qrcode requests edge-tts
 
       - name: Build assets, maps, photos, QR, VO & SFX
@@ -68,12 +68,15 @@ jobs:
 
       - name: Render Muted Director Cut (1080x1920 34s)
         run: |
+          if [ ! -f public/Cairo.ttf ] && [ -f public/fonts/Cairo.ttf ]; then
+            cp public/fonts/Cairo.ttf public/Cairo.ttf
+          fi
           npx remotion render src/director-index.ts RaqamDirectorReel out/director_muted.mp4 --muted --codec=h264 --crf=17
 
       - name: Mux Video + Audio & Verify Volume
         run: |
           ffmpeg -y -i out/director_muted.mp4 -i public/director_mix.wav \
-            -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -shortest out/raqam-director-reel.mp4
+            -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -shortest -movflags +faststart out/raqam-director-reel.mp4
           ffmpeg -i out/raqam-director-reel.mp4 -af volumedetect -f null /dev/null
 
       - uses: actions/upload-artifact@v4

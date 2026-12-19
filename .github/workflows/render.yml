@@ -3,6 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - "src/MainVideo.tsx"
+      - "src/Root.tsx"
+      - "src/index.ts"
+      - "scripts/build_assets.py"
+      - "scripts/build_voiceover.py"
+      - ".github/workflows/render.yml"
 jobs:
   render:
     runs-on: ubuntu-latest

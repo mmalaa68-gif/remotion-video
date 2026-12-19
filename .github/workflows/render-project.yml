@@ -1,0 +1,93 @@
+name: Unified Cloud Renderer
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: "Remotion entry file"
+        required: true
+        default: "src/director-index.ts"
+      composition:
+        description: "Composition ID"
+        required: true
+        default: "RaqamDirectorReel"
+      artifact_name:
+        description: "Output artifact name"
+        required: true
+        default: "raqam-director-reel"
+      audio_file:
+        description: "Optional pre-mixed WAV inside public/ (leave empty for silent)"
+        required: false
+        default: ""
+      crf:
+        description: "H.264 quality (16=studio, 18=balanced, 22=draft)"
+        required: false
+        default: "17"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache npm & Remotion Chromium
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules/.remotion
+            ~/.cache/remotion
+          key: remotion-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            remotion-${{ runner.os }}-
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Node & Python deps
+        run: |
+          npm install --no-audit --no-fund
+          pip install --quiet numpy scipy pillow qrcode requests edge-tts
+
+      - name: Prepare fonts & shared assets
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_photos.py
+          python3 scripts/generate_extras.py
+          if [ ! -f public/Cairo.ttf ] && [ -f public/fonts/Cairo.ttf ]; then
+            cp public/fonts/Cairo.ttf public/Cairo.ttf
+          fi
+
+      - name: Render Video (Muted Master)
+        run: |
+          mkdir -p out
+          npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" \
+            out/video_muted.mp4 --muted --codec=h264 --crf="${{ inputs.crf }}"
+
+      - name: Mux Audio & Verify
+        run: |
+          AUDIO="${{ inputs.audio_file }}"
+          if [ -n "$AUDIO" ] && [ -s "$AUDIO" ]; then
+            ffmpeg -y -i out/video_muted.mp4 -i "$AUDIO" \
+              -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+              -shortest -movflags +faststart out/final.mp4
+            ffmpeg -i out/final.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+          else
+            ffmpeg -y -i out/video_muted.mp4 -c copy -movflags +faststart out/final.mp4
+          fi
+          ls -lh out/final.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: out/final.mp4
+          retention-days: 14
