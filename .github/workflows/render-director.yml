@@ -1,0 +1,82 @@
+name: Render Raqam Director Cut (34s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/DirectorReel.tsx"
+      - "src/DirectorRoot.tsx"
+      - "src/director-index.ts"
+      - "scripts/build_director_audio.py"
+      - ".github/workflows/render-director.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Node & Python deps
+        run: |
+          npm ci
+          pip install numpy scipy pillow qrcode requests edge-tts
+
+      - name: Build assets, maps, photos, QR, VO & SFX
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_photos.py
+          python3 scripts/generate_extras.py
+          python3 scripts/build_director_audio.py
+
+      - name: Mix VO + SFX + Ducked Music (34s)
+        run: |
+          ffmpeg -y \
+            -i public/soundtrack.wav \
+            -i public/director_sfx.wav \
+            -i public/dvo/d1.mp3 \
+            -i public/dvo/d2.mp3 \
+            -i public/dvo/d3.mp3 \
+            -i public/dvo/d4.mp3 \
+            -i public/dvo/d5.mp3 \
+            -i public/dvo/d6.mp3 \
+            -i public/dvo/d7.mp3 \
+            -i public/dvo/d8.mp3 \
+            -filter_complex "\
+              [0:a]atrim=0:34,volume=0.16,afade=t=out:st=32:d=2[bg]; \
+              [1:a]atrim=0:34,volume=0.72[sfx]; \
+              [2:a]adelay=200|200,volume=1.2[v1]; \
+              [3:a]adelay=3100|3100,volume=1.2[v2]; \
+              [4:a]adelay=7600|7600,volume=1.2[v3]; \
+              [5:a]adelay=12600|12600,volume=1.2[v4]; \
+              [6:a]adelay=17600|17600,volume=1.2[v5]; \
+              [7:a]adelay=22100|22100,volume=1.2[v6]; \
+              [8:a]adelay=26600|26600,volume=1.2[v7]; \
+              [9:a]adelay=29600|29600,volume=1.2[v8]; \
+              [bg][sfx][v1][v2][v3][v4][v5][v6][v7][v8]amix=inputs=10:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=10[aout]" \
+            -map "[aout]" -ar 48000 -ac 2 -t 34 public/director_mix.wav
+
+      - name: Render Muted Director Cut (1080x1920 34s)
+        run: |
+          npx remotion render src/director-index.ts RaqamDirectorReel out/director_muted.mp4 --muted --codec=h264 --crf=17
+
+      - name: Mux Video + Audio & Verify Volume
+        run: |
+          ffmpeg -y -i out/director_muted.mp4 -i public/director_mix.wav \
+            -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -shortest out/raqam-director-reel.mp4
+          ffmpeg -i out/raqam-director-reel.mp4 -af volumedetect -f null /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-director-reel
+          path: out/raqam-director-reel.mp4
