@@ -102,21 +102,21 @@ print(f"Exported src/mapData.ts -> Khartoum({k_x},{k_y}) Raqam({r_x},{r_y})")
 sr = 44100
 dur = 75.0
 N = int(sr * dur)
-t = np.linspace(0, dur, N, endpoint=False, dtype=np.float32)
+t = np.linspace(0, dur, N, endpoint=False, dtype=np.float64)
 
 def lowpass(sig, cutoff, order=3):
     sos = butter(order, min(cutoff, sr * 0.45) / (sr / 2), btype="low", output="sos")
-    return sosfilt(sos, sig).astype(np.float32)
+    return sosfilt(sos, sig).astype(np.float64)
 
 def bandpass(sig, low, high, order=2):
     sos = butter(order, [low / (sr / 2), min(high, sr * 0.45) / (sr / 2)], btype="band", output="sos")
-    return sosfilt(sos, sig).astype(np.float32)
+    return sosfilt(sos, sig).astype(np.float64)
 
 def make_detuned_pad(freq, start, end, gain=0.14, cutoff=700, fade_in=2.2, fade_out=2.8):
     mask = (t >= start) & (t < end)
     idx = np.where(mask)[0]
     if len(idx) == 0:
-        return np.zeros(N, dtype=np.float32), np.zeros(N, dtype=np.float32)
+        return np.zeros(N, dtype=np.float64), np.zeros(N, dtype=np.float64)
     lt = t[idx] - start
     seg_dur = end - start
     env = np.ones_like(lt)
@@ -139,8 +139,8 @@ def make_detuned_pad(freq, start, end, gain=0.14, cutoff=700, fade_in=2.2, fade_
 
     L = lowpass(L / len(detunes), cutoff) * env * gain
     R = lowpass(R / len(detunes), cutoff) * env * gain
-    out_l = np.zeros(N, dtype=np.float32)
-    out_r = np.zeros(N, dtype=np.float32)
+    out_l = np.zeros(N, dtype=np.float64)
+    out_r = np.zeros(N, dtype=np.float64)
     out_l[idx] = L
     out_r[idx] = R
     return out_l, out_r
@@ -151,7 +151,7 @@ def add_pluck(out_l, out_r, freq, time_s, gain=0.11, pan=0.5):
     if i0 >= N:
         return
     i1 = min(N, i0 + plen)
-    lt = np.linspace(0, (i1 - i0) / sr, i1 - i0, endpoint=False, dtype=np.float32)
+    lt = np.linspace(0, (i1 - i0) / sr, i1 - i0, endpoint=False, dtype=np.float64)
     env = (1.0 - np.exp(-lt * 180.0)) * np.exp(-lt * 2.1)
     tone = (
         0.70 * np.sin(2 * np.pi * freq * lt)
@@ -161,8 +161,8 @@ def add_pluck(out_l, out_r, freq, time_s, gain=0.11, pan=0.5):
     out_l[i0:i1] += tone * (1.0 - pan * 0.55)
     out_r[i0:i1] += tone * (0.45 + pan * 0.55)
 
-L = np.zeros(N, dtype=np.float32)
-R = np.zeros(N, dtype=np.float32)
+L = np.zeros(N, dtype=np.float64)
+R = np.zeros(N, dtype=np.float64)
 
 # Chord progression: Am9 -> Fmaj7 -> Dm9 (quiet) -> Gsus4 (journey) -> Cmaj9 (new era) -> Am(add9) (finale)
 chords = [
@@ -204,9 +204,9 @@ for idx, c in enumerate(scene_cuts):
     i0 = max(0, int((c - 0.85) * sr))
     i1 = min(N, i0 + w_len)
     seg_n = i1 - i0
-    noise = rng.standard_normal(seg_n).astype(np.float32)
+    noise = rng.standard_normal(seg_n).astype(np.float64)
     filtered = bandpass(noise, 180, 2600, order=2)
-    pos = np.linspace(0, 1, seg_n, dtype=np.float32)
+    pos = np.linspace(0, 1, seg_n, dtype=np.float64)
     w_env = np.sin(np.pi * pos) ** 2.2 * 0.24
     pan = pos if idx % 2 == 0 else 1.0 - pos
     L[i0:i1] += filtered * w_env * (1.0 - pan * 0.65)
@@ -216,7 +216,7 @@ for idx, c in enumerate(scene_cuts):
     b_len = int(1.8 * sr)
     bi0 = int(c * sr)
     bi1 = min(N, bi0 + b_len)
-    blt = np.linspace(0, (bi1 - bi0) / sr, bi1 - bi0, endpoint=False, dtype=np.float32)
+    blt = np.linspace(0, (bi1 - bi0) / sr, bi1 - bi0, endpoint=False, dtype=np.float64)
     f_sweep = 36.0 + 68.0 * np.exp(-blt * 7.5)
     phase = 2 * np.pi * np.cumsum(f_sweep) / sr
     boom = np.sin(phase) * np.exp(-blt * 2.6) * 0.38
@@ -238,7 +238,12 @@ for delay_s, feedback in [(0.34, 0.30), (0.68, 0.20), (1.05, 0.12)]:
 master_env = np.minimum(1.0, t / 1.8) * np.minimum(1.0, (dur - t) / 3.8)
 L = np.tanh(L * master_env * 1.15)
 R = np.tanh(R * master_env * 1.15)
-peak = max(float(np.max(np.abs(L))), float(np.max(np.abs(R))), 1e-6)
+L = np.nan_to_num(L, nan=0.0, posinf=0.0, neginf=0.0)
+R = np.nan_to_num(R, nan=0.0, posinf=0.0, neginf=0.0)
+peak = max(float(np.max(np.abs(L))), float(np.max(np.abs(R))))
+print(f"Audio stats BEFORE norm -> peak={peak:.4f}, rms={float(np.sqrt(np.mean(L**2))):.4f}")
+if peak < 1e-4:
+    raise RuntimeError("Soundtrack generated silence!")
 L = (L / peak * 0.89 * 32767.0).astype(np.int16)
 R = (R / peak * 0.89 * 32767.0).astype(np.int16)
 

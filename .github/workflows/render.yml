@@ -19,19 +19,22 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
       - name: Build fonts, satellite maps & studio soundtrack
-        run: python scripts/build_assets.py && ls -lh public/
+        run: |
+          python scripts/build_assets.py
+          echo "=== WAV LOUDNESS CHECK ==="
+          ffmpeg -i public/soundtrack.wav -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
       - name: Install Node dependencies
         run: npm install
       - name: Render raw video
         run: npx remotion render MainVideo out/video_raw.mp4 --muted
-      - name: Mux guaranteed stereo AAC soundtrack
+      - name: Mux guaranteed stereo AAC soundtrack & verify
         run: |
           ffmpeg -y -i out/video_raw.mp4 -i public/soundtrack.wav \
             -map 0:v:0 -map 1:a:0 \
             -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
             -shortest -movflags +faststart out/video.mp4
-          echo "=== VERIFY AUDIO STREAM ==="
-          ffprobe -v error -select_streams a -show_entries stream=codec_name,sample_rate,channels,bit_rate -of default=noprint_wrappers=1 out/video.mp4
+          echo "=== FINAL MP4 AUDIO CHECK ==="
+          ffmpeg -i out/video.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
       - uses: actions/upload-artifact@v4
         with:
           name: rendered-video
