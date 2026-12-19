@@ -16,18 +16,20 @@ jobs:
           python-version: "3.11"
       - name: Install Python audio & imaging libs
         run: pip install pillow numpy scipy
-      - name: Install ffmpeg
+      - name: Install ffmpeg & Arabic fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
-      - name: Build fonts, satellite maps & studio soundtrack
+      - name: Build maps, fonts, soundtrack & licensed print photography
         run: |
           python scripts/build_assets.py
+          python scripts/fetch_photos.py
+          ls -lh public/
           echo "=== WAV LOUDNESS CHECK ==="
           ffmpeg -i public/soundtrack.wav -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
       - name: Install Node dependencies
         run: npm install
-      - name: Render raw video
+      - name: Render raw Reels video
         run: npx remotion render MainVideo out/video_raw.mp4 --muted
-      - name: Mux guaranteed stereo AAC soundtrack & verify
+      - name: Mux stereo AAC soundtrack & verify
         run: |
           ffmpeg -y -i out/video_raw.mp4 -i public/soundtrack.wav \
             -map 0:v:0 -map 1:a:0 \
