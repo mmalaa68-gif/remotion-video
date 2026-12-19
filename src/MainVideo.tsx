@@ -1,7 +1,6 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Audio,
   Easing,
   Img,
   Sequence,
@@ -18,344 +17,330 @@ const CLAMP = {
   extrapolateRight: "clamp" as const,
 };
 
-const EASE_CINE = Easing.bezier(0.22, 1, 0.36, 1);
+const EASE_OUT = Easing.bezier(0.16, 1, 0.3, 1);
+const EASE_IO = Easing.bezier(0.65, 0, 0.35, 1);
 
-const NAVY_DEEP = "#040812";
-const NAVY = "#0B162C";
+const INK = "#04070F";
+const NAVY = "#081226";
+const PAPER = "#F7F5F0";
 const GOLD = "#C9A45C";
-const GOLD_LIGHT = "#EAD196";
-const WHITE = "#F8FAFC";
-const SLATE = "#CBD5E1";
+const GOLD_HI = "#E9D29B";
+const MUTED = "#94A3B8";
+const FONT = "'CairoLocal', 'Noto Sans Arabic', sans-serif";
 
-const FONT_STACK = "'CairoLocal', 'Noto Sans Arabic', sans-serif";
-
-const DUST = Array.from({ length: 30 }, (_, i) => ({
-  x: (i * 193 + 59) % 1080,
-  y: (i * 271 + 41) % 1920,
-  r: 1.6 + (i % 4) * 1.1,
-  speed: 0.3 + (i % 5) * 0.18,
-  phase: i * 0.85,
-}));
-
-/* Cinematic gold diagonal curtain wipe transition wrapper */
-const CineScene: React.FC<{
-  duration: number;
-  wipeIn?: boolean;
-  wipeOut?: boolean;
-  children: React.ReactNode;
-}> = ({ duration, wipeIn = true, wipeOut = true, children }) => {
+/* Shared subtle architectural backdrop (no busy neon/UI clutter) */
+const StudioStage: React.FC<{ goldIntensity?: number }> = ({ goldIntensity = 1 }) => {
   const frame = useCurrentFrame();
-  const inProg = wipeIn
-    ? interpolate(frame, [0, 26], [0, 1], { ...CLAMP, easing: EASE_CINE })
-    : 1;
-  const outProg = wipeOut
-    ? interpolate(frame, [duration - 22, duration], [0, 1], { ...CLAMP, easing: EASE_CINE })
-    : 0;
-
-  const leftEdge = (1 - inProg) * 115;
-  const rightEdge = (1 - outProg) * 115;
-  const zoom = interpolate(frame, [0, 26, duration - 22, duration], [wipeIn ? 1.07 : 1, 1, 1, wipeOut ? 1.04 : 1], CLAMP);
-
-  const clipPath = wipeIn
-    ? `polygon(${leftEdge}% 0%, 100% 0%, 100% 100%, ${Math.max(0, leftEdge - 14)}% 100%)`
-    : undefined;
-
+  const drift = Math.sin(frame / 120) * 65;
   return (
-    <AbsoluteFill
-      style={{
-        clipPath,
-        opacity: wipeOut ? 1 - outProg * 0.85 : 1,
-        transform: `scale(${zoom})`,
-      }}
-    >
-      {children}
-      {/* Glowing gold wipe edge */}
-      {wipeIn && frame < 28 && (
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: `${leftEdge - 6}%`,
-            width: 8,
-            background: `linear-gradient(180deg, transparent, ${GOLD_LIGHT}, ${GOLD}, transparent)`,
-            transform: "skewX(-10deg)",
-            boxShadow: `0 0 28px ${GOLD_LIGHT}`,
-            opacity: 1 - frame / 28,
-          }}
-        />
-      )}
-      {/* Subtle dark fade bar right at exit */}
-      {wipeOut && outProg > 0 && (
-        <AbsoluteFill style={{ backgroundColor: NAVY_DEEP, opacity: (1 - rightEdge / 115) * 0.45 }} />
-      )}
-    </AbsoluteFill>
-  );
-};
-
-const FilmBackground: React.FC<{ warmness: number; dim: number }> = ({ warmness, dim }) => {
-  const frame = useCurrentFrame();
-  const ox = Math.sin(frame / 95) * 100;
-  const oy = Math.cos(frame / 115) * 80;
-  return (
-    <AbsoluteFill style={{ background: `linear-gradient(165deg, ${NAVY_DEEP} 0%, ${NAVY} 54%, #060C18 100%)`, overflow: "hidden" }}>
-      <div
-        style={{
-          position: "absolute",
-          width: 860,
-          height: 860,
-          borderRadius: "50%",
-          background: `radial-gradient(circle, rgba(201,164,92,${0.20 * warmness * dim}) 0%, transparent 70%)`,
-          top: 90 + oy,
-          right: -190 + ox,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          width: 780,
-          height: 780,
-          borderRadius: "50%",
-          background: `radial-gradient(circle, rgba(44,98,170,${0.22 * dim}) 0%, transparent 70%)`,
-          bottom: 110 - oy,
-          left: -190 - ox,
-        }}
-      />
-      <svg width={1080} height={1920} style={{ position: "absolute" }}>
-        {DUST.map((d, i) => {
-          const py = (d.y - frame * d.speed * 1.6 + 1920 * 4) % 1920;
-          const op = (0.12 + 0.36 * (0.5 + 0.5 * Math.sin(frame / 22 + d.phase))) * dim;
-          return <circle key={i} cx={d.x} cy={py} r={d.r} fill={i % 2 === 0 ? GOLD_LIGHT : WHITE} opacity={op} />;
-        })}
-      </svg>
-    </AbsoluteFill>
-  );
-};
-
-const PrintHUD: React.FC<{ progress: number }> = ({ progress }) => {
-  const c = "rgba(201,164,92,0.5)";
-  return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {/* Soft cinema vignette */}
+    <AbsoluteFill style={{ backgroundColor: INK, overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          background: "radial-gradient(ellipse at center, transparent 58%, rgba(2,5,12,0.58) 100%)",
+          background: `radial-gradient(ellipse 80% 60% at 50% ${42 + Math.cos(frame / 140) * 6}%, rgba(16,32,64,0.85) 0%, ${INK} 72%)`,
         }}
       />
-      <div style={{ position: "absolute", inset: 28, border: "1.5px solid rgba(201,164,92,0.22)" }} />
+      <div
+        style={{
+          position: "absolute",
+          width: 760,
+          height: 760,
+          borderRadius: "50%",
+          top: 120 + drift,
+          left: 160 - drift * 0.5,
+          background: `radial-gradient(circle, rgba(201,164,92,${0.12 * goldIntensity}) 0%, transparent 70%)`,
+        }}
+      />
+      {/* Subtle architectural center hairline */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: 540,
+          width: 1,
+          backgroundColor: "rgba(233,210,155,0.06)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+/* Minimal editorial crop frame + vignette */
+const EditorialFrame: React.FC<{ progress: number }> = ({ progress }) => {
+  const mark = "rgba(201,164,92,0.52)";
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <AbsoluteFill
+        style={{
+          background: "radial-gradient(ellipse at center, transparent 60%, rgba(2,4,9,0.62) 100%)",
+        }}
+      />
       {[
-        { top: 40, left: 40 },
-        { top: 40, right: 40 },
-        { bottom: 40, left: 40 },
-        { bottom: 40, right: 40 },
-      ].map((pos, i) => (
-        <svg key={i} width={28} height={28} style={{ position: "absolute", ...pos }}>
-          <line x1={14} y1={0} x2={14} y2={28} stroke={c} strokeWidth={2} />
-          <line x1={0} y1={14} x2={28} y2={14} stroke={c} strokeWidth={2} />
+        { top: 44, left: 44 },
+        { top: 44, right: 44 },
+        { bottom: 44, left: 44 },
+        { bottom: 44, right: 44 },
+      ].map((p, i) => (
+        <svg key={i} width={22} height={22} style={{ position: "absolute", ...p }}>
+          <line x1={11} y1={0} x2={11} y2={22} stroke={mark} strokeWidth={1.5} />
+          <line x1={0} y1={11} x2={22} y2={11} stroke={mark} strokeWidth={1.5} />
         </svg>
       ))}
-      <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: 7, backgroundColor: "rgba(255,255,255,0.08)" }}>
-        <div style={{ width: `${progress}%`, height: "100%", background: `linear-gradient(90deg, ${GOLD}, ${GOLD_LIGHT})` }} />
+      <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: 5, backgroundColor: "rgba(255,255,255,0.06)" }}>
+        <div style={{ width: `${progress}%`, height: "100%", background: `linear-gradient(90deg, ${GOLD}, ${GOLD_HI})` }} />
       </div>
     </AbsoluteFill>
   );
 };
 
-/* Vector icons */
-const IconPrint: React.FC<{ color: string }> = ({ color }) => (
-  <svg width={58} height={58} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 9V2h12v7" />
-    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-    <rect x={6} y={14} width={12} height={8} rx={1} />
-  </svg>
-);
-const IconDesign: React.FC<{ color: string }> = ({ color }) => (
-  <svg width={58} height={58} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 19l7-7 3 3-7 7-3-3z" />
-    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-    <circle cx={11} cy={11} r={2} />
-  </svg>
-);
-const IconFinish: React.FC<{ color: string }> = ({ color }) => (
-  <svg width={58} height={58} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-    <polyline points="2 17 12 22 22 17" />
-    <polyline points="2 12 12 17 22 12" />
-  </svg>
-);
-
-/* المشهد 1: التأسيس — 2001 */
-const Scene1Founding: React.FC = () => {
+/* Reusable Pentagram-grade masked reveal line */
+const RevealLine: React.FC<{
+  delay: number;
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}> = ({ delay, children, style }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const p = interpolate(frame, [delay, delay + 28], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  return (
+    <div style={{ overflow: "hidden" }}>
+      <div
+        style={{
+          transform: `translateY(${(1 - p) * 115}%)`,
+          opacity: Math.min(1, p * 1.4),
+          ...style,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
 
-  const dropY = interpolate(frame, [0, 50], [-140, 930], { ...CLAMP, easing: Easing.in(Easing.cubic) });
-  const dropOp = interpolate(frame, [48, 56], [1, 0], CLAMP);
-  const ripple = interpolate(frame, [50, 125], [0, 1], { ...CLAMP, easing: EASE_CINE });
-  const lineW = interpolate(frame, [50, 130], [0, 900], { ...CLAMP, easing: EASE_CINE });
-  const yearIn = spring({ frame: Math.max(0, frame - 74), fps, config: { damping: 14, stiffness: 100 } });
-  const titleIn = spring({ frame: Math.max(0, frame - 102), fps, config: { damping: 15 } });
-  const subIn = spring({ frame: Math.max(0, frame - 128), fps, config: { damping: 16 } });
+/* Smooth editorial shutter transition (ManvsMachine horizontal/diagonal slice) */
+const ShutterWrap: React.FC<{
+  duration: number;
+  first?: boolean;
+  last?: boolean;
+  children: React.ReactNode;
+}> = ({ duration, first = false, last = false, children }) => {
+  const frame = useCurrentFrame();
+  const enter = first ? 1 : interpolate(frame, [0, 22], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  const exit = last ? 0 : interpolate(frame, [duration - 22, duration], [0, 1], { ...CLAMP, easing: EASE_IO });
+  const yShift = (1 - enter) * 44 - exit * 44;
+  const scale = interpolate(frame, [0, 24, duration - 22, duration], [first ? 1 : 1.06, 1, 1, last ? 1 : 0.96], CLAMP);
+
+  const clip = first
+    ? undefined
+    : `inset(${(1 - enter) * 100}% 0% 0% 0%)`;
 
   return (
-    <CineScene duration={360} wipeIn={false} wipeOut={true}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", direction: "rtl", padding: "0 60px" }}>
+    <AbsoluteFill
+      style={{
+        clipPath: clip,
+        opacity: last ? 1 : 1 - exit * 0.95,
+        transform: `translateY(${yShift}px) scale(${scale})`,
+      }}
+    >
+      {children}
+      {!first && frame < 24 && (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: `${(1 - enter) * 100}%`,
+            height: 4,
+            background: `linear-gradient(90deg, transparent, ${GOLD_HI}, transparent)`,
+            boxShadow: `0 0 24px ${GOLD_HI}`,
+          }}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+/* =========================================================
+ * SCENE 1 — 2001: THE FIRST DROP (0–12s | 360f)
+ * Minimalist tactile paper + single gold drop → hairline → 2001
+ * ========================================================= */
+const Scene1: React.FC = () => {
+  const frame = useCurrentFrame();
+  const dropY = interpolate(frame, [0, 46], [-120, 960], { ...CLAMP, easing: Easing.in(Easing.cubic) });
+  const dropOp = interpolate(frame, [45, 52], [1, 0], CLAMP);
+  const expand = interpolate(frame, [46, 118], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  const ruleW = interpolate(frame, [48, 128], [0, 920], { ...CLAMP, easing: EASE_OUT });
+  const rot = frame * 0.55;
+
+  return (
+    <ShutterWrap duration={360} first>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", direction: "rtl", padding: "0 72px" }}>
         <svg width={1080} height={1920} style={{ position: "absolute" }}>
           <g transform={`translate(540, ${dropY})`} opacity={dropOp}>
-            <path d="M0 -42 C24 -6, 26 24, 0 38 C-26 24, -24 -6, 0 -42 Z" fill={GOLD_LIGHT} />
+            <path d="M0 -40 C20 -8, 22 20, 0 32 C-22 20, -20 -8, 0 -40 Z" fill={GOLD_HI} />
           </g>
-          <circle cx={540} cy={930} r={24 + ripple * 310} fill="none" stroke={GOLD_LIGHT} strokeWidth={3} opacity={(1 - ripple) * 0.85} />
-          <circle cx={540} cy={930} r={14 + ripple * 200} fill="none" stroke={WHITE} strokeWidth={1.5} opacity={(1 - ripple) * 0.5} />
-          <line x1={540 - lineW / 2} y1={930} x2={540 + lineW / 2} y2={930} stroke={GOLD} strokeWidth={4} />
-          <g transform={`translate(540, 930) rotate(${frame * 0.85})`} opacity={0.2 * yearIn}>
-            <circle cx={0} cy={0} r={370} fill="none" stroke={GOLD_LIGHT} strokeWidth={2.5} strokeDasharray="28 18" />
-            <circle cx={0} cy={0} r={290} fill="none" stroke={WHITE} strokeWidth={1.5} strokeDasharray="100 36" />
+          {/* Single razor impact rings */}
+          <circle cx={540} cy={960} r={18 + expand * 360} fill="none" stroke={GOLD} strokeWidth={2.5} opacity={(1 - expand) * 0.8} />
+          <circle cx={540} cy={960} r={10 + expand * 230} fill="none" stroke={PAPER} strokeWidth={1} opacity={(1 - expand) * 0.45} />
+          {/* Precision horizontal hairline */}
+          <line x1={540 - ruleW / 2} y1={960} x2={540 + ruleW / 2} y2={960} stroke={GOLD_HI} strokeWidth={3} />
+          {/* Architectural press cylinder aperture */}
+          <g transform={`translate(540, 960) rotate(${rot})`} opacity={expand * 0.16}>
+            <circle cx={0} cy={0} r={410} fill="none" stroke={GOLD_HI} strokeWidth={1.8} strokeDasharray="6 18" />
+            <circle cx={0} cy={0} r={330} fill="none" stroke={PAPER} strokeWidth={1} strokeDasharray="110 42" />
           </g>
         </svg>
 
-        <div style={{ textAlign: "center" }}>
-          <div style={{ overflow: "hidden", marginBottom: 118 }}>
-            <div
-              style={{
-                fontSize: 224,
-                fontWeight: 900,
-                color: GOLD_LIGHT,
-                direction: "ltr",
-                letterSpacing: 12,
-                transform: `translateY(${(1 - yearIn) * 190}px)`,
-                lineHeight: 1.0,
-              }}
-            >
+        <div style={{ textAlign: "center", width: "100%" }}>
+          <RevealLine delay={72} style={{ marginBottom: 150 }}>
+            <div style={{ fontSize: 252, fontWeight: 900, color: GOLD_HI, direction: "ltr", letterSpacing: 14, lineHeight: 0.95 }}>
               2001
             </div>
-          </div>
-          <div style={{ overflow: "hidden" }}>
-            <div
-              style={{
-                fontSize: 84,
-                fontWeight: 900,
-                color: WHITE,
-                transform: `translateY(${(1 - titleIn) * 110}px)`,
-                lineHeight: 1.3,
-              }}
-            >
+          </RevealLine>
+
+          <RevealLine delay={104}>
+            <div style={{ fontSize: 88, fontWeight: 900, color: PAPER, lineHeight: 1.25 }}>
               طارق لخدمات الطباعة
             </div>
-          </div>
-          <div style={{ fontSize: 48, fontWeight: 600, color: SLATE, marginTop: 26, opacity: subIn, transform: `translateY(${(1 - subIn) * 20}px)` }}>
-            البداية — الخرطوم
-          </div>
+          </RevealLine>
+
+          <RevealLine delay={128}>
+            <div style={{ fontSize: 44, fontWeight: 500, color: MUTED, marginTop: 28, letterSpacing: 2 }}>
+              الخرطوم — البداية
+            </div>
+          </RevealLine>
         </div>
       </AbsoluteFill>
-    </CineScene>
+    </ShutterWrap>
   );
 };
 
-/* المشهد 2: سنوات البناء والخبرة */
-const Scene2Legacy: React.FC = () => {
+/* =========================================================
+ * SCENE 2 — YEARS OF CRAFT (11–26s | 450f)
+ * NO cards! Full-bleed editorial chapter beats with giant ghost numerals
+ * ========================================================= */
+const Scene2: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const headIn = spring({ frame: Math.max(0, frame - 16), fps, config: { damping: 14 } });
-
-  const pillars = [
-    { num: "01", title: "إتقان الحرفة", sub: "جودة تأسست على الممارسة اليومية" },
+  const beats = [
+    { num: "01", title: "إتقان الحرفة", sub: "جودة صُنعت بالممارسة اليومية" },
     { num: "02", title: "بناء الخبرة", sub: "استمرارية راسخة عبر السنوات" },
-    { num: "03", title: "ثقة العملاء", sub: "شراكات طويلة ومخرجات دقيقة" },
+    { num: "03", title: "ثقة العملاء", sub: "دقةٌ يعتمد عليها كل عمل" },
   ];
+  const idx = frame < 150 ? 0 : frame < 300 ? 1 : 2;
+  const local = frame - idx * 150;
+  const b = beats[idx];
+  const enter = interpolate(local, [0, 26], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  const exit = interpolate(local, [122, 148], [0, 1], { ...CLAMP, easing: EASE_IO });
+  const lineW = interpolate(local, [14, 62], [0, 720], { ...CLAMP, easing: EASE_OUT });
 
   return (
-    <CineScene duration={450}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", direction: "rtl", padding: "0 70px" }}>
-        <div style={{ textAlign: "center", marginBottom: 82, opacity: headIn, transform: `translateY(${(1 - headIn) * 40}px)` }}>
-          <div style={{ fontSize: 42, color: GOLD_LIGHT, fontWeight: 700, marginBottom: 24 }}>
+    <ShutterWrap duration={450}>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", direction: "rtl", padding: "0 80px" }}>
+        {/* Giant background ghost numeral (ManvsMachine scale contrast) */}
+        <div
+          style={{
+            position: "absolute",
+            fontSize: 560,
+            fontWeight: 900,
+            color: "rgba(233,210,155,0.06)",
+            direction: "ltr",
+            top: 420,
+            transform: `translateY(${(1 - enter) * 60 - exit * 40}px)`,
+            opacity: enter * (1 - exit),
+            lineHeight: 0.9,
+          }}
+        >
+          {b.num}
+        </div>
+
+        {/* Small chapter indicator top */}
+        <div
+          style={{
+            position: "absolute",
+            top: 220,
+            display: "flex",
+            gap: 20,
+            direction: "ltr",
+          }}
+        >
+          {beats.map((_, i) => (
+            <div
+              key={i}
+              style={{
+                height: 4,
+                width: i === idx ? 96 : 36,
+                backgroundColor: i === idx ? GOLD_HI : "rgba(255,255,255,0.22)",
+                borderRadius: 2,
+              }}
+            />
+          ))}
+        </div>
+
+        <div style={{ textAlign: "center", opacity: enter * (1 - exit), transform: `translateY(${(1 - enter) * 50 - exit * 30}px)` }}>
+          <div style={{ fontSize: 40, color: GOLD, fontWeight: 700, marginBottom: 24 }}>
             رحلة البناء والاستمرارية
           </div>
-          <div style={{ fontSize: 80, fontWeight: 900, color: WHITE, lineHeight: 1.28 }}>
-            خبرةٌ تتراكم
-            <br />
-            عاماً بعد عام
+          <div style={{ fontSize: 112, fontWeight: 900, color: PAPER, lineHeight: 1.2 }}>
+            {b.title}
+          </div>
+          <div style={{ height: 4, width: lineW, background: `linear-gradient(90deg, transparent, ${GOLD_HI}, transparent)`, margin: "40px auto" }} />
+          <div style={{ fontSize: 46, color: MUTED, fontWeight: 500, lineHeight: 1.45 }}>
+            {b.sub}
           </div>
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 38, width: "100%" }}>
-          {pillars.map((p, idx) => {
-            const cardIn = spring({ frame: Math.max(0, frame - 42 - idx * 24), fps, config: { damping: 14 } });
-            const drift = Math.sin((frame + idx * 35) / 42) * 5;
-            return (
-              <div
-                key={idx}
-                style={{
-                  width: "100%",
-                  padding: "46px 48px",
-                  borderRadius: 28,
-                  background: "linear-gradient(135deg, rgba(11,22,44,0.92), rgba(7,15,30,0.88))",
-                  border: `2px solid rgba(201,164,92,0.58)`,
-                  opacity: cardIn,
-                  transform: `translateX(${(1 - cardIn) * 90}px) translateY(${drift}px)`,
-                  boxShadow: "0 26px 64px rgba(0,0,0,0.5)",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 24, marginBottom: 14 }}>
-                  <span style={{ fontSize: 38, fontWeight: 900, color: GOLD_LIGHT, fontFamily: "monospace", direction: "ltr" }}>
-                    {p.num}
-                  </span>
-                  <div style={{ height: 3, flex: 1, background: `linear-gradient(90deg, ${GOLD}, transparent)` }} />
-                </div>
-                <div style={{ fontSize: 60, fontWeight: 900, color: WHITE, marginBottom: 14 }}>{p.title}</div>
-                <div style={{ fontSize: 39, color: SLATE, lineHeight: 1.45, fontWeight: 500 }}>{p.sub}</div>
-              </div>
-            );
-          })}
-        </div>
       </AbsoluteFill>
-    </CineScene>
+    </ShutterWrap>
   );
 };
 
-/* المشهد 3: تغير الظروف */
-const Scene3Transition: React.FC = () => {
+/* =========================================================
+ * SCENE 3 — CHANGING CIRCUMSTANCES (25–38s | 390f)
+ * Stark poetic chiaroscuro — single gold hairline never breaks
+ * ========================================================= */
+const Scene3: React.FC = () => {
   const frame = useCurrentFrame();
-  const beamX = interpolate(frame, [25, 345], [-340, 1340], { ...CLAMP, easing: Easing.inOut(Easing.sin) });
-  const tremor = Math.sin(frame / 4.2) * interpolate(frame, [75, 135, 225], [0, 7, 0], CLAMP);
-  const txtOp = interpolate(frame, [52, 105, 305, 355], [0, 1, 1, 0], CLAMP);
-  const txtY = interpolate(frame, [52, 115], [32, 0], { ...CLAMP, easing: EASE_CINE });
+  const beamX = interpolate(frame, [20, 355], [-400, 1400], { ...CLAMP, easing: Easing.inOut(Easing.sin) });
+  const tremor = Math.sin(frame / 4.2) * interpolate(frame, [75, 130, 220], [0, 8, 0], CLAMP);
+  const fadeTxt = interpolate(frame, [40, 85, 315, 365], [0, 1, 1, 0], CLAMP);
 
   return (
-    <CineScene duration={390}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", backgroundColor: "rgba(3,7,16,0.64)", direction: "rtl", padding: "0 72px" }}>
+    <ShutterWrap duration={390}>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", backgroundColor: "rgba(2,5,12,0.72)", direction: "rtl", padding: "0 80px" }}>
         <div
           style={{
             position: "absolute",
             top: 0,
             bottom: 0,
             left: beamX,
-            width: 280,
-            background: "linear-gradient(90deg, transparent, rgba(226,232,240,0.14), transparent)",
-            transform: "skewX(-16deg)",
+            width: 300,
+            background: "linear-gradient(90deg, transparent, rgba(247,245,240,0.12), transparent)",
+            transform: "skewX(-15deg)",
           }}
         />
         <svg width={1080} height={1920} style={{ position: "absolute" }}>
-          <line x1={0} y1={960 + tremor} x2={1080} y2={960 - tremor} stroke={GOLD_LIGHT} strokeWidth={4} opacity={0.85} />
+          <line x1={0} y1={960 + tremor} x2={1080} y2={960 - tremor} stroke={GOLD_HI} strokeWidth={3.5} opacity={0.85} />
         </svg>
-        <div style={{ textAlign: "center", opacity: txtOp, transform: `translateY(${txtY}px)` }}>
-          <div style={{ fontSize: 86, fontWeight: 900, color: WHITE, lineHeight: 1.38 }}>
+
+        <div style={{ textAlign: "center", opacity: fadeTxt }}>
+          <div style={{ fontSize: 96, fontWeight: 900, color: PAPER, lineHeight: 1.32, marginBottom: 150 }}>
             تتغيّر الظروف
-            <br />
-            <span style={{ color: GOLD_LIGHT }}>ويبقى الأثر</span>
           </div>
-          <div style={{ fontSize: 44, color: SLATE, marginTop: 44, lineHeight: 1.55, fontWeight: 500 }}>
-            ما يُبنى على خبرةٍ حقيقية
-            <br />
-            لا يبدأ من الصفر
+          <div style={{ fontSize: 96, fontWeight: 900, color: GOLD_HI, lineHeight: 1.32 }}>
+            ويبقى الأثر
+          </div>
+          <div style={{ fontSize: 42, color: MUTED, marginTop: 48, fontWeight: 500 }}>
+            ما يُبنى على خبرةٍ حقيقية لا يبدأ من الصفر
           </div>
         </div>
       </AbsoluteFill>
-    </CineScene>
+    </ShutterWrap>
   );
 };
 
-/* المشهد 4: الخريطة الحقيقية بإحداثيات محسوبة آلياً */
-const Scene4RealMap: React.FC = () => {
+/* =========================================================
+ * SCENE 4 — REAL SATELLITE MAP: KHARTOUM → 15.627336, 32.532690 (37–50s | 390f)
+ * Precision crosshair reticle + real Nile confluence + zoom dive
+ * ========================================================= */
+const Scene4: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -364,208 +349,201 @@ const Scene4RealMap: React.FC = () => {
   const rx = MAP_DATA.raqam.x;
   const ry = MAP_DATA.raqam.y;
 
-  const wideScale = interpolate(frame, [0, 210], [1.0, 1.58], { ...CLAMP, easing: EASE_CINE });
-  const zoomCross = interpolate(frame, [170, 224], [0, 1], { ...CLAMP, easing: EASE_CINE });
-  const siteScale = interpolate(frame, [170, 390], [1.02, 1.24], { ...CLAMP, easing: EASE_CINE });
+  const wideScale = interpolate(frame, [0, 210], [1.0, 1.56], { ...CLAMP, easing: EASE_OUT });
+  const cross = interpolate(frame, [172, 224], [0, 1], { ...CLAMP, easing: EASE_IO });
+  const siteScale = interpolate(frame, [172, 390], [1.02, 1.24], { ...CLAMP, easing: EASE_OUT });
 
-  const pulse = (frame % 48) / 48;
-  const routeDraw = interpolate(frame, [42, 165], [0, 1], { ...CLAMP, easing: EASE_CINE });
-  const badgeIn = spring({ frame: Math.max(0, frame - 215), fps, config: { damping: 14 } });
+  const routeDraw = interpolate(frame, [38, 162], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  const pulse = (frame % 46) / 46;
+  const bottomIn = spring({ frame: Math.max(0, frame - 210), fps, config: { damping: 14 } });
 
-  const cx = (kx + rx) / 2 - 42;
+  const cx = (kx + rx) / 2 - 46;
   const cy = (ky + ry) / 2;
 
   return (
-    <CineScene duration={390}>
-      <AbsoluteFill style={{ backgroundColor: NAVY_DEEP, overflow: "hidden" }}>
-        <AbsoluteFill style={{ opacity: 1 - zoomCross, transform: `scale(${wideScale})` }}>
+    <ShutterWrap duration={390}>
+      <AbsoluteFill style={{ backgroundColor: INK, overflow: "hidden" }}>
+        <AbsoluteFill style={{ opacity: 1 - cross, transform: `scale(${wideScale})` }}>
           <Img src={staticFile("map_wide.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
             <path
               d={`M ${kx} ${ky} Q ${cx} ${cy} ${rx} ${ry}`}
               fill="none"
-              stroke={GOLD_LIGHT}
+              stroke={GOLD_HI}
               strokeWidth={8}
               strokeLinecap="round"
               strokeDasharray={900}
               strokeDashoffset={900 * (1 - routeDraw)}
             />
-            <circle cx={kx} cy={ky} r={18} fill={NAVY} stroke={GOLD_LIGHT} strokeWidth={5} />
-            <circle cx={rx} cy={ry} r={20 + pulse * 58} fill="none" stroke={GOLD_LIGHT} strokeWidth={4} opacity={routeDraw > 0.78 ? 1 - pulse : 0} />
-            <circle cx={rx} cy={ry} r={20} fill={GOLD} stroke={WHITE} strokeWidth={4} opacity={routeDraw > 0.72 ? 1 : 0.3} />
+            <circle cx={kx} cy={ky} r={18} fill={NAVY} stroke={GOLD_HI} strokeWidth={5} />
+            <circle cx={rx} cy={ry} r={20 + pulse * 58} fill="none" stroke={GOLD_HI} strokeWidth={4} opacity={routeDraw > 0.78 ? 1 - pulse : 0} />
+            <circle cx={rx} cy={ry} r={20} fill={GOLD} stroke={PAPER} strokeWidth={4} opacity={routeDraw > 0.72 ? 1 : 0.3} />
           </svg>
         </AbsoluteFill>
 
-        <AbsoluteFill style={{ opacity: zoomCross, transform: `scale(${siteScale})` }}>
+        <AbsoluteFill style={{ opacity: cross, transform: `scale(${siteScale})` }}>
           <Img src={staticFile("map_zoom.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-            <circle cx={540} cy={960} r={26 + pulse * 105} fill="none" stroke={GOLD_LIGHT} strokeWidth={5} opacity={(1 - pulse) * 0.9} />
-            <circle cx={540} cy={960} r={26 + ((pulse + 0.5) % 1) * 105} fill="none" stroke={GOLD} strokeWidth={3} opacity={(1 - ((pulse + 0.5) % 1)) * 0.7} />
-            <circle cx={540} cy={960} r={24} fill={GOLD} stroke={WHITE} strokeWidth={6} />
+            {/* Precision architectural reticle */}
+            <line x1={540 - 140} y1={960} x2={540 - 44} y2={960} stroke={GOLD_HI} strokeWidth={2.5} opacity={0.85} />
+            <line x1={540 + 44} y1={960} x2={540 + 140} y2={960} stroke={GOLD_HI} strokeWidth={2.5} opacity={0.85} />
+            <line x1={540} y1={960 - 140} x2={540} y2={960 - 44} stroke={GOLD_HI} strokeWidth={2.5} opacity={0.85} />
+            <line x1={540} y1={960 + 44} x2={540} y2={960 + 140} stroke={GOLD_HI} strokeWidth={2.5} opacity={0.85} />
+            <circle cx={540} cy={960} r={28 + pulse * 96} fill="none" stroke={GOLD_HI} strokeWidth={4.5} opacity={1 - pulse} />
+            <circle cx={540} cy={960} r={20} fill={GOLD} stroke={PAPER} strokeWidth={5} />
           </svg>
         </AbsoluteFill>
 
         <AbsoluteFill
           style={{
-            background: "linear-gradient(180deg, rgba(4,8,18,0.92) 0%, rgba(4,8,18,0.16) 35%, rgba(4,8,18,0.16) 65%, rgba(4,8,18,0.94) 100%)",
+            background: "linear-gradient(180deg, rgba(4,7,15,0.92) 0%, rgba(4,7,15,0.12) 34%, rgba(4,7,15,0.12) 66%, rgba(4,7,15,0.94) 100%)",
           }}
         />
 
-        <div style={{ position: "absolute", top: 108, width: "100%", textAlign: "center", direction: "rtl", padding: "0 60px" }}>
-          <div style={{ fontSize: 46, color: GOLD_LIGHT, fontWeight: 700, marginBottom: 14 }}>
-            {zoomCross < 0.5 ? "من الخرطوم إلى الخرطوم بحري" : "الموقع الجديد — الخرطوم بحري"}
+        <div style={{ position: "absolute", top: 112, width: "100%", textAlign: "center", direction: "rtl", padding: "0 60px" }}>
+          <div style={{ fontSize: 44, color: GOLD_HI, fontWeight: 700, marginBottom: 8 }}>
+            {cross < 0.5 ? "من الخرطوم إلى الخرطوم بحري" : "الموقع الجديد — الخرطوم بحري"}
           </div>
-          <div style={{ fontSize: 138, fontWeight: 900, color: WHITE, direction: "ltr", letterSpacing: 10, lineHeight: 1.0 }}>
+          <div style={{ fontSize: 158, fontWeight: 900, color: PAPER, direction: "ltr", letterSpacing: 12, lineHeight: 1.0 }}>
             2026
           </div>
         </div>
 
+        {/* Clean borderless typographic lock-up instead of heavy box */}
         <div
           style={{
             position: "absolute",
-            bottom: 128,
-            left: 60,
-            right: 60,
-            padding: "40px 44px",
-            borderRadius: 26,
-            backgroundColor: "rgba(4,8,18,0.90)",
-            border: `2px solid ${GOLD}`,
+            bottom: 130,
+            width: "100%",
             textAlign: "center",
             direction: "rtl",
-            opacity: badgeIn,
-            transform: `translateY(${(1 - badgeIn) * 44}px)`,
+            opacity: bottomIn,
+            transform: `translateY(${(1 - bottomIn) * 32}px)`,
           }}
         >
-          <div style={{ fontSize: 62, fontWeight: 900, color: WHITE, marginBottom: 12 }}>مطبعة رقم</div>
-          <div style={{ fontSize: 40, color: GOLD_LIGHT, fontWeight: 600 }}>الخرطوم بحري — فصلٌ جديد</div>
-          <div style={{ fontSize: 28, color: SLATE, marginTop: 12, fontFamily: "monospace", direction: "ltr" }}>
-            15.627336, 32.532690
+          <div style={{ height: 2, width: 220, backgroundColor: GOLD_HI, margin: "0 auto 24px" }} />
+          <div style={{ fontSize: 68, fontWeight: 900, color: PAPER, lineHeight: 1.2 }}>مطبعة رقم</div>
+          <div style={{ fontSize: 38, color: GOLD_HI, fontWeight: 600, marginTop: 8 }}>الخرطوم بحري</div>
+          <div style={{ fontSize: 28, color: MUTED, marginTop: 10, fontFamily: "monospace", direction: "ltr", letterSpacing: 2 }}>
+            15.627336 , 32.532690
           </div>
         </div>
       </AbsoluteFill>
-    </CineScene>
+    </ShutterWrap>
   );
 };
 
-/* المشهد 5: خدمات مطبعة رقم بأيقونات SVG احترافية */
-const Scene5Capabilities: React.FC = () => {
+/* =========================================================
+ * SCENE 5 — NEW ERA CAPABILITIES (49–63s | 420f)
+ * Three full-bleed kinetic editorial beats (NO boxes!)
+ * ========================================================= */
+const Scene5: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const headIn = spring({ frame, fps, config: { damping: 14 } });
-
-  const services = [
-    { num: "01", title: "الطباعة", desc: "أوفست • ديجيتال • كتب ومطبوعات تجارية", icon: <IconPrint color={GOLD_LIGHT} /> },
-    { num: "02", title: "التصميم", desc: "إخراج فني وهوية بصرية دقيقة للطباعة", icon: <IconDesign color={GOLD_LIGHT} /> },
-    { num: "03", title: "التجهيزات الطباعية", desc: "قص • تجليد • تغليف وتشطيب احترافي", icon: <IconFinish color={GOLD_LIGHT} /> },
+  const chapters = [
+    { num: "01", title: "الطباعة", desc: "أوفست • ديجيتال • كتب ومطبوعات تجارية" },
+    { num: "02", title: "التصميم", desc: "إخراج فني وهوية بصرية دقيقة" },
+    { num: "03", title: "التجهيزات الطباعية", desc: "قص • تجليد • تغليف وتشطيب" },
   ];
+  const idx = frame < 140 ? 0 : frame < 280 ? 1 : 2;
+  const local = frame - idx * 140;
+  const c = chapters[idx];
+  const enter = interpolate(local, [0, 22], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  const exit = interpolate(local, [114, 138], [0, 1], { ...CLAMP, easing: EASE_IO });
+  const barW = interpolate(local, [10, 56], [0, 820], { ...CLAMP, easing: EASE_OUT });
 
   return (
-    <CineScene duration={420}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", direction: "rtl", padding: "0 70px" }}>
-        <div style={{ textAlign: "center", marginBottom: 78, opacity: headIn, transform: `translateY(${(1 - headIn) * 32}px)` }}>
-          <div style={{ fontSize: 42, color: GOLD_LIGHT, fontWeight: 700, marginBottom: 20 }}>فصل جديد</div>
-          <div style={{ fontSize: 78, fontWeight: 900, color: WHITE, lineHeight: 1.25 }}>خدمات مطبعة رقم</div>
+    <ShutterWrap duration={420}>
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", direction: "rtl", padding: "0 72px" }}>
+        <div
+          style={{
+            position: "absolute",
+            fontSize: 520,
+            fontWeight: 900,
+            color: "rgba(233,210,155,0.07)",
+            direction: "ltr",
+            top: 440,
+            opacity: enter * (1 - exit),
+            transform: `scale(${0.92 + enter * 0.08})`,
+            lineHeight: 0.9,
+          }}
+        >
+          {c.num}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 38, width: "100%" }}>
-          {services.map((s, idx) => {
-            const cardIn = spring({ frame: Math.max(0, frame - 35 - idx * 22), fps, config: { damping: 13 } });
-            const sheenX = interpolate(frame, [70 + idx * 28, 170 + idx * 28], [-100, 180], CLAMP);
-            return (
-              <div
-                key={idx}
-                style={{
-                  width: "100%",
-                  padding: "44px 48px",
-                  borderRadius: 28,
-                  background: "linear-gradient(135deg, rgba(11,22,44,0.94), rgba(7,15,30,0.90))",
-                  border: `2px solid rgba(201,164,92,0.62)`,
-                  opacity: cardIn,
-                  transform: `translateY(${(1 - cardIn) * 62}px)`,
-                  position: "relative",
-                  overflow: "hidden",
-                }}
-              >
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: `linear-gradient(120deg, transparent ${sheenX - 25}%, rgba(234,209,150,0.18) ${sheenX}%, transparent ${sheenX + 25}%)`,
-                  }}
-                />
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-                    {s.icon}
-                    <div style={{ fontSize: 60, fontWeight: 900, color: WHITE }}>{s.title}</div>
-                  </div>
-                  <div style={{ fontSize: 38, fontWeight: 900, color: GOLD, fontFamily: "monospace", direction: "ltr" }}>
-                    {s.num}
-                  </div>
-                </div>
-                <div style={{ fontSize: 38, color: SLATE, lineHeight: 1.48 }}>{s.desc}</div>
-              </div>
-            );
-          })}
+        <div style={{ position: "absolute", top: 210, fontSize: 38, color: GOLD_HI, fontWeight: 700, letterSpacing: 3 }}>
+          مطبعة رقم — فصلٌ جديد
+        </div>
+
+        <div style={{ textAlign: "center", opacity: enter * (1 - exit), transform: `translateY(${(1 - enter) * 48 - exit * 28}px)` }}>
+          <div style={{ fontSize: c.title.length > 10 ? 96 : 124, fontWeight: 900, color: PAPER, lineHeight: 1.2 }}>
+            {c.title}
+          </div>
+          <div style={{ height: 5, width: barW, background: `linear-gradient(90deg, transparent, ${GOLD_HI}, transparent)`, margin: "38px auto" }} />
+          <div style={{ fontSize: 44, color: MUTED, fontWeight: 500, lineHeight: 1.5 }}>
+            {c.desc}
+          </div>
         </div>
       </AbsoluteFill>
-    </CineScene>
+    </ShutterWrap>
   );
 };
 
-/* المشهد 6: الكشف النهائي عن الشعار */
-const Scene6LogoReveal: React.FC = () => {
+/* =========================================================
+ * SCENE 6 — SCULPTURAL 3D LOGO REVEAL (62–75s | 390f)
+ * ========================================================= */
+const Scene6: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const drawFrame = interpolate(frame, [0, 75], [0, 1], { ...CLAMP, easing: EASE_CINE });
-  const logoIn = spring({ frame: Math.max(0, frame - 42), fps, config: { damping: 14, stiffness: 90 } });
-  const sheen = interpolate(frame, [95, 200], [-160, 260], CLAMP);
-  const tagIn = spring({ frame: Math.max(0, frame - 98), fps, config: { damping: 16 } });
-  const infoIn = spring({ frame: Math.max(0, frame - 128), fps, config: { damping: 16 } });
+  const draw = interpolate(frame, [0, 72], [0, 1], { ...CLAMP, easing: EASE_OUT });
+  const logoIn = spring({ frame: Math.max(0, frame - 42), fps, config: { damping: 14, stiffness: 88 } });
+  const sheen = interpolate(frame, [95, 195], [-160, 260], CLAMP);
   const fadeOut = interpolate(frame, [345, 388], [1, 0], CLAMP);
 
   return (
-    <CineScene duration={390} wipeIn={true} wipeOut={false}>
+    <ShutterWrap duration={390} last>
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: fadeOut, direction: "rtl", padding: "0 60px" }}>
-        <svg width={920} height={620} viewBox="0 0 920 620" style={{ position: "absolute" }}>
-          <g transform={`translate(460, 310) rotate(${frame * 0.25})`} opacity={0.14 * logoIn}>
-            <rect x={-230} y={-230} width={460} height={460} fill="none" stroke={GOLD_LIGHT} strokeWidth={2} />
+        <svg width={940} height={640} viewBox="0 0 940 640" style={{ position: "absolute" }}>
+          <g transform={`translate(470, 320) rotate(${45 + frame * 0.14})`} opacity={0.18 * draw}>
+            <rect x={-230} y={-230} width={460} height={460} fill="none" stroke={GOLD_HI} strokeWidth={2} />
           </g>
           <rect
-            x={36}
-            y={56}
-            width={848}
-            height={508}
-            rx={22}
+            x={42}
+            y={72}
+            width={856}
+            height={496}
+            rx={12}
             fill="none"
             stroke={GOLD}
-            strokeWidth={3.5}
+            strokeWidth={3}
             strokeDasharray={2800}
-            strokeDashoffset={2800 * (1 - drawFrame)}
+            strokeDashoffset={2800 * (1 - draw)}
           />
         </svg>
 
-        <div style={{ textAlign: "center", transform: `scale(${0.86 + logoIn * 0.14})`, opacity: logoIn, position: "relative", padding: "44px 56px", overflow: "hidden" }}>
+        <div style={{ textAlign: "center", transform: `scale(${0.9 + logoIn * 0.1})`, opacity: logoIn, position: "relative", padding: "48px 56px", overflow: "hidden" }}>
           <div
             style={{
               position: "absolute",
               inset: 0,
-              background: `linear-gradient(115deg, transparent ${sheen - 35}%, rgba(255,255,255,0.26) ${sheen}%, transparent ${sheen + 35}%)`,
+              background: `linear-gradient(115deg, transparent ${sheen - 32}%, rgba(255,255,255,0.26) ${sheen}%, transparent ${sheen + 32}%)`,
             }}
           />
-          <div style={{ fontSize: 146, fontWeight: 900, color: WHITE, lineHeight: 1.2 }}>
-            مطبعة <span style={{ color: GOLD_LIGHT }}>رقم</span>
+          <div style={{ fontSize: 154, fontWeight: 900, color: PAPER, lineHeight: 1.18 }}>
+            مطبعة <span style={{ color: GOLD_HI }}>رقم</span>
           </div>
-          <div style={{ height: 5, width: 360 * logoIn, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)`, margin: "34px auto" }} />
-          <div style={{ fontSize: 48, fontWeight: 700, color: "#E2E8F0", opacity: tagIn }}>
-            إرثُ خبرة… ورؤيةُ مستقبل
-          </div>
-          <div style={{ fontSize: 38, color: GOLD_LIGHT, marginTop: 28, opacity: infoIn, fontWeight: 600 }}>
-            خبرة منذ 2001 • الخرطوم بحري
-          </div>
+          <div style={{ height: 4, width: 340 * logoIn, background: `linear-gradient(90deg, transparent, ${GOLD_HI}, transparent)`, margin: "34px auto" }} />
+          <RevealLine delay={96}>
+            <div style={{ fontSize: 48, fontWeight: 700, color: PAPER }}>إرثُ خبرة… ورؤيةُ مستقبل</div>
+          </RevealLine>
+          <RevealLine delay={126}>
+            <div style={{ fontSize: 38, color: GOLD_HI, marginTop: 22, fontWeight: 600 }}>
+              خبرة منذ 2001 • الخرطوم بحري
+            </div>
+          </RevealLine>
         </div>
       </AbsoluteFill>
-    </CineScene>
+    </ShutterWrap>
   );
 };
 
@@ -573,12 +551,10 @@ export const MainVideo: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const progress = (frame / (durationInFrames - 1)) * 100;
-
-  const warmness = interpolate(frame, [0, 760, 1080, 1480, 2250], [1.1, 1.0, 0.35, 1.1, 1.4], CLAMP);
-  const dim = interpolate(frame, [0, 760, 1080, 1480, 2250], [1.0, 1.0, 0.48, 1.0, 1.15], CLAMP);
+  const goldIntensity = interpolate(frame, [0, 760, 1080, 1480, 2250], [1.1, 1.0, 0.35, 1.1, 1.4], CLAMP);
 
   return (
-    <AbsoluteFill style={{ fontFamily: FONT_STACK, backgroundColor: NAVY_DEEP }}>
+    <AbsoluteFill style={{ fontFamily: FONT, backgroundColor: INK }}>
       <style>{`
         @font-face {
           font-family: 'CairoLocal';
@@ -587,29 +563,28 @@ export const MainVideo: React.FC = () => {
           font-display: block;
         }
       `}</style>
-      <Audio src={staticFile("soundtrack.wav")} volume={0.95} />
-      <FilmBackground warmness={warmness} dim={dim} />
+      <StudioStage goldIntensity={goldIntensity} />
 
       <Sequence from={0} durationInFrames={360}>
-        <Scene1Founding />
+        <Scene1 />
       </Sequence>
       <Sequence from={330} durationInFrames={450}>
-        <Scene2Legacy />
+        <Scene2 />
       </Sequence>
       <Sequence from={750} durationInFrames={390}>
-        <Scene3Transition />
+        <Scene3 />
       </Sequence>
       <Sequence from={1110} durationInFrames={390}>
-        <Scene4RealMap />
+        <Scene4 />
       </Sequence>
       <Sequence from={1470} durationInFrames={420}>
-        <Scene5Capabilities />
+        <Scene5 />
       </Sequence>
       <Sequence from={1860} durationInFrames={390}>
-        <Scene6LogoReveal />
+        <Scene6 />
       </Sequence>
 
-      <PrintHUD progress={progress} />
+      <EditorialFrame progress={progress} />
     </AbsoluteFill>
   );
 };
