@@ -1,67 +1,24 @@
-import React, { useCallback, useRef } from "react";
-import * as THREE from "three";
+import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { ThreeSceneAPI, ThreeStage } from "../ThreeStage";
 import { FILM } from "../types";
 
 const EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
+const STAGES = [
+  { num: "01", label: "التصميم", desc: "من الفكرة الأولية إلى الإخراج الطباعي" },
+  { num: "02", label: "التجهيز", desc: "ضبط المقاسات والألوان والمواد بدقة" },
+  { num: "03", label: "الطباعة", desc: "تنفيذ تجاري ومؤسسي متقن" },
+  { num: "04", label: "التشطيب", desc: "لمسة نهائية جاهزة للاستخدام" },
+];
+
 export const Scene03Evolution: React.FC = () => {
   const frame = useCurrentFrame();
-  const sheetsRef = useRef<THREE.Mesh[]>([]);
-
-  const setup = useCallback((api: ThreeSceneAPI) => {
-    const { scene, camera } = api;
-    scene.background = null;
-    camera.position.set(0, 1.4, 8.6);
-    camera.lookAt(0, 0, 0);
-
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const key = new THREE.DirectionalLight(0xf4efe6, 2.5);
-    key.position.set(6, 7, 6);
-    const rim = new THREE.DirectionalLight(0xc8a15a, 2.0);
-    rim.position.set(-5, 2, -4);
-    scene.add(key, rim);
-
-    const sheets: THREE.Mesh[] = [];
-    for (let i = 0; i < 9; i++) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: i % 3 === 0 ? 0xc8a15a : i % 3 === 1 ? 0xf4efe6 : 0xb8382a,
-        metalness: i % 3 === 0 ? 0.65 : 0.12,
-        roughness: i % 3 === 0 ? 0.28 : 0.52,
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.06, 5.1), mat);
-      scene.add(mesh);
-      sheets.push(mesh);
-    }
-    sheetsRef.current = sheets;
-    return () => scene.clear();
-  }, []);
-
-  const update = useCallback((api: ThreeSceneAPI, f: number) => {
-    const t = f / 420;
-    api.camera.position.set(
-      Math.sin(t * Math.PI * 0.9 - 0.45) * 3.4,
-      interpolate(t, [0, 1], [1.8, -0.4]),
-      interpolate(t, [0, 1], [9.2, 7.1])
-    );
-    api.camera.lookAt(0, 0, 0);
-
-    sheetsRef.current.forEach((s, i) => {
-      const spread = interpolate(f, [20 + i * 10, 190 + i * 12], [0, 1], { easing: EASE, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-      s.position.y = (i - 4) * interpolate(spread, [0, 1], [0.14, 0.62]);
-      s.position.x = Math.sin(t * 3 + i * 0.65) * 1.15 * spread;
-      s.rotation.y = (i - 4) * 0.22 * spread + t * 1.3;
-      s.rotation.x = Math.cos(t * 2 + i) * 0.18 * spread;
-    });
-  }, []);
-
-  const labels = ["التصميم", "التجهيز", "الطباعة", "التشطيب"];
-  const active = Math.min(3, Math.floor(interpolate(frame, [20, 390], [0, 4], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })));
+  const cross = interpolate(frame, [180, 240], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const zoom = interpolate(frame, [0, 420], [1.04, 1.16], { extrapolateRight: "clamp" });
+  const active = Math.min(3, Math.floor(interpolate(frame, [15, 390], [0, 4], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })));
 
   return (
-    <AbsoluteFill style={{ backgroundColor: FILM.palette.obsidian }}>
+    <AbsoluteFill style={{ backgroundColor: FILM.palette.void }}>
       <Img
         src={staticFile("bg_press2.jpg")}
         style={{
@@ -70,39 +27,64 @@ export const Scene03Evolution: React.FC = () => {
           width: "100%",
           height: "100%",
           objectFit: "cover",
-          opacity: 0.22,
-          filter: "grayscale(0.75) contrast(1.15)",
+          transform: `scale(${zoom})`,
+          filter: "grayscale(0.5) contrast(1.18) brightness(0.5)",
         }}
       />
-      <ThreeStage setup={setup} update={update} />
+      <Img
+        src={staticFile("bg_press3.jpg")}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          opacity: cross,
+          transform: `scale(${zoom})`,
+          filter: "grayscale(0.45) contrast(1.2) brightness(0.52)",
+        }}
+      />
       <AbsoluteFill
         style={{
-          background: "linear-gradient(180deg, rgba(5,6,8,0.75) 0%, transparent 45%, rgba(5,6,8,0.88) 100%)",
+          background: "linear-gradient(180deg, rgba(5,6,8,0.82) 0%, rgba(5,6,8,0.38) 45%, rgba(5,6,8,0.92) 100%)",
           padding: "160px 72px 230px",
-          justifyContent: "space-between",
           direction: "rtl",
+          justifyContent: "space-between",
         }}
       >
         <div>
           <div style={{ color: FILM.palette.brass, fontSize: 32, fontWeight: 800 }}>التطوّر والانتقال إلى الخرطوم بحري</div>
-          <div style={{ color: FILM.palette.ivory, fontSize: 64, fontWeight: 900, marginTop: 10 }}>
+          <div style={{ color: FILM.palette.ivory, fontSize: 68, fontWeight: 900, lineHeight: 1.2, marginTop: 12 }}>
             من الفكرة… إلى المنتج النهائي
           </div>
+          <div style={{ width: 120, height: 6, backgroundColor: FILM.palette.crimson, marginTop: 22 }} />
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1.5px solid rgba(200,161,90,0.4)", paddingTop: 26 }}>
-          {labels.map((lbl, i) => (
-            <div
-              key={lbl}
-              style={{
-                color: i === active ? FILM.palette.brassLight : FILM.palette.muted,
-                fontSize: i === active ? 46 : 34,
-                fontWeight: i === active ? 900 : 600,
-                opacity: i === active ? 1 : 0.4,
-              }}
-            >
-              {lbl}
-            </div>
-          ))}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          {STAGES.map((st, i) => {
+            const isAct = i === active;
+            return (
+              <div
+                key={st.num}
+                style={{
+                  borderRight: `6px solid ${isAct ? FILM.palette.brass : "rgba(244,239,230,0.2)"}`,
+                  paddingRight: 28,
+                  paddingTop: 12,
+                  paddingBottom: 12,
+                  opacity: isAct ? 1 : 0.36,
+                  transform: `translateX(${isAct ? -10 : 0}px)`,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
+                  <span style={{ color: FILM.palette.brassLight, fontSize: 30, fontWeight: 900, direction: "ltr" }}>{st.num}</span>
+                  <span style={{ color: FILM.palette.ivory, fontSize: isAct ? 58 : 44, fontWeight: 900 }}>{st.label}</span>
+                </div>
+                {isAct ? (
+                  <div style={{ color: FILM.palette.muted, fontSize: 32, fontWeight: 600, marginTop: 6 }}>{st.desc}</div>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
