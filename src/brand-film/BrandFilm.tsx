@@ -25,6 +25,7 @@ export const BrandFilm: React.FC = () => {
           font-style: normal;
           font-display: block;
         }
+        * { box-sizing: border-box; }
       `}</style>
       <Sequence from={scenes.s1.from} durationInFrames={scenes.s1.dur}><Scene01Beginning /></Sequence>
       <Sequence from={scenes.s2.from} durationInFrames={scenes.s2.dur}><Scene02FirstIdentity /></Sequence>
@@ -32,14 +33,6 @@ export const BrandFilm: React.FC = () => {
       <Sequence from={scenes.s4.from} durationInFrames={scenes.s4.dur}><Scene04NewIdentity /></Sequence>
       <Sequence from={scenes.s5.from} durationInFrames={scenes.s5.dur}><Scene05WhatWeCreate /></Sequence>
       <Sequence from={scenes.s6.from} durationInFrames={scenes.s6.dur}><Scene06Signature /></Sequence>
-
-      {/* Subtle cinematic vignette */}
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          background: "radial-gradient(circle at center, transparent 58%, rgba(0,0,0,0.52) 100%)",
-        }}
-      />
     </AbsoluteFill>
   );
 };
