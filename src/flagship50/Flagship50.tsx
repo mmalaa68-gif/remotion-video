@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   AbsoluteFill,
+  Easing,
   Img,
   Sequence,
   continueRender,
@@ -14,6 +15,48 @@ import {
 import { ACTS, COLORS } from "./tokens";
 
 const FONT_FAMILY = "AlexandriaFlagship";
+const EASE_OUT = Easing.out(Easing.cubic);
+const EASE_IN_OUT = Easing.inOut(Easing.cubic);
+
+const PaperGrainAndVignette: React.FC = () => (
+  <>
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        opacity: 0.045,
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        mixBlendMode: "multiply",
+      }}
+    />
+    <AbsoluteFill
+      style={{
+        pointerEvents: "none",
+        background:
+          "radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(7,22,58,0.22) 100%)",
+      }}
+    />
+  </>
+);
+
+const StepBadge: React.FC<{ label: string; dark?: boolean }> = ({ label, dark = false }) => (
+  <span
+    style={{
+      direction: "ltr",
+      unicodeBidi: "isolate",
+      display: "inline-block",
+      backgroundColor: dark ? COLORS.cobalt : "rgba(255,255,255,0.18)",
+      color: COLORS.white,
+      padding: "10px 24px",
+      borderRadius: 999,
+      fontSize: 24,
+      fontWeight: 700,
+      letterSpacing: 1,
+    }}
+  >
+    {label}
+  </span>
+);
 
 const PressPhoto25D: React.FC<{
   src: string;
@@ -21,12 +64,17 @@ const PressPhoto25D: React.FC<{
   startScale?: number;
   endScale?: number;
   rotateY?: number;
-}> = ({ src, opacity = 1, startScale = 1.04, endScale = 1.16, rotateY = 0 }) => {
+  dur?: number;
+}> = ({ src, opacity = 1, startScale = 1.05, endScale = 1.18, rotateY = 0, dur = 300 }) => {
   const frame = useCurrentFrame();
-  const scale = interpolate(frame, [0, 300], [startScale, endScale], {
+  const scale = interpolate(frame, [0, dur], [startScale, endScale], {
+    easing: EASE_OUT,
+    extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const panY = interpolate(frame, [0, 300], [0, -28], {
+  const panY = interpolate(frame, [0, dur], [12, -26], {
+    easing: EASE_IN_OUT,
+    extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   return (
@@ -49,28 +97,39 @@ const Act1Hook: React.FC = () => {
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 16, stiffness: 130 } });
   const yearVal = Math.round(
-    interpolate(frame, [10, 62], [1985, 2001], {
+    interpolate(frame, [8, 56], [1985, 2001], {
+      easing: EASE_OUT,
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     })
   );
-  const fadeOut = interpolate(frame, [220, 240], [1, 0], {
+  const barWidth = interpolate(frame, [26, 76], [0, 290], {
+    easing: EASE_OUT,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const glowX = interpolate(frame, [0, 240], [20, 75], {
+    easing: EASE_IN_OUT,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const fadeOut = interpolate(frame, [218, 240], [1, 0], {
+    easing: EASE_IN_OUT,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.cobaltDeep, opacity: fadeOut }}>
-      <PressPhoto25D src="flagship_press1.jpg" opacity={0.42} startScale={1.06} endScale={1.18} />
+      <PressPhoto25D src="flagship_press1.jpg" opacity={0.48} startScale={1.06} endScale={1.2} dur={240} />
       <AbsoluteFill
         style={{
-          background:
-            "linear-gradient(180deg, rgba(7,45,133,0.78) 0%, rgba(11,70,198,0.52) 48%, rgba(7,45,133,0.92) 100%)",
+          background: `radial-gradient(circle at ${glowX}% 32%, rgba(56,189,248,0.22) 0%, rgba(11,70,198,0.48) 45%, rgba(7,45,133,0.92) 100%)`,
         }}
       />
       <AbsoluteFill
         style={{
-          padding: "130px 76px",
+          padding: "160px 76px 220px",
           justifyContent: "space-between",
           direction: "rtl",
         }}
@@ -83,43 +142,32 @@ const Act1Hook: React.FC = () => {
             color: COLORS.white,
             fontSize: 28,
             fontWeight: 600,
-            opacity: interpolate(frame, [0, 18], [0, 1], { extrapolateRight: "clamp" }),
+            opacity: interpolate(frame, [0, 18], [0, 1], { easing: EASE_OUT, extrapolateRight: "clamp" }),
           }}
         >
           <span>الخرطوم · السوق العربي</span>
-          <span
-            style={{
-              backgroundColor: "rgba(255,255,255,0.16)",
-              padding: "8px 22px",
-              borderRadius: 999,
-              fontSize: 24,
-            }}
-          >
-            01 / 05
-          </span>
+          <StepBadge label="01 / 05" />
         </div>
 
-        <div style={{ transform: `translateY(${(1 - enter) * 70}px)`, opacity: enter }}>
-          <div style={{ color: "#CFE0FF", fontSize: 36, fontWeight: 500, marginBottom: 14 }}>
+        <div style={{ transform: `translateY(${(1 - enter) * 68}px)`, opacity: enter }}>
+          <div style={{ color: "#CFE0FF", fontSize: 38, fontWeight: 600, marginBottom: 14 }}>
             كل علامة راسخة تبدأ بخطوة
           </div>
           <div
             style={{
               color: COLORS.white,
-              fontSize: 196,
+              fontSize: 204,
               fontWeight: 900,
               lineHeight: 0.95,
               letterSpacing: -4,
+              textShadow: "0 12px 42px rgba(0,0,0,0.28)",
             }}
           >
             {yearVal}
           </div>
           <div
             style={{
-              width: interpolate(frame, [28, 72], [0, 260], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              }),
+              width: barWidth,
               height: 10,
               borderRadius: 99,
               backgroundColor: COLORS.accent,
@@ -127,7 +175,7 @@ const Act1Hook: React.FC = () => {
               marginBottom: 28,
             }}
           />
-          <div style={{ color: COLORS.white, fontSize: 44, fontWeight: 700, lineHeight: 1.35 }}>
+          <div style={{ color: COLORS.white, fontSize: 44, fontWeight: 700, lineHeight: 1.38 }}>
             البداية الأولى… وخبرة طباعية تمتد عبر الزمن
           </div>
         </div>
@@ -139,85 +187,82 @@ const Act1Hook: React.FC = () => {
 const Act2Roots: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const cardIn = spring({ frame: frame - 8, fps, config: { damping: 18, stiffness: 120 } });
-  const barW = interpolate(frame, [30, 155], [0, 100], {
+  const fadeIn = interpolate(frame, [0, 18], [0, 1], { easing: EASE_OUT, extrapolateRight: "clamp" });
+  const cardIn = spring({ frame: frame - 6, fps, config: { damping: 18, stiffness: 120 } });
+  const barW = interpolate(frame, [20, 130], [0, 100], {
+    easing: EASE_OUT,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const pauseNote = interpolate(frame, [145, 175], [0, 1], {
+  const pauseNote = interpolate(frame, [65, 100], [0, 1], {
+    easing: EASE_OUT,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const curtain = interpolate(frame, [270, 298], [0, 1], {
+  const curtain = interpolate(frame, [274, 300], [0, 1], {
+    easing: EASE_IN_OUT,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: COLORS.mist, direction: "rtl" }}>
-      <div style={{ position: "relative", height: "42%", overflow: "hidden" }}>
-        <PressPhoto25D src="flagship_press2.jpg" startScale={1.08} endScale={1.16} rotateY={-2} />
+    <AbsoluteFill style={{ backgroundColor: COLORS.mist, direction: "rtl", opacity: fadeIn }}>
+      <div style={{ position: "relative", height: "41%", overflow: "hidden" }}>
+        <PressPhoto25D src="flagship_press2.jpg" startScale={1.06} endScale={1.16} rotateY={-2} dur={300} />
         <div
           style={{
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(180deg, rgba(11,70,198,0.22), rgba(15,23,42,0.52))",
+            background: "linear-gradient(180deg, rgba(7,45,133,0.28), rgba(15,23,42,0.52))",
           }}
         />
-        <div
-          style={{
-            position: "absolute",
-            top: 90,
-            left: 68,
-            backgroundColor: COLORS.cobalt,
-            color: COLORS.white,
-            padding: "8px 22px",
-            borderRadius: 999,
-            fontSize: 24,
-            fontWeight: 700,
-          }}
-        >
-          02 / 05
+        <div style={{ position: "absolute", top: 150, left: 68 }}>
+          <StepBadge label="02 / 05" dark />
         </div>
       </div>
 
       <div
         style={{
           flex: 1,
-          padding: "70px 76px 110px",
+          padding: "68px 76px 210px",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          transform: `translateY(${(1 - cardIn) * 60}px)`,
+          transform: `translateY(${(1 - cardIn) * 52}px)`,
           opacity: cardIn,
         }}
       >
         <div>
-          <div style={{ color: COLORS.cobalt, fontSize: 30, fontWeight: 700, marginBottom: 14 }}>
+          <div style={{ color: COLORS.cobalt, fontSize: 31, fontWeight: 800, marginBottom: 14 }}>
             الهوية الأولى
           </div>
-          <div style={{ color: COLORS.ink, fontSize: 68, fontWeight: 900, lineHeight: 1.2 }}>
+          <div style={{ color: COLORS.ink, fontSize: 70, fontWeight: 900, lineHeight: 1.24 }}>
             طارق لخدمات الطباعة
           </div>
-          <div style={{ color: COLORS.muted, fontSize: 34, fontWeight: 500, marginTop: 22, lineHeight: 1.5 }}>
+          <div style={{ color: COLORS.muted, fontSize: 35, fontWeight: 500, marginTop: 22, lineHeight: 1.55 }}>
             سنوات من العمل المتواصل والتطوير وصناعة التفاصيل التجارية والمؤسسية.
           </div>
         </div>
 
         <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 18 }}>
-            <span style={{ fontSize: 62, fontWeight: 900, color: COLORS.cobalt }}>2001</span>
-            <span style={{ fontSize: 62, fontWeight: 900, color: COLORS.ink }}>2023</span>
+            <span style={{ fontSize: 64, fontWeight: 900, color: COLORS.cobalt }}>2001</span>
+            <span style={{ fontSize: 64, fontWeight: 900, color: COLORS.ink }}>2023</span>
           </div>
-          <div style={{ width: "100%", height: 18, backgroundColor: "#D6E0F5", borderRadius: 999, overflow: "hidden" }}>
+          <div style={{ width: "100%", height: 20, backgroundColor: "#D6E0F5", borderRadius: 999, overflow: "hidden" }}>
             <div style={{ width: `${barW}%`, height: "100%", backgroundColor: COLORS.cobalt, borderRadius: 999 }} />
           </div>
           <div
             style={{
-              marginTop: 28,
-              color: COLORS.muted,
+              marginTop: 32,
+              padding: "18px 26px",
+              borderRadius: 18,
+              backgroundColor: COLORS.white,
+              border: "2px solid #D6E0F5",
+              color: "#1E293B",
               fontSize: 30,
-              fontWeight: 600,
+              fontWeight: 700,
+              textAlign: "center",
               opacity: pauseNote,
             }}
           >
@@ -226,7 +271,7 @@ const Act2Roots: React.FC = () => {
         </div>
       </div>
 
-      <AbsoluteFill style={{ backgroundColor: COLORS.cobaltDeep, opacity: curtain }} />
+      <AbsoluteFill style={{ backgroundColor: COLORS.cobalt, opacity: curtain }} />
     </AbsoluteFill>
   );
 };
@@ -242,37 +287,33 @@ const Act3Rebirth: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const titleIn = spring({ frame, fps, config: { damping: 14, stiffness: 120 } });
-  const activeIdx = Math.min(3, Math.max(0, Math.floor((frame - 70) / 56)));
+  const activeIdx = Math.min(3, Math.max(0, Math.floor((frame - 62) / 56)));
+  const fadeOut = interpolate(frame, [306, 330], [1, 0], {
+    easing: EASE_IN_OUT,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.cobalt,
-        padding: "110px 72px 100px",
+        padding: "152px 72px 190px",
         justifyContent: "space-between",
         direction: "rtl",
+        opacity: fadeOut,
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", color: COLORS.white }}>
         <span style={{ fontSize: 28, fontWeight: 600 }}>2026 · الخرطوم بحري</span>
-        <span
-          style={{
-            backgroundColor: "rgba(255,255,255,0.18)",
-            padding: "8px 22px",
-            borderRadius: 999,
-            fontSize: 24,
-            fontWeight: 700,
-          }}
-        >
-          03 / 05
-        </span>
+        <StepBadge label="03 / 05" />
       </div>
 
       <div style={{ transform: `scale(${0.92 + titleIn * 0.08})`, opacity: titleIn, textAlign: "center" }}>
-        <div style={{ color: "#CFE0FF", fontSize: 32, fontWeight: 600, marginBottom: 18 }}>
+        <div style={{ color: "#CFE0FF", fontSize: 33, fontWeight: 600, marginBottom: 16 }}>
           انطلاقة بهوية جديدة
         </div>
-        <div style={{ color: COLORS.white, fontSize: 122, fontWeight: 900, lineHeight: 1.25 }}>
+        <div style={{ color: COLORS.white, fontSize: 124, fontWeight: 900, lineHeight: 1.28 }}>
           مطبعة رقم
         </div>
         <div style={{ color: COLORS.accent, fontSize: 34, fontWeight: 700, letterSpacing: 5, marginTop: 10 }}>
@@ -280,14 +321,14 @@ const Act3Rebirth: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ color: "#E2ECFF", fontSize: 30, fontWeight: 700, marginBottom: 6 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ color: "#E2ECFF", fontSize: 31, fontWeight: 700, marginBottom: 4 }}>
           من الفكرة… إلى المنتج النهائي
         </div>
         {STEPS.map((st, idx) => {
           const isActive = idx === activeIdx;
           const rowIn = spring({
-            frame: frame - (48 + idx * 14),
+            frame: frame - (40 + idx * 14),
             fps,
             config: { damping: 18, stiffness: 120 },
           });
@@ -298,7 +339,7 @@ const Act3Rebirth: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 gap: 24,
-                padding: "24px 30px",
+                padding: "26px 32px",
                 borderRadius: 24,
                 backgroundColor: isActive ? COLORS.white : "rgba(255,255,255,0.12)",
                 color: isActive ? COLORS.cobaltDeep : COLORS.white,
@@ -308,19 +349,20 @@ const Act3Rebirth: React.FC = () => {
             >
               <div
                 style={{
-                  fontSize: 32,
+                  direction: "ltr",
+                  fontSize: 34,
                   fontWeight: 900,
                   color: isActive ? COLORS.cobalt : "#BFD4FF",
-                  minWidth: 56,
+                  minWidth: 58,
                 }}
               >
                 {st.n}
               </div>
               <div>
-                <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1.2 }}>{st.title}</div>
+                <div style={{ fontSize: 37, fontWeight: 800, lineHeight: 1.2 }}>{st.title}</div>
                 <div
                   style={{
-                    fontSize: 24,
+                    fontSize: 25,
                     fontWeight: 500,
                     marginTop: 4,
                     color: isActive ? COLORS.muted : "#D9E6FF",
@@ -338,11 +380,11 @@ const Act3Rebirth: React.FC = () => {
 };
 
 const SERVICES = [
-  "طباعة تجارية ومؤسسية",
-  "التصميم الجرافيكي والكتالوجات",
-  "القص والتجليد والتغليف",
-  "الأطقم الرياضية والترقيم",
-  "تصميم وإنتاج الأختام",
+  { n: "01", label: "طباعة تجارية ومؤسسية" },
+  { n: "02", label: "التصميم الجرافيكي والكتالوجات" },
+  { n: "03", label: "القص والتجليد والتغليف" },
+  { n: "04", label: "الأطقم الرياضية والترقيم" },
+  { n: "05", label: "تصميم وإنتاج الأختام" },
 ];
 
 const SECTORS = ["حكومي", "مصرفي", "صحي", "تعليمي", "صناعي", "إنشائي", "منظمات", "ضيافة", "رياضي"];
@@ -350,8 +392,15 @@ const SECTORS = ["حكومي", "مصرفي", "صحي", "تعليمي", "صناع
 const Act4Proof: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const fadeIn = interpolate(frame, [0, 18], [0, 1], { easing: EASE_OUT, extrapolateRight: "clamp" });
+  const fadeOut = interpolate(frame, [306, 330], [1, 0], {
+    easing: EASE_IN_OUT,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   const count = Math.round(
-    interpolate(frame, [12, 85], [0, 25], {
+    interpolate(frame, [10, 78], [0, 25], {
+      easing: EASE_OUT,
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     })
@@ -359,9 +408,9 @@ const Act4Proof: React.FC = () => {
   const enter = spring({ frame, fps, config: { damping: 18, stiffness: 120 } });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: COLORS.white, direction: "rtl" }}>
-      <div style={{ position: "relative", height: "34%", overflow: "hidden" }}>
-        <PressPhoto25D src="flagship_press3.jpg" startScale={1.06} endScale={1.16} rotateY={2} />
+    <AbsoluteFill style={{ backgroundColor: COLORS.white, direction: "rtl", opacity: fadeIn * fadeOut }}>
+      <div style={{ position: "relative", height: "31%", overflow: "hidden" }}>
+        <PressPhoto25D src="flagship_press3.jpg" startScale={1.06} endScale={1.16} rotateY={2} dur={330} />
         <div
           style={{
             position: "absolute",
@@ -372,7 +421,7 @@ const Act4Proof: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            top: 86,
+            top: 146,
             left: 68,
             right: 68,
             display: "flex",
@@ -381,47 +430,39 @@ const Act4Proof: React.FC = () => {
             color: COLORS.white,
           }}
         >
-          <span style={{ fontSize: 28, fontWeight: 700 }}>ماذا نقدّم ولمن؟</span>
-          <span
-            style={{
-              backgroundColor: COLORS.cobalt,
-              padding: "8px 22px",
-              borderRadius: 999,
-              fontSize: 24,
-              fontWeight: 700,
-            }}
-          >
-            04 / 05
-          </span>
+          <span style={{ fontSize: 30, fontWeight: 700 }}>ماذا نقدّم ولمن؟</span>
+          <StepBadge label="04 / 05" dark />
         </div>
       </div>
 
       <div
         style={{
           flex: 1,
-          padding: "56px 72px 92px",
+          padding: "46px 68px 180px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
+          justifyContent: "flex-start",
+          gap: 34,
           opacity: enter,
-          transform: `translateY(${(1 - enter) * 40}px)`,
+          transform: `translateY(${(1 - enter) * 36}px)`,
         }}
       >
         <div
           style={{
             backgroundColor: COLORS.mist,
             borderRadius: 28,
-            padding: "30px 36px",
+            padding: "32px 36px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            border: "2px solid #D6E0F5",
           }}
         >
           <div>
-            <div style={{ color: COLORS.cobalt, fontSize: 82, fontWeight: 900, lineHeight: 1 }}>
+            <div style={{ color: COLORS.cobalt, fontSize: 88, fontWeight: 900, lineHeight: 1 }}>
               +{count}
             </div>
-            <div style={{ color: COLORS.ink, fontSize: 30, fontWeight: 700, marginTop: 6 }}>
+            <div style={{ color: COLORS.ink, fontSize: 31, fontWeight: 800, marginTop: 8 }}>
               جهة ومؤسسة نخدمها
             </div>
           </div>
@@ -432,11 +473,11 @@ const Act4Proof: React.FC = () => {
                 style={{
                   backgroundColor: COLORS.white,
                   color: COLORS.cobaltDeep,
-                  padding: "8px 16px",
+                  padding: "9px 18px",
                   borderRadius: 999,
-                  fontSize: 21,
+                  fontSize: 22,
                   fontWeight: 700,
-                  border: "1px solid #D6E0F5",
+                  border: "1px solid #C7D7F5",
                 }}
               >
                 {sec}
@@ -445,38 +486,32 @@ const Act4Proof: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           {SERVICES.map((srv, idx) => {
             const p = spring({
-              frame: frame - (50 + idx * 14),
+              frame: frame - (38 + idx * 12),
               fps,
               config: { damping: 18, stiffness: 120 },
             });
             return (
               <div
-                key={srv}
+                key={srv.n}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 20,
-                  padding: "20px 28px",
-                  borderRadius: 20,
-                  backgroundColor: COLORS.white,
-                  border: `2px solid ${COLORS.mist}`,
+                  gap: 24,
+                  padding: "28px 34px",
+                  borderRadius: 22,
+                  backgroundColor: COLORS.mist,
+                  borderRight: `8px solid ${COLORS.cobalt}`,
                   transform: `translateX(${(1 - p) * 50}px)`,
                   opacity: p,
                 }}
               >
-                <div
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: 99,
-                    backgroundColor: COLORS.cobalt,
-                    flexShrink: 0,
-                  }}
-                />
-                <span style={{ color: COLORS.ink, fontSize: 33, fontWeight: 700 }}>{srv}</span>
+                <span style={{ direction: "ltr", color: COLORS.cobalt, fontSize: 30, fontWeight: 900 }}>
+                  {srv.n}
+                </span>
+                <span style={{ color: COLORS.ink, fontSize: 36, fontWeight: 800 }}>{srv.label}</span>
               </div>
             );
           })}
@@ -489,14 +524,17 @@ const Act4Proof: React.FC = () => {
 const Act5Outro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const mapScale = interpolate(frame, [0, 140], [1.28, 1.0], {
+  const fadeIn = interpolate(frame, [0, 20], [0, 1], { easing: EASE_OUT, extrapolateRight: "clamp" });
+  const mapScale = interpolate(frame, [0, 150], [1.26, 1.0], {
+    easing: EASE_OUT,
+    extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const cardIn = spring({ frame: frame - 18, fps, config: { damping: 16, stiffness: 110 } });
+  const cardIn = spring({ frame: frame - 14, fps, config: { damping: 16, stiffness: 110 } });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: COLORS.white, direction: "rtl" }}>
-      <div style={{ position: "relative", height: "42%", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: COLORS.white, direction: "rtl", opacity: fadeIn }}>
+      <div style={{ position: "relative", height: "41%", overflow: "hidden" }}>
         <Img
           src={staticFile("flagship_map.png")}
           style={{
@@ -510,79 +548,77 @@ const Act5Outro: React.FC = () => {
           style={{
             position: "absolute",
             inset: 0,
-            background: "linear-gradient(180deg, rgba(7,45,133,0.18), rgba(7,45,133,0.08) 70%, rgba(255,255,255,0.95) 100%)",
+            background:
+              "linear-gradient(180deg, rgba(7,45,133,0.16), rgba(7,45,133,0.06) 68%, rgba(255,255,255,0.96) 100%)",
           }}
         />
         <div
           style={{
             position: "absolute",
-            top: 84,
+            top: 146,
+            left: 64,
             right: 64,
-            backgroundColor: COLORS.cobalt,
-            color: COLORS.white,
-            padding: "10px 26px",
-            borderRadius: 999,
-            fontSize: 26,
-            fontWeight: 700,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
-          الخرطوم بحري
+          <span
+            style={{
+              backgroundColor: COLORS.cobalt,
+              color: COLORS.white,
+              padding: "10px 26px",
+              borderRadius: 999,
+              fontSize: 26,
+              fontWeight: 700,
+              boxShadow: "0 8px 24px rgba(11,70,198,0.3)",
+            }}
+          >
+            الخرطوم بحري
+          </span>
+          <StepBadge label="05 / 05" dark />
         </div>
       </div>
 
       <div
         style={{
           flex: 1,
-          padding: "26px 68px 86px",
+          padding: "20px 68px 168px",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
           alignItems: "center",
           textAlign: "center",
-          transform: `translateY(${(1 - cardIn) * 45}px)`,
+          transform: `translateY(${(1 - cardIn) * 42}px)`,
           opacity: cardIn,
         }}
       >
         <div>
-          <div style={{ color: COLORS.cobalt, fontSize: 26, fontWeight: 700, marginBottom: 8 }}>
+          <div style={{ direction: "ltr", color: COLORS.cobalt, fontSize: 27, fontWeight: 800, marginBottom: 6 }}>
             2001 — 2026
           </div>
           <div style={{ color: COLORS.ink, fontSize: 96, fontWeight: 900, lineHeight: 1.32 }}>
             مطبعة رقم
           </div>
-          <div style={{ color: COLORS.muted, fontSize: 30, fontWeight: 600, marginTop: 8 }}>
+          <div style={{ color: COLORS.muted, fontSize: 30, fontWeight: 600, marginTop: 6 }}>
             نحوّل الأفكار إلى واقع… ونترك لكل عمل بصمته
           </div>
         </div>
 
         <div style={{ display: "flex", gap: 60, justifyContent: "center", alignItems: "center" }}>
           <div style={{ textAlign: "center" }}>
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 24,
-                backgroundColor: COLORS.mist,
-                border: `2px solid #D6E0F5`,
-              }}
-            >
-              <Img src={staticFile("flagship_qr_wa.png")} style={{ width: 205, height: 205 }} />
+            <div style={{ padding: 14, borderRadius: 24, backgroundColor: COLORS.mist, border: "2px solid #D6E0F5" }}>
+              <Img src={staticFile("flagship_qr_wa.png")} style={{ width: 204, height: 204 }} />
             </div>
-            <div style={{ color: COLORS.ink, fontSize: 25, fontWeight: 700, marginTop: 12 }}>
+            <div style={{ color: COLORS.ink, fontSize: 26, fontWeight: 800, marginTop: 12 }}>
               واتساب مباشر
             </div>
           </div>
           <div style={{ textAlign: "center" }}>
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 24,
-                backgroundColor: COLORS.mist,
-                border: `2px solid #D6E0F5`,
-              }}
-            >
-              <Img src={staticFile("flagship_qr_map.png")} style={{ width: 205, height: 205 }} />
+            <div style={{ padding: 14, borderRadius: 24, backgroundColor: COLORS.mist, border: "2px solid #D6E0F5" }}>
+              <Img src={staticFile("flagship_qr_map.png")} style={{ width: 204, height: 204 }} />
             </div>
-            <div style={{ color: COLORS.ink, fontSize: 25, fontWeight: 700, marginTop: 12 }}>
+            <div style={{ color: COLORS.ink, fontSize: 26, fontWeight: 800, marginTop: 12 }}>
               موقع المطبعة
             </div>
           </div>
@@ -594,11 +630,11 @@ const Act5Outro: React.FC = () => {
               backgroundColor: COLORS.cobalt,
               color: COLORS.white,
               borderRadius: 20,
-              padding: "18px 34px",
+              padding: "20px 36px",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              fontSize: 34,
+              fontSize: 35,
               fontWeight: 800,
             }}
           >
@@ -610,12 +646,13 @@ const Act5Outro: React.FC = () => {
               backgroundColor: COLORS.mist,
               color: COLORS.ink,
               borderRadius: 20,
-              padding: "18px 34px",
+              padding: "20px 36px",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              fontSize: 34,
+              fontSize: 35,
               fontWeight: 800,
+              border: "2px solid #D6E0F5",
             }}
           >
             <span>اتصال فقط</span>
@@ -660,6 +697,7 @@ export const Flagship50: React.FC = () => {
       <Sequence from={ACTS.a5.from} durationInFrames={ACTS.a5.dur}>
         <Act5Outro />
       </Sequence>
+      <PaperGrainAndVignette />
     </AbsoluteFill>
   );
 };

@@ -40,33 +40,12 @@ jobs:
           python3 scripts/fetch_freesound_sfx.py || true
           python3 scripts/build_flagship50_audio.py
 
+          python3 scripts/prepare_flagship_map_qr.py
           python3 - << 'PYEOF'
-          import urllib.request, os, glob, shutil
+          import urllib.request, os
           url = "https://github.com/google/fonts/raw/main/ofl/alexandria/Alexandria%5Bwght%5D.ttf"
           urllib.request.urlretrieve(url, "public/Alexandria.ttf")
           assert os.path.getsize("public/Alexandria.ttf") > 50000
-
-          def alias_first(patterns, dest):
-              if os.path.exists(dest):
-                  return
-              for pat in patterns:
-                  matches = sorted(glob.glob(pat))
-                  if matches:
-                      shutil.copy2(matches[0], dest)
-                      print(f"Aliased {matches[0]} -> {dest}")
-                      return
-              raise FileNotFoundError(f"Missing asset for {dest} (checked {patterns})")
-
-          press = sorted(glob.glob("public/bg_press*.jpg") + glob.glob("public/photos/*.jpg"))
-          assert press, "No press photos found!"
-          shutil.copy2(press[0], "public/flagship_press1.jpg")
-          shutil.copy2(press[min(1, len(press)-1)], "public/flagship_press2.jpg")
-          shutil.copy2(press[min(2, len(press)-1)], "public/flagship_press3.jpg")
-
-          alias_first(["public/*map*.png", "public/*bahri*.png", "public/*sat*.png", "public/*.png"], "public/flagship_map.png")
-          alias_first(["public/*whatsapp*.png", "public/*qr_wa*.png", "public/qr*.png"], "public/flagship_qr_wa.png")
-          alias_first(["public/*qr_map*.png", "public/*qr_loc*.png", "public/qr*.png"], "public/flagship_qr_map.png")
-          print("All Flagship50 asset aliases ready.")
           PYEOF
 
       - name: Broadcast Mix — Sidechain Ducking + Real CC0 SFX + Loudnorm (50s)
