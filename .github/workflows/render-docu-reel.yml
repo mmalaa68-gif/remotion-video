@@ -1,0 +1,48 @@
+name: Render Documentary Reel (Raqam Universe Style)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/docu-reel-raqam/**"
+      - "scripts/build_docu_reel_assets.py"
+      - ".github/workflows/render-docu-reel.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-docu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Enable Chromium user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install Python deps & FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet qrcode pillow numpy
+      - name: Build assets, Dual QRs, ArcGIS map, Wikimedia photo & 96 BPM audio
+        run: |
+          python3 scripts/build_docu_reel_assets.py
+          ls -lh experiments/docu-reel-raqam/assets/
+      - name: Render with HyperFrames 0.9.70
+        run: |
+          cd experiments/docu-reel-raqam
+          npx --yes hyperframes@0.9.70 check || echo "::warning::Check printed notices"
+          npx --yes hyperframes@0.9.70 render -o renders/raqam-docu-32s.mp4
+      - name: Verify output
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 experiments/docu-reel-raqam/renders/raqam-docu-32s.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-docu-32s
+          path: experiments/docu-reel-raqam/renders/raqam-docu-32s.mp4

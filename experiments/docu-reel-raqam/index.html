@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>مطبعة رقم — الوثائقي</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Alexandria";
+      src: url("assets/Alexandria.ttf") format("truetype");
+      font-weight: 100 900;
+    }
+    :root {
+      --slate: #101826;
+      --slate-deep: #0B111C;
+      --cream: #F3EEE2;
+      --amber: #D99B38;
+      --ink: #171D26;
+      --muted: rgba(243, 238, 226, 0.72);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: var(--slate); font-family: "Alexandria", sans-serif;
+    }
+    #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--slate); }
+    .clip { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+    .inner {
+      position: relative; width: 100%; height: 100%;
+      padding: 155px 78px 225px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: radial-gradient(circle at 50% 25%, #1A2840 0%, var(--slate-deep) 78%);
+      color: var(--cream);
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .grain {
+      position: absolute; inset: 0; pointer-events: none; z-index: 90;
+      background: url("assets/grain.png") repeat; opacity: 0.30; mix-blend-mode: overlay;
+    }
+
+    /* Documentary Series Header & Footer */
+    .doc-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(243, 238, 226, 0.22); padding-bottom: 20px;
+      font-size: 24px; font-weight: 600; color: var(--muted);
+    }
+    .series-tag {
+      background: var(--amber); color: var(--slate-deep);
+      padding: 8px 18px; font-size: 22px; font-weight: 800; letter-spacing: 0.02em;
+    }
+    .fact-chip {
+      display: inline-block; border: 1.5px solid var(--amber); color: var(--amber);
+      padding: 8px 20px; font-size: 22px; font-weight: 700; margin-bottom: 22px;
+      background: rgba(217, 155, 56, 0.10);
+    }
+    .doc-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(243, 238, 226, 0.20); padding-top: 20px;
+      font-size: 22px; color: var(--muted);
+    }
+
+    /* Signature Cream Slide Mount */
+    .slide-mount {
+      background: var(--cream);
+      padding: 24px 24px 44px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      color: var(--ink);
+    }
+    .slide-frame {
+      position: relative; width: 100%; height: 640px; overflow: hidden; background: #1B2330;
+    }
+    .slide-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slide-cap {
+      margin-top: 22px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 24px; font-weight: 700; color: var(--ink);
+    }
+    .slide-cap .cap-sub { color: #8A611C; font-weight: 700; }
+
+    /* Typography */
+    .h-hero { font-size: 88px; font-weight: 800; line-height: 1.48; }
+    .h-hero span { color: var(--amber); }
+    .h-sec { font-size: 62px; font-weight: 800; line-height: 1.46; }
+    .h-sub { margin-top: 20px; font-size: 31px; line-height: 1.62; color: var(--muted); }
+
+    /* Scene 3 Archive Year Card */
+    .year-card {
+      background: var(--cream); color: var(--ink);
+      padding: 54px 46px; box-shadow: 0 28px 70px rgba(0,0,0,0.5);
+      border-right: 10px solid var(--amber);
+    }
+    .yr-big { font-size: 162px; font-weight: 900; line-height: 1.0; color: var(--slate); }
+    .yr-title { font-size: 46px; font-weight: 800; line-height: 1.48; margin-top: 16px; }
+    .yr-meta {
+      margin-top: 28px; padding-top: 24px; border-top: 2px solid rgba(23,29,38,0.18);
+      font-size: 27px; line-height: 1.62; color: rgba(23,29,38,0.78);
+    }
+
+    /* Scene 4 Map Pin */
+    .pin {
+      position: absolute; left: 50%; top: 50%; width: 32px; height: 32px;
+      margin-left: -16px; margin-top: -16px; border-radius: 50%;
+      background: var(--amber); border: 5px solid var(--cream);
+      box-shadow: 0 0 0 18px rgba(217,155,56,0.28);
+    }
+    .s4-bottom {
+      margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 26px;
+    }
+    .s4-qr { background: #FFFFFF; padding: 10px; flex-shrink: 0; }
+    .s4-qr img { width: 158px; height: 158px; display: block; }
+
+    /* Scene 5 Dossier List */
+    .stat-row { display: flex; align-items: baseline; gap: 24px; margin-bottom: 34px; }
+    .stat-n { font-size: 152px; font-weight: 900; color: var(--amber); line-height: 1.0; }
+    .stat-l { font-size: 40px; font-weight: 700; line-height: 1.45; }
+    .dossier-item {
+      border-right: 4px solid var(--amber); padding: 22px 26px;
+      background: rgba(243,238,226,0.06); margin-bottom: 18px;
+    }
+    .di-t { font-size: 34px; font-weight: 700; }
+    .di-s { margin-top: 6px; font-size: 24px; color: var(--muted); }
+
+    /* Scene 6 Dual QR Finale */
+    .end-box {
+      background: var(--cream); color: var(--ink);
+      padding: 40px 36px; box-shadow: 0 28px 70px rgba(0,0,0,0.55);
+    }
+    .end-phones {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 24px; border-bottom: 2px solid rgba(23,29,38,0.16);
+    }
+    .ep-l { font-size: 21px; font-weight: 700; color: #8A611C; display: block; }
+    .ep-n { font-size: 42px; font-weight: 900; color: var(--slate); }
+    .end-qrs { margin-top: 26px; display: flex; gap: 24px; }
+    .eq-card { flex: 1; text-align: center; background: #FFFFFF; padding: 16px; border: 2px solid rgba(23,29,38,0.12); }
+    .eq-card img { width: 206px; height: 206px; display: block; margin: 0 auto 10px; }
+    .eq-t { font-size: 24px; font-weight: 800; color: var(--slate); }
+    .eq-s { font-size: 20px; font-weight: 700; color: #8A611C; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="docu" data-start="0" data-duration="32" data-fps="30" data-width="1080" data-height="1920">
+    <audio id="docu-audio" src="assets/master_mix.wav" data-start="0" data-duration="32" data-track-index="2"></audio>
+
+    <!-- Scene 1: 0 -> 5s -->
+    <div id="d1" class="clip" data-start="0" data-duration="5" data-track-index="0">
+      <div class="inner">
+        <div class="doc-head"><span class="series-tag">ملف موثّق · 01</span><span class="ltr">MATBAAT RAQAM</span></div>
+        <div style="margin:auto 0;">
+          <div id="d1-chip" class="fact-chip">أرشيف الطباعة · السودان</div>
+          <h1 id="d1-h" class="h-hero">حكاية حبر…<br/>بدأت منذ <span>2001</span>.</h1>
+          <p id="d1-p" class="h-sub">ربع قرن من العمل المؤسسي الدقيق، يعود اليوم بهوية جديدة في الخرطوم بحري.</p>
+        </div>
+        <div class="doc-foot"><span>مطبعة رقم</span><span class="ltr">01 / 06</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 2: 5 -> 10.5s (Real Press Photo inside Cream Slide Mount) -->
+    <div id="d2" class="clip" data-start="5" data-duration="5.5" data-track-index="0">
+      <div class="inner">
+        <div class="doc-head"><span class="series-tag">الصورة الموثّقة</span><span class="ltr">FRAME 02</span></div>
+        <div id="d2-mount" class="slide-mount" style="margin:auto 0;">
+          <div class="slide-frame"><img id="d2-img" src="assets/photo_press.jpg" alt="" /></div>
+          <div class="slide-cap"><span>حرفة الطباعة والتجليد</span><span class="cap-sub ltr">OFFSET · DIGITAL</span></div>
+        </div>
+        <p id="d2-p" class="h-sub" style="margin-top:0;">ما يُطبع بإتقان يترك أثراً يدوم في ذاكرة المؤسسة وعملائها.</p>
+        <div class="doc-foot"><span>دقة الألوان والتشطيب</span><span class="ltr">02 / 06</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 3: 10.5 -> 16s (Verified Fact Archive Card) -->
+    <div id="d3" class="clip" data-start="10.5" data-duration="5.5" data-track-index="0">
+      <div class="inner">
+        <div class="doc-head"><span class="series-tag">السجلّ التاريخي</span><span class="ltr">ARCHIVE</span></div>
+        <div style="margin:auto 0;">
+          <div class="fact-chip">حقيقة موثّقة</div>
+          <div id="d3-card" class="year-card">
+            <div class="yr-big ltr">2001</div>
+            <div class="yr-title">تأسست في الخرطوم (السوق العربي) باسم طارق لخدمات الطباعة</div>
+            <div class="yr-meta">توقّف مؤقت في <strong class="ltr">2023-04-15</strong> لظروف استثنائية، ثم انطلاقة متجددة في <strong class="ltr">2026</strong> باسم مطبعة رقم.</div>
+          </div>
+        </div>
+        <div class="doc-foot"><span>خبرة راسخة بهوية معاصرة</span><span class="ltr">03 / 06</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 4: 16 -> 21.5s (ArcGIS Map inside Cream Slide Mount + Location QR) -->
+    <div id="d4" class="clip" data-start="16" data-duration="5.5" data-track-index="0">
+      <div class="inner">
+        <div class="doc-head"><span class="series-tag">الموقع الحالي · 2026</span><span class="ltr">COORDS</span></div>
+        <div id="d4-mount" class="slide-mount" style="margin:auto 0;">
+          <div class="slide-frame">
+            <img id="d4-img" src="assets/bahri_map.jpg" alt="" />
+            <div id="d4-pin" class="pin"></div>
+          </div>
+          <div class="s4-bottom">
+            <div>
+              <div style="font-size:38px;font-weight:900;color:#101826;">الخرطوم بحري</div>
+              <div style="font-size:23px;font-weight:700;color:#8A611C;margin-top:6px;"><span class="ltr">15.627336, 32.532690</span></div>
+            </div>
+            <div class="s4-qr"><img src="assets/qr_location.png" alt="Location QR" /></div>
+          </div>
+        </div>
+        <div class="doc-foot"><span>امسح الرمز لفتح الخريطة</span><span class="ltr">04 / 06</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 5: 21.5 -> 26s (+25 Fact Chip & Dossier) -->
+    <div id="d5" class="clip" data-start="21.5" data-duration="4.5" data-track-index="0">
+      <div class="inner">
+        <div class="doc-head"><span class="series-tag">الأثر والثقة</span><span class="ltr">IMPACT</span></div>
+        <div style="margin:auto 0;">
+          <div class="fact-chip">أكثر من ربع قرن</div>
+          <div id="d5-stat" class="stat-row">
+            <div class="stat-n ltr">+25</div>
+            <div class="stat-l">جهة ومؤسسة<br/>وثقت بعملنا</div>
+          </div>
+          <div id="d5-i1" class="dossier-item"><div class="di-t">طباعة تجارية ومؤسسية وتجليد وتغليف</div><div class="di-s">أوفست ورقمي · كتب ومجلات · فواتير ومطبوعات رسمية</div></div>
+          <div id="d5-i2" class="dossier-item"><div class="di-t">تصميم جرافيكي متكامل</div><div class="di-s">كتالوجات · بروشورات · بوسترات · بطاقات وملصقات</div></div>
+          <div id="d5-i3" class="dossier-item"><div class="di-t">أطقم رياضية وأختام وأدواتها</div><div class="di-s">طباعة وترقيم الأطقم وتصميم وتنفيذ الأختام</div></div>
+        </div>
+        <div class="doc-foot"><span>حكومي · بنوك · صحة · تعليم · صناعة · منظمات · رياضة</span><span class="ltr">05 / 06</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 6: 26 -> 32s (Dual QR Cream Dossier Finale) -->
+    <div id="d6" class="clip" data-start="26" data-duration="6" data-track-index="0">
+      <div class="inner">
+        <div class="doc-head"><span class="series-tag">تواصل مباشر</span><span class="ltr">06 / 06</span></div>
+        <div style="margin:auto 0;">
+          <h1 id="d6-h" class="h-hero" style="margin-bottom:14px;">مطبعة <span>رقم</span></h1>
+          <p id="d6-p" class="h-sub" style="margin-top:0;margin-bottom:28px;">نحوّل الأفكار إلى واقع… ونترك لكل عمل بصمته.</p>
+          <div id="d6-box" class="end-box">
+            <div class="end-phones">
+              <div><span class="ep-l">واتساب واتصال</span><span class="ep-n ltr">0912431693</span></div>
+              <div style="text-align:left;"><span class="ep-l">اتصال فقط</span><span class="ep-n ltr">0121212414</span></div>
+            </div>
+            <div class="end-qrs">
+              <div class="eq-card"><img src="assets/qr_whatsapp.png" alt="WhatsApp QR" /><div class="eq-t">واتساب مباشر</div><div class="eq-s ltr">0912431693</div></div>
+              <div class="eq-card"><img src="assets/qr_location.png" alt="Location QR" /><div class="eq-t">موقعنا على الخريطة</div><div class="eq-s">الخرطوم بحري</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="doc-foot"><span>الخرطوم بحري · نرحب بكم دائماً</span><span class="ltr">2001 – 2026</span></div>
+      </div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#d1-chip", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.15)
+      .fromTo("#d1-h", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 0.30)
+      .fromTo("#d1-p", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 0.75);
+
+    tl.fromTo("#d2-mount", { opacity: 0, y: 38, rotate: -1.5 }, { opacity: 1, y: 0, rotate: 0, duration: 0.8, ease: "power3.out" }, 5.15)
+      .fromTo("#d2-img", { scale: 1.0 }, { scale: 1.09, duration: 5.5, ease: "none" }, 5.0)
+      .fromTo("#d2-p", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 5.75);
+
+    tl.fromTo("#d3-card", { opacity: 0, y: 42 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 10.65);
+
+    tl.fromTo("#d4-mount", { opacity: 0, y: 38 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 16.15)
+      .fromTo("#d4-img", { scale: 1.14 }, { scale: 1.02, duration: 5.5, ease: "power1.out" }, 16.0)
+      .fromTo("#d4-pin", { scale: 0.8 }, { scale: 1.18, duration: 0.9, ease: "sine.inOut", repeat: 4, yoyo: true }, 16.2);
+
+    tl.fromTo("#d5-stat", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 21.65)
+      .fromTo("#d5-i1", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 21.95)
+      .fromTo("#d5-i2", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 22.20)
+      .fromTo("#d5-i3", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 22.45);
+
+    tl.fromTo("#d6-h", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 26.15)
+      .fromTo("#d6-p", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 26.40)
+      .fromTo("#d6-box", { opacity: 0, y: 38 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 26.65);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines.docu = tl;
+  </script>
+</body>
+</html>
