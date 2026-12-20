@@ -33,7 +33,7 @@ jobs:
           ls -lh public/rve_assets/
       - name: Render RaqamRve30 (standalone entry)
         run: |
-          npx remotion render src/rve-raqam/index.ts RaqamRve30 out/raqam-rve-30s.mp4 --codec=h264 --crf=20
+          npx remotion render src/rve-raqam/index.tsx RaqamRve30 out/raqam-rve-30s.mp4 --codec=h264 --crf=20
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/raqam-rve-30s.mp4
       - uses: actions/upload-artifact@v4
         with:
