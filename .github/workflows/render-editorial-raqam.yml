@@ -1,0 +1,34 @@
+name: render-editorial-raqam
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: System deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -y || true
+          sudo apt-get install -y ffmpeg fonts-noto-core || true
+      - name: Install packages
+        run: |
+          npm ci || npm install
+          python -m pip install numpy "qrcode[pil]" pillow
+      - name: Build assets
+        run: python scripts/build_editorial_assets.py
+      - name: Render
+        run: |
+          mkdir -p out
+          npx remotion render src/rve-editorial/index.tsx RaqamEditorial out/raqam-editorial.mp4 --codec=h264 --audio-codec=aac --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-editorial
+          path: out/raqam-editorial.mp4
