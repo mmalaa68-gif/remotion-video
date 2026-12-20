@@ -62,7 +62,7 @@
     {
       "id": "proof",
       "start": 666,
-      "duration": 114,
+      "duration": 108,
       "statStart": 20,
       "statTarget": 25,
       "title": "جهة ومؤسسة",
@@ -78,8 +78,8 @@
     },
     {
       "id": "cta",
-      "start": 780,
-      "duration": 120,
+      "start": 774,
+      "duration": 126,
       "brandAr": "مطبعة رقم",
       "brandEn": "MATBAAT RAQAM",
       "whatsapp": "0912431693",
@@ -91,7 +91,7 @@
   "audio": {
     "sampleRate": 48000,
     "targetLufs": -14.0,
-    "whooshStarts": [153, 297, 477, 657, 771],
-    "snapHits": [18, 180, 324, 504, 540, 576, 612, 666, 702, 798]
+    "whooshStarts": [153, 297, 477, 657, 765],
+    "snapHits": [18, 180, 324, 504, 540, 576, 612, 666, 702, 792]
   }
 }
