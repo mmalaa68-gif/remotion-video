@@ -1,0 +1,70 @@
+{
+  "slug": "redbullwing",
+  "compId": "RedBullTelemetryLaunch",
+  "outputName": "redbull-telemetry-launch.mp4",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalFrames": 900,
+  "bpm": 120,
+  "beatFrames": 15,
+  "jCutFrames": 9,
+  "colors": {
+    "obsidian": "#090D16",
+    "slate": "#131C2E",
+    "crimson": "#D91E2A",
+    "gold": "#F2B705",
+    "silver": "#EEF2F7",
+    "muted": "#8B9BB4"
+  },
+  "scenes": [
+    {
+      "id": "ignition",
+      "start": 0,
+      "duration": 150,
+      "kicker": "RED BULL",
+      "headline": "ALTITUDE",
+      "metricTarget": 120,
+      "metricUnit": "BPM"
+    },
+    {
+      "id": "tunnel",
+      "start": 150,
+      "duration": 180,
+      "kicker": "LAMINAR FLOW",
+      "headline": "ZERO DRAG",
+      "specs": ["INSTANT CHILL", "CARBON THRUST", "PRECISION LOCK"]
+    },
+    {
+      "id": "can_lock",
+      "start": 330,
+      "duration": 180,
+      "kicker": "ENERGY DRINK",
+      "headline": "RED BULL",
+      "subline": "250 ML / 8.4 FL OZ"
+    },
+    {
+      "id": "surge",
+      "start": 510,
+      "duration": 180,
+      "kicker": "OUTPUT",
+      "metricTarget": 100,
+      "metricUnit": "% SURGE",
+      "headline": "FULL THROTTLE"
+    },
+    {
+      "id": "lockup",
+      "start": 690,
+      "duration": 210,
+      "brand": "RED BULL",
+      "tagline": "GIVES YOU WIIINGS",
+      "cta": "REDBULL.COM"
+    }
+  ],
+  "audio": {
+    "sampleRate": 48000,
+    "targetLufs": -14.0,
+    "whooshStarts": [141, 321, 501, 681],
+    "hitFrames": [0, 60, 150, 210, 330, 390, 510, 570, 690, 750]
+  }
+}
