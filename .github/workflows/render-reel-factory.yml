@@ -7,9 +7,9 @@ on:
         description: "Choose episode JSON to render"
         required: true
         type: choice
-        default: ep01-paper-weight
+        default: ep02-offset-vs-digital
         options:
-          - ep01-paper-weight
+          - ep02-offset-vs-digital
           - ep02-offset-vs-digital
           - ep03-sports-jerseys
   push:
@@ -42,7 +42,7 @@ jobs:
           pip install --quiet qrcode pillow numpy
       - name: Build selected episode
         run: |
-          EP="${{ github.event.inputs.episode || 'ep01-paper-weight' }}"
+          EP="${{ github.event.inputs.episode || 'ep02-offset-vs-digital' }}"
           python3 scripts/build_reel_factory.py --episode "experiments/reel-factory/episodes/${EP}.json"
           echo "EP_NAME=${EP}" >> "$GITHUB_ENV"
       - name: Render 18s Reel with HyperFrames 0.9.70
