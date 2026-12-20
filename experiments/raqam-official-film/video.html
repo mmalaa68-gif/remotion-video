@@ -1,29 +1,27 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-width="1080" data-height="1920" data-fps="30" data-background="#0B1220" data-bpm="120">
+<html lang="ar" dir="rtl" data-width="1080" data-height="1920" data-fps="30" data-background="#EDE7DC" data-bpm="120">
 <head>
   <meta charset="UTF-8" />
-  <title>مطبعة رقم — الأثر الذي يبقى</title>
+  <title>مطبعة رقم — Swiss Ink Poster</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #0B1220;
-      --paper: #F5F1EA;
-      --cobalt: #1746D6;
-      --brass: #C89B4A;
-      --muted-dark: rgba(245, 241, 234, 0.80);
-      --muted-light: rgba(11, 18, 32, 0.72);
+      --ivory: #EDE7DC;
+      --black: #0F0F0F;
+      --red: #E03E2D;
+      --white: #FFFFFF;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
 
     html, body {
       width: 1080px;
       height: 1920px;
       overflow: hidden;
-      background: var(--ink);
+      background: var(--ivory);
       font-family: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
@@ -32,346 +30,503 @@
       position: relative;
       width: 1080px;
       height: 1920px;
-      padding: 165px 84px 235px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
     }
 
+    /* Static tactile newsprint grain */
     .scene::after {
       content: "";
       position: absolute;
       inset: 0;
       background-image: url("assets/grain.png");
       background-repeat: repeat;
-      opacity: 0.36;
+      opacity: 0.30;
       pointer-events: none;
-      mix-blend-mode: overlay;
+      mix-blend-mode: multiply;
       z-index: 40;
     }
+    .scene.dark::after { mix-blend-mode: overlay; opacity: 0.32; }
 
     .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-    .accent { color: var(--brass); }
+    .z10 { position: relative; z-index: 10; }
 
-    .topbar {
+    /* Shared Swiss Editorial Masthead Bar */
+    .swiss-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding-bottom: 22px;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .head-ivory { border-bottom: 3px solid var(--black); color: var(--black); }
+    .head-dark { border-bottom: 2px solid rgba(255,255,255,0.28); color: var(--ivory); }
+    .head-red { border-bottom: 3px solid var(--white); color: var(--white); }
+
+    .swiss-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 22px;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 23px;
+      font-weight: 600;
+    }
+    .foot-ivory { border-top: 2px solid var(--black); color: var(--black); }
+    .foot-dark { border-top: 2px solid rgba(255,255,255,0.22); color: rgba(237,231,220,0.78); }
+    .foot-red { border-top: 2px solid rgba(255,255,255,0.65); color: var(--white); }
+
+    /* Solid registration bar (press proof motif) */
+    .reg-bars { display: flex; gap: 8px; align-items: center; }
+    .reg-sq { width: 16px; height: 16px; }
+
+    @keyframes photoSlow { from { transform: scale(1.0); } to { transform: scale(1.09); } }
+    @keyframes mapDrift { from { transform: scale(1.14); } to { transform: scale(1.02); } }
+    @keyframes redBarGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes crossPulse { 0% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.06); } 100% { opacity: 0.55; transform: translate(-50%,-50%) scale(0.92); } }
+
+    /* ═══ SCENE 1: IVORY POSTER ═══ */
+    #s1 {
+      background: var(--ivory);
+      color: var(--black);
+      padding: 155px 72px 225px;
+    }
+    .s1-ghost {
+      position: absolute;
+      left: -40px;
+      bottom: 120px;
+      font-size: 560px;
+      font-weight: 900;
+      line-height: 0.85;
+      color: rgba(15, 15, 15, 0.06);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .s1-bar {
+      width: 240px;
+      height: 20px;
+      background: var(--red);
+      margin-bottom: 42px;
+      transform-origin: right center;
+      animation: redBarGrow 0.75s var(--ease) both;
+    }
+    .s1-title {
+      font-size: 124px;
+      font-weight: 900;
+      line-height: 1.38;
+      color: var(--black);
+    }
+    .s1-title .red { color: var(--red); }
+    .s1-sub {
+      margin-top: 38px;
+      max-width: 760px;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1.62;
+      color: rgba(15, 15, 15, 0.78);
+    }
+
+    /* ═══ SCENE 2: CARBON BLACK × REAL PRESS PHOTO SPLIT ═══ */
+    #s2 { background: var(--black); color: var(--ivory); }
+    .s2-photo-zone {
+      position: relative;
+      width: 1080px;
+      height: 1060px;
+      overflow: hidden;
+      border-bottom: 10px solid var(--red);
+    }
+    .s2-photo-zone img {
+      width: 100%; height: 100%; object-fit: cover;
+      animation: photoSlow 5.5s var(--ease) both;
+    }
+    .s2-badge {
+      position: absolute;
+      top: 148px;
+      right: 72px;
+      background: var(--red);
+      color: var(--white);
+      padding: 12px 26px;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      z-index: 5;
+    }
+    .s2-text-zone {
+      flex: 1;
+      padding: 58px 72px 215px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s2-kicker {
       font-family: "IBM Plex Sans Arabic", sans-serif;
       font-size: 26px;
-      font-weight: 600;
-      position: relative;
-      z-index: 12;
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.04em;
     }
-
-    .pill {
-      padding: 10px 24px;
-      border-radius: 999px;
-      font-size: 24px;
-      font-weight: 600;
-      border: 1px solid rgba(245, 241, 234, 0.32);
-      background: rgba(11, 18, 32, 0.48);
-      color: var(--paper);
+    .s2-title {
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.44;
+      color: var(--ivory);
+      margin-top: 12px;
     }
-    .pill-light {
-      border-color: rgba(23, 70, 214, 0.25);
-      background: rgba(23, 70, 214, 0.08);
-      color: var(--cobalt);
-    }
-
-    .bg-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 1;
-    }
-    .scrim-photo {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(11,18,32,0.70) 0%, rgba(11,18,32,0.34) 45%, rgba(11,18,32,0.86) 100%);
-      z-index: 2;
-    }
-    .scrim-map {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(11,18,32,0.74) 0%, rgba(11,18,32,0.16) 46%, rgba(11,18,32,0.90) 100%);
-      z-index: 2;
-    }
-    .content { position: relative; z-index: 12; }
-
-    @keyframes kenBurnsIn {
-      from { transform: scale(1.0); }
-      to { transform: scale(1.10); }
-    }
-    @keyframes kenBurnsMap {
-      from { transform: scale(1.16); }
-      to { transform: scale(1.02); }
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(0.55); opacity: 0.92; }
-      100% { transform: scale(1.75); opacity: 0; }
-    }
-    @keyframes ruleDraw {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
-
-    /* Scene 1 */
-    #s1 { background: radial-gradient(circle at 50% 42%, #182E58 0%, #0B1220 72%); color: var(--paper); }
-    .s1-rule {
-      width: 280px; height: 5px; background: var(--cobalt);
-      border-radius: 99px; margin: 0 auto 48px;
-      animation: ruleDraw 0.85s var(--ease) both;
-    }
-    .s1-title { font-size: 90px; font-weight: 800; line-height: 1.56; text-align: center; }
-    .s1-sub {
-      margin-top: 30px; font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 34px; color: var(--muted-dark); text-align: center; line-height: 1.65;
-    }
-
-    /* Scene 2 */
-    #s2 { color: var(--paper); }
-    #s2 .bg-photo { animation: kenBurnsIn 6.0s var(--ease) both; }
-    .s2-kicker { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 28px; font-weight: 600; color: var(--brass); margin-bottom: 18px; }
-    .s2-title { font-size: 92px; font-weight: 800; line-height: 1.54; text-shadow: 0 6px 28px rgba(0,0,0,0.45); }
     .s2-desc {
-      margin-top: 24px; font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 34px; line-height: 1.65; color: #F5F1EA; max-width: 820px;
-      text-shadow: 0 4px 18px rgba(0,0,0,0.55);
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 32px;
+      line-height: 1.62;
+      color: rgba(237, 231, 220, 0.78);
+      margin-top: 18px;
     }
 
-    /* Scene 3 */
-    #s3 { background: var(--paper); color: var(--ink); }
-    .s3-year { font-size: 180px; font-weight: 900; color: var(--cobalt); line-height: 1.05; }
-    .s3-brass { width: 130px; height: 4px; background: var(--brass); margin-top: 24px; border-radius: 99px; }
-    .s3-title { margin-top: 30px; font-size: 58px; font-weight: 800; line-height: 1.56; }
-    .s3-note {
-      margin-top: 42px; padding: 30px 36px; border-right: 6px solid var(--brass);
-      background: rgba(11,18,32,0.05); border-radius: 16px;
-      font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 30px; line-height: 1.65; color: var(--muted-light);
+    /* ═══ SCENE 3: FULL SIGNAL VERMILION SHOCK (2001) ═══ */
+    #s3 {
+      background: var(--red);
+      color: var(--white);
+      padding: 155px 72px 225px;
+    }
+    .s3-year {
+      font-size: 270px;
+      font-weight: 900;
+      line-height: 0.95;
+      color: var(--white);
+      letter-spacing: -0.04em;
+    }
+    .s3-title {
+      margin-top: 26px;
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 1.50;
+      color: var(--black);
+    }
+    .s3-timeline {
+      margin-top: 48px;
+      border-top: 3px solid var(--white);
+      padding-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .s3-col { flex: 1; }
+    .s3-yr-sm { font-size: 46px; font-weight: 900; color: var(--white); }
+    .s3-yr-desc {
+      margin-top: 8px;
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.52;
+      color: rgba(255,255,255,0.92);
     }
 
-    /* Scene 4 */
-    #s4 { color: var(--paper); }
-    #s4 .bg-photo { animation: kenBurnsMap 6.5s var(--ease) both; }
-    .map-pin {
-      position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
-      z-index: 8; display: flex; align-items: center; justify-content: center;
+    /* ═══ SCENE 4: REAL ArcGIS MAP × IVORY POSTAL STAMP ═══ */
+    #s4 { background: var(--ivory); color: var(--black); }
+    .s4-map-zone {
+      position: relative;
+      width: 1080px;
+      height: 1060px;
+      overflow: hidden;
+      border-bottom: 10px solid var(--black);
+      background: #141414;
     }
-    .map-pulse {
-      position: absolute; width: 150px; height: 150px; border-radius: 50%;
-      border: 4px solid var(--cobalt); background: rgba(23,70,214,0.22);
-      animation: pulseRing 2.0s ease-out infinite;
+    .s4-map-zone img {
+      width: 100%; height: 100%; object-fit: cover;
+      animation: mapDrift 6.0s var(--ease) both;
     }
-    .map-dot {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--cobalt); border: 5px solid #FFFFFF;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    /* Architectural Crosshair Reticle */
+    .crosshair {
+      position: absolute; left: 50%; top: 52%;
+      width: 150px; height: 150px;
+      border: 4px solid var(--red);
+      z-index: 6;
+      animation: crossPulse 1.8s ease-in-out infinite;
     }
-    .s4-card {
-      padding: 40px; border-radius: 26px; background: rgba(11,18,32,0.86);
-      border: 1px solid rgba(245,241,234,0.20);
+    .crosshair::before, .crosshair::after {
+      content: ""; position: absolute; background: var(--red);
     }
-    .s4-year { font-size: 46px; font-weight: 800; color: var(--brass); }
-    .s4-title { font-size: 62px; font-weight: 800; line-height: 1.54; margin-top: 8px; }
-    .s4-coords { margin-top: 14px; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 27px; color: var(--muted-dark); }
+    .crosshair::before { left: 50%; top: -28px; bottom: -28px; width: 3px; transform: translateX(-50%); }
+    .crosshair::after { top: 50%; left: -28px; right: -28px; height: 3px; transform: translateY(-50%); }
+    .s4-tag {
+      position: absolute; top: 148px; right: 72px;
+      background: var(--black); color: var(--ivory);
+      padding: 12px 26px; font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 24px; font-weight: 700; z-index: 7;
+    }
+    .s4-info {
+      flex: 1; padding: 54px 72px 215px;
+      display: flex; align-items: center; justify-content: space-between; gap: 36px;
+    }
+    .s4-kicker {
+      font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 26px;
+      font-weight: 700; color: var(--red);
+    }
+    .s4-title { font-size: 66px; font-weight: 900; line-height: 1.44; margin-top: 6px; color: var(--black); }
+    .s4-coords {
+      margin-top: 14px; font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 26px; font-weight: 600; color: rgba(15,15,15,0.72);
+    }
+    .s4-stamp {
+      flex-shrink: 0; border: 4px solid var(--black); background: var(--white);
+      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .s4-stamp img { width: 178px; height: 178px; display: block; }
+    .s4-stamp span {
+      font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 20px;
+      font-weight: 700; color: var(--red);
+    }
 
-    /* Scene 5 */
-    #s5 { color: var(--paper); }
-    #s5 .bg-photo { animation: kenBurnsIn 6.5s var(--ease) both; }
-    .s5-count { font-size: 172px; font-weight: 900; line-height: 1.05; color: #FFFFFF; text-shadow: 0 8px 28px rgba(0,0,0,0.45); }
-    .s5-label { margin-top: 16px; font-size: 44px; font-weight: 700; line-height: 1.54; }
-    .s5-list { display: flex; flex-direction: column; gap: 22px; }
+    /* ═══ SCENE 5: IVORY SWISS GRID (+25 INSTITUTIONAL) ═══ */
+    #s5 {
+      background: var(--ivory);
+      color: var(--black);
+      padding: 155px 72px 225px;
+    }
+    .s5-top-grid {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      border-bottom: 4px solid var(--black); padding-bottom: 34px;
+    }
+    .s5-count {
+      font-size: 210px; font-weight: 900; line-height: 0.90; color: var(--red);
+      letter-spacing: -0.04em;
+    }
+    .s5-stat-text { text-align: right; max-width: 440px; }
+    .s5-stat-title { font-size: 46px; font-weight: 800; line-height: 1.44; }
+    .s5-stat-sub {
+      margin-top: 10px; font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 24px; font-weight: 600; color: rgba(15,15,15,0.70); line-height: 1.55;
+    }
+    .s5-table { display: flex; flex-direction: column; margin-top: 12px; }
     .s5-row {
-      padding: 28px 34px; border-radius: 20px;
-      background: rgba(11,18,32,0.78); border: 1px solid rgba(245,241,234,0.22);
-      border-right: 6px solid var(--cobalt);
-      font-size: 33px; font-weight: 600; line-height: 1.56;
+      display: flex; align-items: center; justify-content: space-between; gap: 28px;
+      padding: 36px 0; border-bottom: 2px solid var(--black);
+    }
+    .s5-row-num { font-size: 56px; font-weight: 900; color: var(--red); flex-shrink: 0; }
+    .s5-row-body { flex: 1; }
+    .s5-row-title { font-size: 40px; font-weight: 800; line-height: 1.44; }
+    .s5-row-sub {
+      margin-top: 6px; font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 25px; color: rgba(15,15,15,0.72); line-height: 1.5;
     }
 
-    /* Scene 6 */
-    #s6 { background: radial-gradient(circle at 50% 35%, #173060 0%, #0B1220 72%); color: var(--paper); text-align: center; }
-    .s6-main { display: flex; flex-direction: column; align-items: center; gap: 22px; margin: auto 0; }
-    .s6-en { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 26px; font-weight: 600; letter-spacing: 0.24em; color: var(--brass); }
-    .s6-brand { font-size: 102px; font-weight: 900; line-height: 1.48; color: #FFFFFF; }
-    .s6-tag { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 34px; line-height: 1.65; color: var(--muted-dark); max-width: 780px; }
-    .s6-box {
-      margin-top: 28px; width: 100%; padding: 36px 40px; border-radius: 28px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.20);
-      display: flex; align-items: center; justify-content: space-between; gap: 32px; text-align: right;
+    /* ═══ SCENE 6: CARBON BLACK POSTER FINALE + DUAL STAMP QR ═══ */
+    #s6 {
+      background: var(--black);
+      color: var(--ivory);
+      padding: 155px 72px 220px;
     }
-    .s6-phones { display: flex; flex-direction: column; gap: 20px; }
-    .s6-lbl { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 24px; color: var(--brass); font-weight: 600; }
-    .s6-num { font-size: 46px; font-weight: 800; color: #FFFFFF; }
-    .s6-qr { background: #FFFFFF; padding: 14px; border-radius: 20px; width: 214px; height: 214px; flex-shrink: 0; }
-    .s6-qr img { width: 100%; height: 100%; display: block; border-radius: 8px; }
-    .s6-loc { margin-top: 12px; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 26px; color: var(--muted-dark); }
-
-    /* Animated SVG Motion Icons */
-    @keyframes drawIcon {
-      from { stroke-dashoffset: 160; opacity: 0.2; }
-      to { stroke-dashoffset: 0; opacity: 1; }
+    .s6-masthead {
+      font-size: 168px; font-weight: 900; line-height: 1.08; color: var(--ivory);
+      letter-spacing: -0.03em;
     }
-    @keyframes iconPop {
-      0% { transform: scale(0.72); opacity: 0; }
-      70% { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1.0); opacity: 1; }
+    .s6-masthead .dot { color: var(--red); }
+    .s6-tag {
+      margin-top: 16px; font-family: "IBM Plex Sans Arabic", sans-serif;
+      font-size: 32px; font-weight: 500; color: rgba(237,231,220,0.82); line-height: 1.55;
     }
-    .hero-icon-wrap {
-      width: 112px; height: 112px; margin: 0 auto 32px;
-      border-radius: 28px;
-      background: rgba(23, 70, 214, 0.22);
-      border: 1.5px solid rgba(200, 155, 74, 0.55);
-      display: flex; align-items: center; justify-content: center;
-      animation: iconPop 0.75s var(--ease) both;
+    .s6-phones {
+      margin-top: 34px; border-top: 3px solid var(--red); border-bottom: 2px solid rgba(255,255,255,0.25);
+      padding: 28px 0; display: flex; justify-content: space-between; align-items: center;
     }
-    .icon-draw {
-      stroke-dasharray: 160;
-      stroke-dashoffset: 160;
-      animation: drawIcon 1.1s var(--ease) 0.25s forwards;
+    .s6-pcol { display: flex; flex-direction: column; gap: 4px; }
+    .s6-plbl { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 22px; font-weight: 700; color: var(--red); }
+    .s6-pnum { font-size: 48px; font-weight: 900; color: var(--white); letter-spacing: 0.02em; }
+    .s6-qrs {
+      margin-top: 36px; display: flex; gap: 30px;
     }
-    .svc-icon {
-      width: 58px; height: 58px; border-radius: 16px;
-      background: rgba(23, 70, 214, 0.28);
-      border: 1px solid rgba(200, 155, 74, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+    .s6-qr-block {
+      flex: 1; background: var(--white); padding: 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      border-top: 8px solid var(--red);
     }
-    .qr-head {
-      display: flex; align-items: center; gap: 10px;
-    }
-
+    .s6-qr-block.dark-top { border-top-color: var(--ivory); }
+    .s6-qr-block img { width: 226px; height: 226px; display: block; }
+    .s6-qr-title { font-size: 26px; font-weight: 800; color: var(--black); }
+    .s6-qr-sub { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 22px; font-weight: 700; color: var(--red); }
   </style>
 </head>
 <body>
   <div data-sequence>
 
-    <!-- Scene 1: 0.0 -> 5.5s -->
-    <section class="scene" id="s1" data-duration="5.5">
-      <div class="topbar">
-        <span class="pill">مطبعة رقم</span>
-        <span class="ltr" style="opacity:0.75;">01 / 06</span>
+    <!-- 01 | IVORY POSTER (0.0 -> 5.0s) -->
+    <section class="scene" id="s1" data-duration="5.0">
+      <div class="s1-ghost ltr">01</div>
+      <div class="swiss-head head-ivory z10">
+        <span>مطبعة رقم · <span class="ltr">MATBAAT RAQAM</span></span>
+        <span class="ltr">01 / 06</span>
       </div>
-      <div class="content" style="margin:auto 0;">
-        <div class="hero-icon-wrap">
-          <svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#C89B4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect class="icon-draw" x="5" y="3" width="14" height="18" rx="2"/>
-            <line class="icon-draw" x1="8" y1="8" x2="16" y2="8"/>
-            <line class="icon-draw" x1="8" y1="12" x2="16" y2="12"/>
-            <line class="icon-draw" x1="8" y1="16" x2="12" y2="16"/>
-          </svg>
-        </div>
-        <div class="s1-rule"></div>
-        <h1 class="s1-title" data-enter="fade-up 0.75 0.15">الشاشة تُمرَّر…<br/><span class="accent">وتُنسى.</span></h1>
-        <p class="s1-sub" data-enter="fade-up 0.75 0.55">لكن الحبر المتقن يحمل قيمة عملك طويلاً.</p>
+      <div class="z10" style="margin:auto 0;">
+        <div class="s1-bar"></div>
+        <h1 class="s1-title" data-enter="fade-up 0.70 0.15">الحبر…<br/>لا <span class="red">يُمرَّر.</span></h1>
+        <p class="s1-sub" data-enter="fade-up 0.70 0.50">الشاشة تُغلق في لحظة. أمّا المطبوع المتقن، فيبقى في يد العميل دليلاً على هيبتك.</p>
       </div>
-      <div class="content ltr" style="text-align:center; font-size:26px; opacity:0.55;">MATBAAT RAQAM</div>
-    </section>
-
-    <!-- Scene 2: 5.0 -> 11.0s -->
-    <section class="scene" id="s2" data-duration="6.0" data-transition="band-right 0.5 #1746D6 35% 15deg">
-      <img class="bg-photo" src="assets/photo_press_1.jpg" alt="" />
-      <div class="scrim-photo"></div>
-      <div class="topbar">
-        <span class="pill">الحرفة والانطباع</span>
-        <span class="ltr" style="opacity:0.85;">02 / 06</span>
-      </div>
-      <div class="content" style="margin-top:auto; margin-bottom:100px;">
-        <div class="s2-kicker" data-enter="fade-up 0.65 0.25" style="display:flex;align-items:center;gap:12px;">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C89B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path class="icon-draw" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-          </svg>
-          <span>قيمة الطباعة المتقنة</span>
-        </div>
-        <h2 class="s2-title" data-enter="fade-up 0.75 0.45">الأثر…<br/><span class="accent">يبقى.</span></h2>
-        <p class="s2-desc" data-enter="fade-up 0.75 0.85">ما يُطبع بإتقان يبقى شاهداً على هويتك وجودة مؤسستك في كل يد.</p>
-      </div>
-    </section>
-
-    <!-- Scene 3: 10.5 -> 17.0s -->
-    <section class="scene" id="s3" data-duration="6.5" data-transition="push-left 0.5">
-      <div class="topbar">
-        <span class="pill pill-light">الجذور والخبرة</span>
-        <span class="ltr" style="color:var(--ink); opacity:0.65;">03 / 06</span>
-      </div>
-      <div class="content" style="margin:auto 0;">
-        <div class="s3-year ltr" data-enter="fade-up 0.75 0.20">2001</div>
-        <div class="s3-brass" data-enter="fade-up 0.60 0.45"></div>
-        <h2 class="s3-title" data-enter="fade-up 0.75 0.55">بدأت الحكاية في الخرطوم<br/>باسم <span style="color:var(--cobalt);">طارق لخدمات الطباعة</span></h2>
-        <div class="s3-note" data-enter="fade-up 0.75 0.95">
-          توقف مؤقت في <span class="ltr" style="font-weight:700; color:var(--ink);">2023-04-15</span> لظروف استثنائية، ثم استعداد للعودة بهوية جديدة.
+      <div class="swiss-foot foot-ivory z10">
+        <span>الخرطوم بحري · السودان</span>
+        <div class="reg-bars">
+          <div class="reg-sq" style="background:#00AEEF;"></div>
+          <div class="reg-sq" style="background:#EC008C;"></div>
+          <div class="reg-sq" style="background:#FFF200;"></div>
+          <div class="reg-sq" style="background:#0F0F0F;"></div>
         </div>
       </div>
-      <div class="content" style="font-size:26px; color:var(--muted-light);">السوق العربي — الخرطوم</div>
     </section>
 
-    <!-- Scene 4: 16.5 -> 23.0s -->
-    <section class="scene" id="s4" data-duration="6.5" data-transition="wipe-up 0.5">
-      <img class="bg-photo" src="assets/bahri_map.jpg" alt="" />
-      <div class="scrim-map"></div>
-      <div class="map-pin">
-        <div class="map-pulse"></div>
-        <div class="map-dot"></div>
+    <!-- 02 | CARBON BLACK × REAL PRESS PHOTO (4.5 -> 10.0s) -->
+    <section class="scene dark" id="s2" data-duration="5.5" data-transition="wipe-up 0.5">
+      <div class="s2-photo-zone">
+        <img src="assets/photo_press_1.jpg" alt="" />
+        <div class="s2-badge ltr">02 / 06 · PROOF</div>
       </div>
-      <div class="topbar">
-        <span class="pill">الانطلاقة الجديدة</span>
-        <span class="ltr" style="opacity:0.88;">04 / 06</span>
-      </div>
-      <div class="content s4-card" style="margin-top:auto;" data-enter="fade-up 0.75 0.35">
-        <div class="s4-year ltr">2026</div>
-        <h2 class="s4-title">مطبعة رقم — <span class="accent">الخرطوم بحري</span></h2>
-        <div class="s4-coords">موقع العمل الحالي · <span class="ltr">15.627336, 32.532690</span></div>
-      </div>
-    </section>
-
-    <!-- Scene 5: 22.5 -> 29.0s -->
-    <section class="scene" id="s5" data-duration="6.5" data-transition="band-right 0.5 #1746D6 30% 12deg">
-      <img class="bg-photo" src="assets/photo_press_2.jpg" alt="" />
-      <div class="scrim-photo"></div>
-      <div class="topbar">
-        <span class="pill">ثقة المؤسسات</span>
-        <span class="ltr" style="opacity:0.85;">05 / 06</span>
-      </div>
-      <div class="content" style="margin-top:36px;" data-enter="fade-up 0.75 0.25">
-        <div class="s5-count ltr"><span class="accent">+</span>25</div>
-        <div class="s5-label">جهة ومؤسسة وثقت بعملنا</div>
-      </div>
-      <div class="content s5-list">
-        <div class="s5-row" data-enter="fade-up 0.65 0.55">طباعة تجارية ومؤسسية وتجليد وتغليف</div>
-        <div class="s5-row" data-enter="fade-up 0.65 0.85">تصميم جرافيكي وكتالوجات وملصقات وبطاقات</div>
-        <div class="s5-row" data-enter="fade-up 0.65 1.15">أطقم رياضية وأختام وأدواتها</div>
+      <div class="s2-text-zone z10">
+        <div>
+          <div class="s2-kicker" data-enter="fade-up 0.60 0.25">الحرفة قبل الضجيج</div>
+          <h2 class="s2-title" data-enter="fade-up 0.70 0.45">كل ورقة…<br/>توقيع لمؤسستك.</h2>
+          <p class="s2-desc" data-enter="fade-up 0.70 0.75">طباعة وتجليد وتشطيب يحافظ على دقة اللون وقيمة الاسم في كل تسليم.</p>
+        </div>
+        <div class="swiss-foot foot-dark">
+          <span>دقة التنفيذ · ثبات المعايير</span>
+          <span class="ltr">PRINT HOUSE</span>
+        </div>
       </div>
     </section>
 
-    <!-- Scene 6: 28.5 -> 36.0s -->
-    <section class="scene" id="s6" data-duration="7.5" data-transition="fade-up 0.5">
-      <div class="topbar">
-        <span class="pill">تواصل معنا</span>
-        <span class="ltr" style="opacity:0.78;">06 / 06</span>
+    <!-- 03 | SIGNAL VERMILION SHOCK (9.5 -> 15.5s) -->
+    <section class="scene dark" id="s3" data-duration="6.0" data-transition="band-right 0.5 #0F0F0F 35% 0deg">
+      <div class="swiss-head head-red z10">
+        <span>السجلّ والتاريخ</span>
+        <span class="ltr">03 / 06</span>
       </div>
-      <div class="content s6-main">
-        <div class="s6-en ltr" data-enter="fade-up 0.60 0.20">MATBAAT RAQAM</div>
-        <h1 class="s6-brand" data-enter="fade-up 0.75 0.30">مطبعة <span class="accent">رقم</span></h1>
-        <p class="s6-tag" data-enter="fade-up 0.75 0.55">نحوّل الأفكار إلى واقع…<br/>ونترك لكل عمل بصمته.</p>
-        <div class="s6-box" data-enter="fade-up 0.75 0.85">
-          <div class="s6-phones">
-            <div>
-              <div class="s6-lbl">واتساب واتصال</div>
-              <div class="s6-num ltr">0912431693</div>
-            </div>
-            <div>
-              <div class="s6-lbl">اتصال فقط</div>
-              <div class="s6-num ltr">0121212414</div>
-            </div>
+      <div class="z10" style="margin:auto 0;">
+        <div class="s3-year ltr" data-enter="fade-up 0.70 0.15">2001</div>
+        <h2 class="s3-title" data-enter="fade-up 0.70 0.40">بدأت الحكاية في الخرطوم<br/>باسم طارق لخدمات الطباعة</h2>
+        <div class="s3-timeline" data-enter="fade-up 0.70 0.75">
+          <div class="s3-col">
+            <div class="s3-yr-sm ltr">2001</div>
+            <div class="s3-yr-desc">التأسيس في السوق العربي</div>
           </div>
-          <div class="s6-qr"><img src="assets/qr_whatsapp.png" alt="WhatsApp QR" /></div>
+          <div class="s3-col">
+            <div class="s3-yr-sm ltr">2023</div>
+            <div class="s3-yr-desc">توقف مؤقت <span class="ltr">2023-04-15</span><br/>لظروف استثنائية</div>
+          </div>
+          <div class="s3-col">
+            <div class="s3-yr-sm ltr">2026</div>
+            <div class="s3-yr-desc">انطلاقة جديدة<br/>باسم مطبعة رقم</div>
+          </div>
         </div>
-        <div class="s6-loc" data-enter="fade-up 0.65 1.15">الخرطوم بحري · <span class="ltr">2001 – 2026</span></div>
       </div>
-      <div style="height:20px;"></div>
+      <div class="swiss-foot foot-red z10">
+        <span>خبرة ممتدة بهوية جديدة</span>
+        <span class="ltr">2001 — 2026</span>
+      </div>
+    </section>
+
+    <!-- 04 | REAL ArcGIS MAP × IVORY POSTAL STAMP (15.0 -> 21.0s) -->
+    <section class="scene" id="s4" data-duration="6.0" data-transition="push-left 0.5">
+      <div class="s4-map-zone">
+        <img src="assets/bahri_map.jpg" alt="" />
+        <div class="crosshair"></div>
+        <div class="s4-tag ltr">04 / 06 · KHARTOUM BAHRI</div>
+      </div>
+      <div class="s4-info z10" data-enter="fade-up 0.70 0.30">
+        <div>
+          <div class="s4-kicker">موقع العمل الحالي</div>
+          <h2 class="s4-title">الخرطوم بحري</h2>
+          <div class="s4-coords"><span class="ltr">15.627336, 32.532690</span></div>
+        </div>
+        <div class="s4-stamp">
+          <img src="assets/qr_location.png" alt="Location QR" />
+          <span>امسح للموقع</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 | IVORY SWISS GRID (+25) (20.5 -> 26.5s) -->
+    <section class="scene" id="s5" data-duration="6.0" data-transition="wipe-down 0.5">
+      <div class="swiss-head head-ivory z10">
+        <span>الثقة والقدرات</span>
+        <span class="ltr">05 / 06</span>
+      </div>
+      <div class="z10" style="margin:auto 0;">
+        <div class="s5-top-grid" data-enter="fade-up 0.70 0.15">
+          <div class="s5-count ltr">+25</div>
+          <div class="s5-stat-text">
+            <div class="s5-stat-title">جهة ومؤسسة<br/>وثقت بعملنا</div>
+            <div class="s5-stat-sub">حكومي · بنوك · صحة · تعليم · صناعة · منظمات · رياضة</div>
+          </div>
+        </div>
+        <div class="s5-table">
+          <div class="s5-row" data-enter="fade-up 0.60 0.45">
+            <div class="s5-row-body">
+              <div class="s5-row-title">طباعة تجارية ومؤسسية</div>
+              <div class="s5-row-sub">أوفست ورقمي · كتب ومجلات · فواتير وتجليد وتغليف</div>
+            </div>
+            <div class="s5-row-num ltr">01</div>
+          </div>
+          <div class="s5-row" data-enter="fade-up 0.60 0.70">
+            <div class="s5-row-body">
+              <div class="s5-row-title">تصميم جرافيكي متكامل</div>
+              <div class="s5-row-sub">كتالوجات · بروشورات · بوسترات · بطاقات وملصقات</div>
+            </div>
+            <div class="s5-row-num ltr">02</div>
+          </div>
+          <div class="s5-row" data-enter="fade-up 0.60 0.95">
+            <div class="s5-row-body">
+              <div class="s5-row-title">أطقم رياضية وأختام</div>
+              <div class="s5-row-sub">طباعة وترقيم أطقم · تصميم وتنفيذ الأختام وأدواتها</div>
+            </div>
+            <div class="s5-row-num ltr">03</div>
+          </div>
+        </div>
+      </div>
+      <div class="swiss-foot foot-ivory z10">
+        <span>ملف الخدمات المعتمدة</span>
+        <span class="ltr">RAQAM SERVICES</span>
+      </div>
+    </section>
+
+    <!-- 06 | CARBON FINALE + DUAL STAMP QR (26.0 -> 33.5s) -->
+    <section class="scene dark" id="s6" data-duration="7.5" data-transition="band-right 0.5 #E03E2D 32% 0deg">
+      <div class="swiss-head head-dark z10">
+        <span class="ltr">MATBAAT RAQAM</span>
+        <span class="ltr">06 / 06</span>
+      </div>
+      <div class="z10" style="margin:auto 0;">
+        <h1 class="s6-masthead" data-enter="fade-up 0.70 0.15">رقم<span class="dot">.</span></h1>
+        <p class="s6-tag" data-enter="fade-up 0.70 0.35">نحوّل الأفكار إلى واقع… ونترك لكل عمل بصمته.</p>
+
+        <div class="s6-phones" data-enter="fade-up 0.70 0.55">
+          <div class="s6-pcol">
+            <span class="s6-plbl">واتساب واتصال</span>
+            <span class="s6-pnum ltr">0912431693</span>
+          </div>
+          <div class="s6-pcol" style="text-align:left;">
+            <span class="s6-plbl">اتصال فقط</span>
+            <span class="s6-pnum ltr">0121212414</span>
+          </div>
+        </div>
+
+        <div class="s6-qrs" data-enter="fade-up 0.70 0.80">
+          <div class="s6-qr-block">
+            <img src="assets/qr_whatsapp.png" alt="WhatsApp QR" />
+            <div class="s6-qr-title">واتساب مباشر</div>
+            <div class="s6-qr-sub ltr">0912431693</div>
+          </div>
+          <div class="s6-qr-block dark-top">
+            <img src="assets/qr_location.png" alt="Location QR" />
+            <div class="s6-qr-title">موقعنا على الخريطة</div>
+            <div class="s6-qr-sub">الخرطوم بحري</div>
+          </div>
+        </div>
+      </div>
+      <div class="swiss-foot foot-dark z10">
+        <span>الخرطوم بحري · نرحب بكم دائماً</span>
+        <span class="ltr">2001 — 2026</span>
+      </div>
     </section>
 
   </div>

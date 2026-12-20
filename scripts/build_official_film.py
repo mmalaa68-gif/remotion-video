@@ -24,11 +24,11 @@ TOTAL_S = 36.0  # Exact: (5.5+6+6.5+6.5+6.5+7.5) - (5 * 0.5 transition overlap)
 # Exact start times of each scene transition in the 36.0s sequence
 SFX_EVENTS = [
     (0.05, "paper"),
-    (5.00, "whoosh"),
-    (10.50, "click"),
-    (16.50, "whoosh"),
-    (22.50, "click"),
-    (28.50, "impact"),
+    (4.50, "whoosh"),
+    (9.50, "impact"),
+    (15.00, "whoosh"),
+    (20.50, "click"),
+    (26.00, "impact"),
 ]
 
 
@@ -52,7 +52,7 @@ def generate_qr(url: str, path: Path):
     )
     qr.add_data(url)
     qr.make(fit=True)
-    img = qr.make_image(fill_color="#0B1220", back_color="#FFFFFF").convert("RGB")
+    img = qr.make_image(fill_color="#0F0F0F", back_color="#FFFFFF").convert("RGB")
     img.save(path)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     print(f"[QR] {path.name} sha256={digest[:16]}...")
