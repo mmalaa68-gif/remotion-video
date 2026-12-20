@@ -1,0 +1,65 @@
+name: Render Raqam 3 Questions (20s Silent Kinetic + SFX)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/givemotion-3questions/**"
+      - "scripts/build_3q_assets_sfx.py"
+      - "scripts/fetch_freesound_sfx.py"
+      - ".github/workflows/render-3questions.yml"
+
+jobs:
+  render-3q:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Enable Chromium userns & install deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          pip install --quiet pillow qrcode requests
+
+      - name: Fetch Freesound CC0 SFX & build QR + 20s SFX-only track
+        run: |
+          python3 scripts/fetch_freesound_sfx.py || true
+          python3 scripts/build_3q_assets_sfx.py
+
+      - name: givemotion check + snapshot + render
+        run: |
+          mkdir -p out/gm3q
+          npx --yes givemotion install || true
+          npx --yes givemotion check experiments/givemotion-3questions/video.html | tee out/gm3q/check.txt || true
+          npx --yes givemotion snapshot experiments/givemotion-3questions/video.html || true
+          START=$(date +%s)
+          npx --yes givemotion render experiments/givemotion-3questions/video.html -o out/gm3q/muted.mp4
+          END=$(date +%s)
+          echo "### 3 Questions render time: $((END - START))s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mux SFX-only track
+        run: |
+          ffmpeg -y -i out/gm3q/muted.mp4 -i public/gm3q_sfx.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart out/gm3q/raqam-3questions-20s.mp4
+          ffmpeg -i out/gm3q/raqam-3questions-20s.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-3questions-20s
+          path: out/gm3q/raqam-3questions-20s.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gm3q-qa
+          path: |
+            out/gm3q/check.txt
+            **/*.png
+          if-no-files-found: warn
