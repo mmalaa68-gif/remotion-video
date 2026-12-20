@@ -1,0 +1,49 @@
+name: Render Sudan Documentary (42s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/sudan-docu/**"
+      - "scripts/build_sudan_docu.py"
+      - ".github/workflows/render-sudan-docu.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-sudan-docu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pillow numpy
+      - name: Fetch authentic Wikimedia photos, font, grain & build score
+        run: |
+          python3 scripts/build_sudan_docu.py
+          ls -lh experiments/sudan-docu/assets/
+      - name: Render Sudan documentary via HyperFrames
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.9.70 render experiments/sudan-docu/index.html --output out/sudan-docu-42s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/sudan-docu-42s.mp4
+      - name: Extract contact sheet for QA
+        run: |
+          ffmpeg -y -i out/sudan-docu-42s.mp4 -vf "fps=1/6,scale=360:640,tile=4x2" -frames:v 1 out/sudan-docu-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sudan-docu-42s
+          path: |
+            out/sudan-docu-42s.mp4
+            out/sudan-docu-qa.jpg
