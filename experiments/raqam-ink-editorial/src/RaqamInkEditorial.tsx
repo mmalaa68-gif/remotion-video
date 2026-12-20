@@ -2,7 +2,7 @@ import React from "react";
 import {
   AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate, Easing, Img, staticFile, Audio,
 } from "remotion";
-import { C, SC, SERIF, typed, Caret, FakeWindow, ServiceCard, RoughCircle, RoughUnderline, CountUp } from "./components";
+import { C, SC, SERIF, MONO, typed, Caret, FakeWindow, ServiceCard, RoughCircle, RoughUnderline, CountUp } from "./components";
 
 const fadeIO = (f: number, a: number, b: number, inD = 8, outD = 8) =>
   Math.min(
