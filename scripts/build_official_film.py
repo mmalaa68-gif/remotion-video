@@ -167,16 +167,86 @@ def find_sfx(kind: str):
 
 
 def make_warm_ambient_bed(total_s: float, out_wav: Path):
-    t = np.linspace(0, total_s, int(SR * total_s), endpoint=False, dtype=np.float32)
-    notes = [87.31, 130.81, 174.61, 220.00, 261.63]
-    sig = np.zeros_like(t)
-    for i, f in enumerate(notes):
-        lfo = 0.68 + 0.32 * np.sin(2 * np.pi * (0.07 + i * 0.025) * t)
-        sig += (0.28 / (i + 1)) * lfo * np.sin(2 * np.pi * f * t + i * 0.6)
-    fade_in = np.minimum(1.0, t / 1.6)
-    fade_out = np.minimum(1.0, np.maximum(0.0, (total_s - t) / 3.0))
-    sig = sig * fade_in * fade_out * 0.25
-    pcm = np.clip(np.stack([sig, sig * 0.96], axis=1) * 32767.0, -32767, 32767).astype(np.int16)
+    """Studio-style 120 BPM corporate/editorial groove: soft kick + warm sub-bass + shaker + chords."""
+    n = int(SR * total_s)
+    t = np.linspace(0, total_s, n, endpoint=False, dtype=np.float32)
+    bpm = 120.0
+    beat_s = 60.0 / bpm   # 0.50s
+    bar_s = beat_s * 4    # 2.00s
+
+    rng = np.random.default_rng(7)
+    beat_phase = np.mod(t, beat_s)
+    bar_idx = np.floor(t / bar_s).astype(np.int32)
+
+    # 1) Punchy soft kick (115Hz -> 44Hz pitch sweep)
+    kick_env = np.exp(-beat_phase * 22.0) * (beat_phase < 0.28)
+    kick_freq = 44.0 + 72.0 * np.exp(-beat_phase * 34.0)
+    kick_phase = 2.0 * np.pi * (44.0 * beat_phase + (72.0 / 34.0) * (1.0 - np.exp(-beat_phase * 34.0)))
+    kick = np.sin(kick_phase) * kick_env * 0.56
+
+    # Gentle intro/outro filter on kick
+    kick_gate = np.clip((t - 0.8) / 1.5, 0.0, 1.0) * np.clip((total_s - 2.4 - t) / 1.8, 0.0, 1.0)
+    kick *= kick_gate
+
+    # 2) Sidechain duck envelope synced to kick
+    sc_duck = 1.0 - 0.42 * np.exp(-beat_phase * 11.0) * kick_gate
+
+    # 3) Deep warm sub-bass (Am -> F -> C -> G progression)
+    bass_roots = np.array([55.00, 43.65, 65.41, 49.00], dtype=np.float32)
+    f_bass = bass_roots[bar_idx % 4]
+    # Rhythmic eighth-note groove on bass
+    sub_phase = np.mod(t, beat_s * 0.5)
+    bass_env = np.exp(-sub_phase * 5.2) * (0.65 + 0.35 * (np.mod(np.floor(t / (beat_s * 0.5)), 2) == 0))
+    bass_sig = (
+        np.sin(2.0 * np.pi * f_bass * t) * 0.82
+        + np.sin(2.0 * np.pi * (f_bass * 2.0) * t) * 0.22
+    )
+    bass = bass_sig * bass_env * sc_duck * 0.34 * np.clip((t - 0.4) / 1.2, 0.0, 1.0)
+
+    # 4) Crisp minimal off-beat shaker / hi-hat
+    hat_phase = np.mod(t + beat_s * 0.5, beat_s)
+    hat_env = np.exp(-hat_phase * 58.0) * (hat_phase < 0.09)
+    noise = rng.normal(0.0, 1.0, n).astype(np.float32)
+    # Simple high-pass difference filter
+    hp = np.diff(noise, prepend=noise[0])
+    hat = hp * hat_env * 0.11 * np.clip((t - 2.0) / 2.0, 0.0, 1.0) * np.clip((total_s - 2.8 - t) / 1.6, 0.0, 1.0)
+
+    # 5) Soft warm chord stabs on each bar start
+    chords = [
+        [220.00, 261.63, 329.63, 392.00],  # Am7
+        [174.61, 220.00, 261.63, 329.63],  # Fmaj7
+        [196.00, 261.63, 329.63, 392.00],  # C
+        [196.00, 246.94, 293.66, 392.00],  # G
+    ]
+    bar_phase = np.mod(t, bar_s)
+    chord_env = np.exp(-bar_phase * 1.45) * np.minimum(1.0, bar_phase / 0.03)
+    chord_L = np.zeros(n, dtype=np.float32)
+    chord_R = np.zeros(n, dtype=np.float32)
+    for c_idx in range(4):
+        mask = (bar_idx % 4) == c_idx
+        for j, freq in enumerate(chords[c_idx]):
+            w_sig = np.sin(2.0 * np.pi * freq * t + j * 0.5) * (0.26 / (j + 1.0))
+            if j % 2 == 0:
+                chord_L += w_sig * mask
+                chord_R += w_sig * 0.72 * mask
+            else:
+                chord_L += w_sig * 0.72 * mask
+                chord_R += w_sig * mask
+    chord_L *= chord_env * sc_duck * 0.42
+    chord_R *= chord_env * sc_duck * 0.42
+
+    # Subtle clap/snap on beats 2 & 4 (quiet, crisp)
+    beat_num = np.floor(t / beat_s).astype(np.int32)
+    clap_mask = (np.mod(beat_num, 2) == 1)
+    clap_env = np.exp(-beat_phase * 42.0) * clap_mask * (beat_phase < 0.12)
+    clap = hp * clap_env * 0.08 * np.clip((t - 4.0) / 1.5, 0.0, 1.0) * np.clip((total_s - 3.0 - t) / 1.5, 0.0, 1.0)
+
+    # Master fade in/out + soft limiter
+    master_fade = np.minimum(1.0, t / 0.9) * np.minimum(1.0, np.maximum(0.0, (total_s - t) / 2.2))
+    L = np.tanh((kick + bass + hat + clap + chord_L) * 0.95) * master_fade * 0.85
+    R = np.tanh((kick + bass + hat * 0.92 + clap + chord_R) * 0.95) * master_fade * 0.85
+
+    pcm = np.clip(np.stack([L, R], axis=1) * 32767.0, -32767, 32767).astype(np.int16)
     with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(2)
         wf.setsampwidth(2)
@@ -190,7 +260,7 @@ def build_audio():
     master_wav = AUDIO_DIR / "master_mix.wav"
 
     existing_bed = ROOT / "public" / "soundtrack.wav"
-    if existing_bed.exists():
+    if False:  # Use custom 120 BPM bass+groove track
         run([
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(existing_bed),
             "-t", f"{TOTAL_S:.3f}",
@@ -228,7 +298,7 @@ def build_audio():
 
     run([
         "ffmpeg", "-y", "-i", str(bed_wav), "-i", str(sfx_bus),
-        "-filter_complex", "[0:a][1:a]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[out]",
+        "-filter_complex", "[0:a][1:a]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.2:LRA=9[out]",
         "-map", "[out]", "-t", f"{TOTAL_S:.3f}",
         "-ar", str(SR), "-ac", "2", str(master_wav),
     ])
