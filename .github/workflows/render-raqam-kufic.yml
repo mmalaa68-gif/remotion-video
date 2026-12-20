@@ -36,7 +36,7 @@ jobs:
       - name: Render with HyperFrames v0.10.56
         run: |
           mkdir -p out
-          npx --yes hyperframes@0.10.56 render experiments/raqam-kufic-brand/index.html --output out/raqam-kufic-30s.mp4
+          npx --yes hyperframes@0.10.56 render experiments/raqam-kufic-brand --output out/raqam-kufic-30s.mp4
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/raqam-kufic-30s.mp4
       - name: Extract QA contact sheet
         run: |
