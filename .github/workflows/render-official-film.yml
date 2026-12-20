@@ -33,7 +33,9 @@ jobs:
           pip install --quiet qrcode pillow numpy
 
       - name: Build assets, QR, ArcGIS map & 36s Music+SFX mix
-        run: python3 scripts/build_official_film.py
+        run: |
+          python3 scripts/build_official_film.py
+          ls -lh experiments/raqam-official-film/assets/
 
       - name: Install givemotion & Chromium
         run: npx --yes givemotion install

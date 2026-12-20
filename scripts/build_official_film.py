@@ -43,7 +43,7 @@ def generate_grain_png(path: Path, size: int = 512):
     Image.fromarray(np.dstack([noise, noise, noise, alpha]), mode="RGBA").save(path)
 
 
-def generate_qr(url: str, path: Path):
+def generate_qr(url: str, path: Path, fill_color: str = "#0F0F0F") -> str:
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
@@ -52,10 +52,13 @@ def generate_qr(url: str, path: Path):
     )
     qr.add_data(url)
     qr.make(fit=True)
-    img = qr.make_image(fill_color="#0F0F0F", back_color="#FFFFFF").convert("RGB")
-    img.save(path)
+    img = qr.make_image(fill_color=fill_color, back_color="#FFFFFF").convert("RGB")
+    img.save(str(path), format="PNG")
+    size = path.stat().st_size
+    assert size > 1500, f"QR file too small: {path} ({size} bytes)"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    print(f"[QR] {path.name} sha256={digest[:16]}...")
+    print(f"[QR OK] {path.name} ({size} bytes) -> {url} | sha256={digest[:16]}...")
+    return digest
 
 
 def latlon_to_tile(lat: float, lon: float, zoom: int):
@@ -103,6 +106,57 @@ def fetch_bahri_map(path: Path):
     print("[MAP] WARNING: using dark fallback canvas.")
 
 
+def fetch_wikimedia_press_photo(dst: Path) -> bool:
+    """Fetch a real, high-res printing press / offset paper photo from Wikimedia Commons."""
+    import json as _json, time as _time
+    queries = [
+        "offset printing press machine",
+        "printing press paper",
+        "letterpress printing blocks",
+    ]
+    headers = {"User-Agent": "MatbaatRaqamFilm/1.0 (https://github.com/mmalaa68-gif/remotion-video)"}
+    for q in queries:
+        try:
+            api = (
+                "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+                "&generator=search&gsrnamespace=6&gsrlimit=8"
+                f"&gsrsearch={urllib.request.quote(q)}"
+                "&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1280"
+            )
+            req = urllib.request.Request(api, headers=headers)
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = _json.loads(resp.read().decode("utf-8"))
+            pages = list(data.get("query", {}).get("pages", {}).values())
+            for pg in pages:
+                info = (pg.get("imageinfo") or [{}])[0]
+                mime = info.get("mime", "")
+                w = info.get("width", 0)
+                if mime not in ("image/jpeg", "image/png") or w < 700:
+                    continue
+                img_url = info.get("thumburl") or info.get("url")
+                if not img_url:
+                    continue
+                img_req = urllib.request.Request(img_url, headers=headers)
+                with urllib.request.urlopen(img_req, timeout=20) as ir:
+                    raw = ir.read()
+                if len(raw) < 25_000:
+                    continue
+                tmp = dst.with_suffix(".tmp")
+                tmp.write_bytes(raw)
+                img = Image.open(tmp).convert("RGB")
+                # Subtle warm editorial contrast to match Swiss Ink ivory/black
+                img = ImageEnhance.Contrast(img).enhance(1.12)
+                img = ImageEnhance.Color(img).enhance(0.88)
+                img.save(str(dst), format="JPEG", quality=92)
+                tmp.unlink(missing_ok=True)
+                print(f"[PHOTO OK] Fetched real press photo: {pg.get('title')} ({img.size[0]}x{img.size[1]})")
+                return True
+        except Exception as e:
+            print(f"[WARN] Wikimedia query '{q}' failed: {e}")
+            _time.sleep(0.8)
+    return False
+
+
 def pick_press_photos():
     public_dir = ROOT / "public"
     all_imgs = []
@@ -119,33 +173,25 @@ def pick_press_photos():
                 continue
             all_imgs.append(p)
 
-    print(f"[PHOTO] Found {len(all_imgs)} candidate image(s) in public/: {[p.name for p in all_imgs]}")
-
-    # Prefer bright press/print/bg photos
     preferred = [
         p for p in all_imgs
         if any(g in p.name.lower() for g in ("press", "print", "bg_", "book", "paper", "hero", "craft"))
     ]
     pool = preferred if preferred else all_imgs
 
-    for idx, name in enumerate(["photo_press_1.jpg", "photo_press_2.jpg"]):
-        dst = ASSETS_DIR / name
-        if pool:
-            src = pool[idx % len(pool)]
-            img = Image.open(src).convert("RGB")
-            img = ImageEnhance.Brightness(img).enhance(1.18)
-            img = ImageEnhance.Contrast(img).enhance(1.06)
-            img.save(dst, quality=92)
-            print(f"[PHOTO] {name} <- {src.relative_to(ROOT)} ({img.size[0]}x{img.size[1]})")
-        else:
-            # Clean visible architectural cobalt-lit fallback
-            arr = np.zeros((1920, 1080, 3), dtype=np.uint8)
-            y = np.linspace(0, 1, 1920)[:, None]
-            arr[:, :, 0] = (18 + 38 * (1 - y)).astype(np.uint8)
-            arr[:, :, 1] = (32 + 65 * (1 - y)).astype(np.uint8)
-            arr[:, :, 2] = (64 + 120 * (1 - y)).astype(np.uint8)
-            Image.fromarray(arr).save(dst, quality=92)
-            print(f"[PHOTO] {name} <- WARNING: no real photo found, used lit cobalt fallback")
+    dst1 = ASSETS_DIR / "photo_press_1.jpg"
+    if pool:
+        img = Image.open(pool[0]).convert("RGB")
+        img = ImageEnhance.Contrast(img).enhance(1.10)
+        img.save(str(dst1), format="JPEG", quality=92)
+        print(f"[PHOTO OK] photo_press_1.jpg <- {pool[0].relative_to(ROOT)}")
+    elif not fetch_wikimedia_press_photo(dst1):
+        # Clean monochrome editorial print pattern (NO flat blue rectangle!)
+        arr = np.full((1200, 1080, 3), 26, dtype=np.uint8)
+        for y in range(0, 1200, 24):
+            arr[y:y+2, :, :] = 46
+        Image.fromarray(arr).save(str(dst1), format="JPEG", quality=92)
+        print("[PHOTO WARN] Used carbon halftone fallback.")
 
 
 def find_sfx(kind: str):
@@ -254,7 +300,10 @@ def make_warm_ambient_bed(total_s: float, out_wav: Path):
         wf.writeframes(pcm.tobytes())
 
 
-def build_audio():
+def build_audio()
+    print("=== ASSETS SUMMARY ===")
+    for f in sorted(ASSETS_DIR.iterdir()):
+        print(f"  {f.name}: {f.stat().st_size} bytes"):
     bed_wav = AUDIO_DIR / "music_bed.wav"
     sfx_bus = AUDIO_DIR / "sfx_bus.wav"
     master_wav = AUDIO_DIR / "master_mix.wav"
@@ -311,6 +360,9 @@ def main():
     fetch_bahri_map(ASSETS_DIR / "bahri_map.jpg")
     pick_press_photos()
     build_audio()
+    print("=== ASSETS SUMMARY ===")
+    for f in sorted(ASSETS_DIR.iterdir()):
+        print(f"  {f.name}: {f.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
