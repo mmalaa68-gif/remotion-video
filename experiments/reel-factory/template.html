@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>__TITLE__</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Alexandria";
+      src: url("assets/Alexandria.ttf") format("truetype");
+      font-weight: 100 900;
+    }
+    :root {
+      --ivory: #F2ECE1;
+      --ink: #0F0F12;
+      --accent: __ACCENT__;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: var(--ivory); font-family: "Alexandria", sans-serif; color: var(--ink);
+    }
+    #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ivory); }
+    .clip { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+    .inner {
+      width: 100%; height: 100%; padding: 155px 76px 225px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    .head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid var(--ink); padding-bottom: 18px;
+      font-size: 24px; font-weight: 800;
+    }
+    .head.dark { border-bottom-color: rgba(255,255,255,0.28); color: var(--ivory); }
+    .badge { background: var(--accent); color: var(--white); padding: 8px 20px; font-size: 22px; font-weight: 700; }
+    .foot {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 2px solid var(--ink); padding-top: 18px;
+      font-size: 22px; font-weight: 600;
+    }
+    .foot.dark { border-top-color: rgba(255,255,255,0.22); color: rgba(242,236,225,0.78); }
+
+    /* Scene 1: Hook (0 -> 4.8s = 8 beats @ 100 BPM) */
+    .s1 { background: var(--ivory); }
+    .s1-bar { width: 220px; height: 20px; background: var(--accent); margin-bottom: 34px; transform-origin: right center; }
+    .s1-h1 { font-size: 98px; font-weight: 900; line-height: 1.42; }
+    .s1-h1 span { color: var(--accent); }
+    .s1-sub { margin-top: 30px; font-size: 34px; font-weight: 600; line-height: 1.62; color: rgba(15,15,18,0.76); }
+
+    /* Scene 2: 3 Value Points (4.8 -> 12.6s) */
+    .s2 { background: var(--ink); color: var(--ivory); }
+    .pt {
+      border-right: 8px solid var(--accent);
+      background: rgba(242,236,225,0.06);
+      padding: 34px 36px; margin-bottom: 26px;
+    }
+    .pt-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .pt-t { font-size: 40px; font-weight: 800; line-height: 1.38; }
+    .pt-n { font-size: 44px; font-weight: 900; color: var(--accent); }
+    .pt-d { font-size: 28px; line-height: 1.56; color: rgba(242,236,225,0.82); }
+
+    /* Scene 3: CTA + Dual Black QR (12.6 -> 18.0s) */
+    .s3 { background: var(--accent); color: var(--white); }
+    .s3-h { font-size: 74px; font-weight: 900; line-height: 1.38; }
+    .s3-s { margin-top: 12px; font-size: 30px; font-weight: 600; color: rgba(255,255,255,0.92); }
+    .s3-box {
+      margin-top: 34px; background: var(--ivory); color: var(--ink);
+      padding: 32px; border-top: 8px solid var(--ink);
+    }
+    .s3-ph {
+      display: flex; justify-content: space-between; padding-bottom: 20px;
+      border-bottom: 2px solid rgba(15,15,18,0.16);
+    }
+    .ph-l { font-size: 21px; font-weight: 700; color: var(--accent); display: block; }
+    .ph-n { font-size: 44px; font-weight: 900; }
+    .s3-qrs { margin-top: 24px; display: flex; gap: 24px; }
+    .qc { flex: 1; background: var(--white); padding: 14px; border: 2px solid var(--ink); text-align: center; }
+    .qc img { width: 208px; height: 208px; display: block; margin: 0 auto 8px; }
+    .qt { font-size: 24px; font-weight: 800; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="factory" data-start="0" data-duration="18" data-fps="30" data-width="1080" data-height="1920">
+    <audio id="rf-audio" src="assets/master_mix.wav" data-start="0" data-duration="18" data-track-index="2"></audio>
+
+    <div id="f1" class="clip" data-start="0" data-duration="4.8" data-track-index="0">
+      <div class="inner s1">
+        <div class="head"><span class="badge">__BADGE__</span><span class="ltr">MATBAAT RAQAM</span></div>
+        <div style="margin:auto 0;">
+          <div id="f1-bar" class="s1-bar"></div>
+          <h1 id="f1-h" class="s1-h1">__HOOK_LINE1__<br/><span>__HOOK_LINE2__</span></h1>
+          <p id="f1-s" class="s1-sub">__HOOK_SUB__</p>
+        </div>
+        <div class="foot"><span>مطبعة رقم · الخرطوم بحري</span><span class="ltr">01 / 03</span></div>
+      </div>
+    </div>
+
+    <div id="f2" class="clip" data-start="4.8" data-duration="7.8" data-track-index="0">
+      <div class="inner s2">
+        <div class="head dark"><span class="badge">__BADGE__</span><span class="ltr">02 / 03</span></div>
+        <div style="margin:auto 0;">
+          __POINTS_HTML__
+        </div>
+        <div class="foot dark"><span>دقة الطباعة · سرعة الاستشارة</span><span class="ltr">RAQAM TIPS</span></div>
+      </div>
+    </div>
+
+    <div id="f3" class="clip" data-start="12.6" data-duration="5.4" data-track-index="0">
+      <div class="inner s3">
+        <div class="head dark"><span class="badge" style="background:#0F0F12;">تواصل الآن</span><span class="ltr">03 / 03</span></div>
+        <div style="margin:auto 0;">
+          <h1 id="f3-h" class="s3-h">__CTA_TITLE__</h1>
+          <p id="f3-s" class="s3-s">__CTA_SUB__</p>
+          <div id="f3-box" class="s3-box">
+            <div class="s3-ph">
+              <div><span class="ph-l">واتساب واتصال</span><span class="ph-n ltr">0912431693</span></div>
+              <div style="text-align:left;"><span class="ph-l">اتصال فقط</span><span class="ph-n ltr">0121212414</span></div>
+            </div>
+            <div class="s3-qrs">
+              <div class="qc"><img src="assets/qr_whatsapp.png" alt="WhatsApp QR" /><div class="qt">واتساب مباشر</div></div>
+              <div class="qc"><img src="assets/qr_location.png" alt="Location QR" /><div class="qt">موقع الخريطة</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="foot dark"><span>مطبعة رقم · نحوّل الأفكار إلى واقع</span><span class="ltr">2001 – 2026</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Beat-aligned @ 100 BPM (1 beat = 0.6s = 18 frames!)
+    tl.fromTo("#f1-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 0.0)
+      .fromTo("#f1-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.2)
+      .fromTo("#f1-s", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.6);
+
+    tl.fromTo("#pt-1", { opacity: 0, x: 42 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 4.8)
+      .fromTo("#pt-2", { opacity: 0, x: 42 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 6.6)
+      .fromTo("#pt-3", { opacity: 0, x: 42 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 8.4);
+
+    tl.fromTo("#f3-h", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 12.6)
+      .fromTo("#f3-s", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 12.9)
+      .fromTo("#f3-box", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 13.2);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines.factory = tl;
+  </script>
+</body>
+</html>
