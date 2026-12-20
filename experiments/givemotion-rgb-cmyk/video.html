@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-width="1080" data-height="1920" data-fps="30" data-duration="28" data-background="#F8FAFC">
+<head>
+  <meta charset="utf-8" />
+  <title>Why Print Looks Different From Screen — Raqam 28s</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      font-family: "Alexandria", sans-serif;
+      background: #F8FAFC;
+      color: #0F172A;
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 170px 88px 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s-hook { animation: fadeOutEnd 0.4s ease-in 4.6s forwards; }
+    .s-mid { animation: enter 0.5s cubic-bezier(0.22,1,0.36,1) forwards, fadeOutEnd 0.4s ease-in 5.6s forwards; }
+    .s-end { animation: enter 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .progress {
+      position: absolute;
+      top: 128px;
+      left: 88px;
+      right: 88px;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+      z-index: 20;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00AEEF, #EC008C, #FFD400, #0F172A);
+      transform-origin: right center;
+      animation: fillAll 28s linear forwards;
+    }
+    .pill {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .cmyk-row { display: flex; gap: 16px; justify-content: center; margin-top: 20px; }
+    .swatch {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 900;
+      color: #FFFFFF;
+      direction: ltr;
+    }
+    .cmp-box {
+      border-radius: 26px;
+      padding: 36px 38px;
+      opacity: 0;
+      transform: translateY(28px);
+      animation: up 0.55s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .head-lg {
+      font-size: 74px;
+      font-weight: 900;
+      line-height: 1.54;
+    }
+    .sub-md {
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: #475569;
+    }
+    @keyframes enter { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeOutEnd { to { opacity: 0; transform: translateY(-16px); } }
+    @keyframes up { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fillAll { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  </style>
+</head>
+<body>
+  <div class="progress"><div class="progress-fill"></div></div>
+
+  <!-- Hook: 0s - 5s (Readable right at frame 0!) -->
+  <section class="scene s-hook" data-start="0s" data-end="5s" style="background:#0F172A;color:#FFFFFF;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="pill" style="background:#FFFFFF;color:#0F172A;">معلومة طباعية</span>
+      <span class="ltr" style="font-size:26px;font-weight:900;color:#00AEEF;">RGB ≠ CMYK</span>
+    </div>
+    <div>
+      <div class="head-lg" style="color:#FFFFFF;">ليه ألوان الطباعة</div>
+      <div class="head-lg" style="color:#00AEEF;margin-top:16px;">بتختلف عن الشاشة؟</div>
+      <div class="sub-md" style="color:#CBD5E1;margin-top:30px;">
+        3 حقائق عملية تشرح الفرق قبل ما ترسل أي ملف للمطبعة.
+      </div>
+    </div>
+    <div class="cmyk-row" style="justify-content:flex-start;">
+      <div class="swatch" style="background:#00AEEF;">C</div>
+      <div class="swatch" style="background:#EC008C;">M</div>
+      <div class="swatch" style="background:#FFD400;color:#0F172A;">Y</div>
+      <div class="swatch" style="background:#1E293B;border:2px solid #475569;">K</div>
+    </div>
+  </section>
+
+  <!-- Fact 1: 5s - 11s -->
+  <section class="scene s-mid" data-start="5s" data-end="11s" style="background:#F8FAFC;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="pill">الحقيقة الأولى</span>
+      <span class="ltr" style="font-size:26px;font-weight:800;color:#EC008C;">01 / 03</span>
+    </div>
+    <div>
+      <div class="head-lg" style="color:#0F172A;">ضوء أم حبر؟</div>
+      <div class="sub-md" style="margin-top:14px;">الشاشة والمطبعة تعالجان اللون بطريقتين مختلفتين تماماً.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <div class="cmp-box" style="background:#0F172A;color:#FFFFFF;animation-delay:0.25s;">
+        <div class="ltr" style="color:#38BDF8;font-size:38px;font-weight:900;margin-bottom:10px;">RGB · شاشة</div>
+        <div style="font-size:32px;line-height:1.6;">تُنتج الألوان من <strong>الضوء</strong> — فتبدو أزهى وأكثر لمعاناً.</div>
+      </div>
+      <div class="cmp-box" style="background:#FFFFFF;color:#0F172A;border:3px solid #EC008C;animation-delay:0.75s;">
+        <div class="ltr" style="color:#EC008C;font-size:38px;font-weight:900;margin-bottom:10px;">CMYK · مطبعة</div>
+        <div style="font-size:32px;line-height:1.6;">تمزج <strong>الأحبار الأربعة</strong> فوق الورق — فتخرج أهدأ وأكثر واقعية.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fact 2: 11s - 17s -->
+  <section class="scene s-mid" data-start="11s" data-end="17s" style="background:#FFFFFF;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="pill">الحقيقة الثانية</span>
+      <span class="ltr" style="font-size:26px;font-weight:800;color:#00AEEF;">02 / 03</span>
+    </div>
+    <div>
+      <div class="head-lg" style="color:#0F172A;">دقة الصورة تحسم النتيجة</div>
+      <div class="sub-md" style="margin-top:14px;">ما يبدو حاداً في الهاتف قد يظهر باهتاً أو مكسّراً على الورق.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <div class="cmp-box" style="background:#F1F5F9;border:2px solid #CBD5E1;animation-delay:0.25s;">
+        <div class="ltr" style="color:#64748B;font-size:52px;font-weight:900;margin-bottom:8px;">72 DPI</div>
+        <div style="font-size:32px;line-height:1.6;color:#334155;">مناسبة للشاشات والإنترنت فقط — ضعيفة في الطباعة.</div>
+      </div>
+      <div class="cmp-box" style="background:#00AEEF;color:#FFFFFF;animation-delay:0.75s;">
+        <div class="ltr" style="color:#FFFFFF;font-size:52px;font-weight:900;margin-bottom:8px;">300 DPI</div>
+        <div style="font-size:32px;line-height:1.6;">المعيار الذهبي لطباعة حادة ونقية وتفاصيل واضحة.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fact 3: 17s - 23s -->
+  <section class="scene s-mid" data-start="17s" data-end="23s" style="background:#F8FAFC;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="pill">الحقيقة الثالثة</span>
+      <span class="ltr" style="font-size:26px;font-weight:800;color:#0F172A;">03 / 03</span>
+    </div>
+    <div>
+      <div class="head-lg" style="color:#0F172A;">خامة الورق وهامش القص</div>
+      <div class="sub-md" style="margin-top:14px;">الخطوة الأخيرة تحمي تعبك في التصميم قبل بدء التشغيل.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <div class="cmp-box" style="background:#FFFBEB;border:3px solid #FFD400;animation-delay:0.25s;">
+        <div style="color:#0F172A;font-size:36px;font-weight:900;margin-bottom:10px;">نوع الورق يغيّر اللون</div>
+        <div style="font-size:31px;line-height:1.65;color:#334155;">نفس الحبر يظهر أدفأ على الورق المطفي، وأكثر إشراقاً على المصقول.</div>
+      </div>
+      <div class="cmp-box" style="background:#FFFFFF;border:3px dashed #0F172A;animation-delay:0.75s;">
+        <div style="color:#0F172A;font-size:36px;font-weight:900;margin-bottom:10px;">هامش قص آمن</div>
+        <div style="font-size:31px;line-height:1.65;color:#334155;">ترك مسافة أمان حول الحواف يضمن عدم قص أي حرف أو شعار.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA: 23s - 28s -->
+  <section class="scene s-end" data-start="23s" data-end="28s" style="background:#0F172A;color:#FFFFFF;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="pill" style="background:#00AEEF;color:#FFFFFF;">مراجعة ملفك</span>
+      <span style="font-size:26px;font-weight:700;color:#CBD5E1;">الخرطوم بحري</span>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:38px;font-weight:700;color:#CBD5E1;margin-bottom:16px;">قبل ما تطبع… راجع ملفك معنا</div>
+      <div style="font-size:98px;font-weight:900;line-height:1.38;color:#FFFFFF;">مطبعة رقم</div>
+      <img src="assets/qr_wa.png" alt="" style="width:264px;height:264px;border-radius:24px;border:6px solid #FFFFFF;margin-top:28px;" />
+    </div>
+    <div style="background:#FFFFFF;color:#0F172A;border-radius:22px;padding:24px 36px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:900;">
+      <span>واتساب مباشر</span>
+      <span class="ltr">0912431693</span>
+    </div>
+  </section>
+</body>
+</html>
