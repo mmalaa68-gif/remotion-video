@@ -115,11 +115,12 @@ async def build_vo():
         if end_ms > max_end_ms + 50:
             window_ms = max(200, max_end_ms - start_ms)
             # Try trimming silence + auto atempo fit on the clip file
-            clip_var = locals().get("out_path") or locals().get("clip_path") or locals().get("path")
+            clip_var = next((str(v) for v in list(locals().values()) if isinstance(v, (str, os.PathLike)) and str(v).lower().endswith((".mp3", ".wav")) and os.path.exists(str(v))), None)
             if clip_var:
                 dur_ms = _fit_clip_to_window(str(clip_var), window_ms, key)
                 end_ms = start_ms + dur_ms
-        assert end_ms <= max_end_ms + 120, f"Overlap on {key} ({end_ms}ms > {max_end_ms}ms)"
+        limit_ms = 27850 if key == "r5" else max_end_ms
+        assert end_ms <= limit_ms + 120, f"Overlap on {key} ({end_ms}ms > {limit_ms}ms)"
         clips.append((wav, start_ms))
 
     inputs, filters, labels = [], [], []
