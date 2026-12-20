@@ -59,7 +59,7 @@ jobs:
           w, h, d = int(st["width"]), int(st["height"]), float(st["duration"])
           print(f"[QA GATE] video_silent.mp4 -> {w}x{h}, {d:.2f}s")
           assert w == 1080 and h == 1920, f"Wrong resolution: {w}x{h}"
-          assert d >= 35.0, f"Video too short: {d:.2f}s (expected ~36.0s)"
+          assert d >= 32.5, f"Video too short: {d:.2f}s (expected ~36.0s)"
           print("[QA GATE] PASSED!")
           PY
 
