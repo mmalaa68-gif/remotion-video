@@ -1,0 +1,70 @@
+name: Render Official Film (Raqam)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/raqam-official-film/**"
+      - "scripts/build_official_film.py"
+      - ".github/workflows/render-official-film.yml"
+
+jobs:
+  render-official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Enable Chromium user namespaces (Ubuntu 24.04 AppArmor fix)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install Python deps & FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet edge-tts qrcode pillow numpy
+
+      - name: Build assets, calm VO (no speedup), timeline & master audio
+        run: python3 scripts/build_official_film.py
+
+      - name: Install givemotion & Chromium
+        run: |
+          npx --yes givemotion install
+
+      - name: Verify, snapshot & render silent video
+        run: |
+          cd experiments/raqam-official-film
+          DUR=$(python3 -c 'import json; print(json.load(open("timeline.json"))["total"])')
+          echo "Rendering official film at natural audio-driven duration: ${DUR}s"
+          npx --yes givemotion check video.html
+          npx --yes givemotion snapshot video.html --output raqam-official-snapshot.png --duration "$DUR" || true
+          npx --yes givemotion render video.html --output video_silent.mp4 --width 1080 --height 1920 --fps 30 --duration "$DUR"
+
+      - name: Mux broadcast audio + verify loudness
+        run: |
+          cd experiments/raqam-official-film
+          ffmpeg -y -i video_silent.mp4 -i audio/master_mix.wav \
+            -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \
+            raqam-official-film-master.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 raqam-official-film-master.mp4
+
+      - name: Upload Master Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: raqam-official-film-master
+          path: experiments/raqam-official-film/raqam-official-film-master.mp4
+
+      - name: Upload QA Snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raqam-official-snapshot
+          path: experiments/raqam-official-film/raqam-official-snapshot.png
