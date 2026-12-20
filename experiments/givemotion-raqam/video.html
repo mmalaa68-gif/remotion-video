@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-width="1080" data-height="1920" data-fps="30" data-duration="15" data-background="#072D85">
+<head>
+  <meta charset="utf-8" />
+  <title>Raqam givemotion 15s Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      font-family: "Alexandria", sans-serif;
+      background: #072D85;
+      color: #FFFFFF;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 170px 76px 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .hero-year {
+      font-size: 210px;
+      font-weight: 900;
+      line-height: 0.95;
+      color: #38BDF8;
+    }
+    .title-lg {
+      font-size: 118px;
+      font-weight: 900;
+      line-height: 1.22;
+    }
+    .sub {
+      font-size: 36px;
+      font-weight: 500;
+      color: #CFE0FF;
+      line-height: 1.5;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      overflow: hidden;
+      margin-top: 28px;
+    }
+    .bar-fill {
+      width: 100%;
+      height: 100%;
+      background: #38BDF8;
+      transform-origin: right center;
+      animation: fillBar 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 24px;
+      padding: 26px 34px;
+      font-size: 34px;
+      font-weight: 700;
+      border-right: 10px solid #0B46C6;
+      opacity: 0;
+      transform: translateX(60px);
+      animation: slideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .rise {
+      opacity: 0;
+      transform: translateY(50px);
+      animation: riseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .bg-glow {
+      position: absolute;
+      width: 780px;
+      height: 780px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(11,70,198,0) 70%);
+      top: -180px;
+      left: -180px;
+      animation: drift 6s ease-in-out infinite alternate;
+    }
+    @keyframes riseIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fillBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(120px, 90px) scale(1.12); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Scene 1: 0s - 4.5s -->
+  <section class="scene" data-start="0s" data-end="4.5s">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:28px;font-weight:700;">الخرطوم · 2001</span>
+      <span class="badge ltr">01 / 03</span>
+    </div>
+    <div class="rise">
+      <div class="sub" style="margin-bottom:14px;">كل علامة راسخة تبدأ بخطوة</div>
+      <div class="hero-year ltr">2001</div>
+      <div class="bar-bg"><div class="bar-fill"></div></div>
+      <div style="font-size:40px;font-weight:700;margin-top:26px;line-height:1.4;">
+        من طارق لخدمات الطباعة… إلى مطبعة رقم
+      </div>
+    </div>
+    <div style="font-size:28px;color:#BFDBFE;font-weight:600;">
+      توقف مؤقت في 2023 · انطلاقة متجددة 2026
+    </div>
+  </section>
+
+  <!-- Scene 2: 4.5s - 10s -->
+  <section class="scene" data-start="4.5s" data-end="10s" style="background:#0B46C6;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:28px;font-weight:700;">خدماتنا المؤكدة</span>
+      <span class="badge ltr">02 / 03</span>
+    </div>
+    <div>
+      <div class="title-lg rise">مطبعة رقم</div>
+      <div class="sub rise" style="animation-delay:0.15s;margin-top:10px;">
+        نخدم أكثر من <strong style="color:#38BDF8;">25</strong> جهة ومؤسسة
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card" style="animation-delay:0.25s;">طباعة تجارية ومؤسسية</div>
+      <div class="card" style="animation-delay:0.45s;">التصميم الجرافيكي والكتالوجات</div>
+      <div class="card" style="animation-delay:0.65s;">القص والتجليد والتغليف</div>
+      <div class="card" style="animation-delay:0.85s;">الأطقم الرياضية والأختام</div>
+    </div>
+  </section>
+
+  <!-- Scene 3: 10s - 15s -->
+  <section class="scene" data-start="10s" data-end="15s" style="background:#FFFFFF;color:#0F172A;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:28px;font-weight:700;color:#0B46C6;">الخرطوم بحري</span>
+      <span class="badge ltr" style="background:#0B46C6;color:#FFFFFF;">03 / 03</span>
+    </div>
+    <div class="rise" style="text-align:center;">
+      <div class="ltr" style="color:#0B46C6;font-size:32px;font-weight:700;margin-bottom:14px;">2001 — 2026</div>
+      <div class="title-lg" style="color:#0F172A;">مطبعة رقم</div>
+      <div style="font-size:34px;color:#475569;margin-top:16px;font-weight:600;">
+        نحوّل الأفكار إلى واقع… ونترك لكل عمل بصمته
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div style="background:#0B46C6;color:#FFFFFF;border-radius:22px;padding:24px 36px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:700;">
+        <span>واتساب واتصال</span>
+        <span class="ltr">0912431693</span>
+      </div>
+      <div style="background:#EEF3FC;color:#0F172A;border:2px solid #CBD5E1;border-radius:22px;padding:24px 36px;display:flex;justify-content:space-between;align-items:center;font-size:36px;font-weight:700;">
+        <span>اتصال فقط</span>
+        <span class="ltr">0121212414</span>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,52 @@
+name: Test givemotion Engine (15s HTML->MP4 Benchmark)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/givemotion-raqam/**"
+      - ".github/workflows/test-givemotion.yml"
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ffmpeg & fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Check givemotion doctor & install browser if needed
+        run: |
+          npx --yes givemotion doctor || true
+          npx --yes givemotion install || true
+
+      - name: Run givemotion check (layout, contrast, pacing)
+        run: |
+          mkdir -p out/gm
+          npx --yes givemotion check experiments/givemotion-raqam/video.html | tee out/gm/check.txt || true
+          cat out/gm/check.txt >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Generate givemotion snapshot contact sheet
+        run: |
+          npx --yes givemotion snapshot experiments/givemotion-raqam/video.html || true
+
+      - name: Render 15s MP4 & time it
+        run: |
+          START=$(date +%s)
+          npx --yes givemotion render experiments/givemotion-raqam/video.html -o out/gm/raqam-givemotion-15s.mp4
+          END=$(date +%s)
+          echo "### givemotion render time: $((END - START))s" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh out/gm/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-givemotion-test
+          path: |
+            out/gm/
+            **/*.png
+          if-no-files-found: warn
