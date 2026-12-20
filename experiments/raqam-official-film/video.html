@@ -348,6 +348,23 @@
     .s6-qr-block img { width: 226px; height: 226px; display: block; }
     .s6-qr-title { font-size: 26px; font-weight: 800; color: var(--black); }
     .s6-qr-sub { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 22px; font-weight: 700; color: var(--red); }
+
+    @keyframes dotBeat {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes barBreath {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.92); }
+    }
+    @keyframes subtlePush {
+      from { transform: scale(1.0); }
+      to { transform: scale(1.03); }
+    }
+    .s6-masthead .dot { animation: dotBeat 1.6s ease-in-out infinite; }
+    .s6-phones { animation: barBreath 3.2s ease-in-out infinite; transform-origin: right center; }
+    #s6 > .z10 { animation: subtlePush 7.5s linear both; }
+
   </style>
 </head>
 <body>
