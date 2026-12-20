@@ -1,0 +1,112 @@
+name: Render Raqam Bento 30s Commercial
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/bento30/**"
+      - "src/Bento30Root.tsx"
+      - "src/bento30-index.ts"
+      - "scripts/fetch_bento_assets.py"
+      - "scripts/build_bento30_audio.py"
+      - "scripts/fetch_freesound_sfx.py"
+      - ".github/workflows/render-bento30.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Node & Python deps
+        run: |
+          npm install --no-audit --no-fund
+          pip install --quiet numpy scipy pillow qrcode requests edge-tts opencv-python-headless
+
+      - name: Build music, download IBM Plex Sans Arabic, fetch 6 free photos, map, QRs & SFX
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_bento_assets.py
+          python3 scripts/fetch_freesound_sfx.py || true
+          python3 scripts/build_bento30_audio.py
+
+          python3 - << 'PYEOF'
+          import urllib.request, os
+          fonts = {
+              "public/IBMPlexSansArabic-Regular.ttf": "https://github.com/google/fonts/raw/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf",
+              "public/IBMPlexSansArabic-Bold.ttf": "https://github.com/google/fonts/raw/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf",
+          }
+          for dest, url in fonts.items():
+              urllib.request.urlretrieve(url, dest)
+              assert os.path.getsize(dest) > 50000, f"Font download failed: {dest}"
+              print(f"Downloaded {dest}: {os.path.getsize(dest)} bytes")
+          PYEOF
+
+      - name: Broadcast Mix — Sidechain Ducking + Real CC0 SFX + Loudnorm (30s)
+        run: |
+          ffmpeg -y \
+            -i public/soundtrack.wav \
+            -i public/bento30_vo.wav \
+            -i public/bento30_sfx.wav \
+            -filter_complex "\
+              [0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:30,volume=0.50,afade=t=out:st=27.5:d=2.5[music]; \
+              [1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:30,asplit=2[sc][vox]; \
+              [2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:30,volume=0.80[sfx]; \
+              [music][sc]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=420[ducked]; \
+              [ducked][sfx][vox]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=10[aout]" \
+            -map "[aout]" -ar 48000 -ac 2 -t 30 public/bento30_mix.wav
+
+      - name: Render 30s Commercial Bento Reel
+        run: |
+          mkdir -p out
+          npx remotion render src/bento30-index.ts RaqamBento30 \
+            out/bento30_muted.mp4 --muted --codec=h264 --crf=17
+
+      - name: Mux Audio & Verify Loudness
+        run: |
+          ffmpeg -y -i out/bento30_muted.mp4 -i public/bento30_mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart out/raqam-bento-30s.mp4
+          ffmpeg -i out/raqam-bento-30s.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+
+      - name: Visual & Pacing QA — 4-Act Contact Sheet + Cinetic tempo.py
+        run: |
+          mkdir -p out/qa30
+          ffmpeg -y -ss 3 -i out/raqam-bento-30s.mp4 -frames:v 1 out/qa30/b1.png
+          ffmpeg -y -ss 10.5 -i out/raqam-bento-30s.mp4 -frames:v 1 out/qa30/b2.png
+          ffmpeg -y -ss 18.5 -i out/raqam-bento-30s.mp4 -frames:v 1 out/qa30/b3.png
+          ffmpeg -y -ss 26.5 -i out/raqam-bento-30s.mp4 -frames:v 1 out/qa30/b4.png
+          python3 - << 'PYEOF'
+          from PIL import Image
+          imgs = [Image.open(f"out/qa30/b{i}.png").resize((360, 640)) for i in range(1, 5)]
+          sheet = Image.new("RGB", (360 * 4, 640), (250, 247, 242))
+          for idx, im in enumerate(imgs):
+              sheet.paste(im, (idx * 360, 0))
+          sheet.save("out/qa30/qa_bento30.png")
+          PYEOF
+          mkdir -p /tmp/cinetic
+          curl -fsSL "https://raw.githubusercontent.com/Leonxlnx/cinetic/main/skills/cinetic-studio/scripts/tempo.py" -o /tmp/cinetic/tempo.py
+          python3 /tmp/cinetic/tempo.py out/raqam-bento-30s.mp4 --out out/qa30/pace_bento30.json --tail 1 || true
+          python3 scripts/pace_summary.py out/qa30/pace_bento30.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-bento-30s
+          path: out/raqam-bento-30s.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bento30-qa
+          path: |
+            out/qa30/qa_bento30.png
+            out/qa30/pace_bento30.json
