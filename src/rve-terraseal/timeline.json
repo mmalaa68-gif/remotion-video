@@ -1,0 +1,94 @@
+{
+  "slug": "terraseal",
+  "compId": "MatbaatRaqamTerraseal",
+  "outputName": "matbaat-raqam-terraseal.mp4",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalFrames": 900,
+  "bpm": 90,
+  "beatFrames": 20,
+  "jCutFrames": 10,
+  "colors": {
+    "obsidian": "#121210",
+    "sand": "#E6DED3",
+    "terracotta": "#B84A27",
+    "graphite": "#23221F",
+    "mutedSand": "#A69D91",
+    "qrDark": "#0F0F0F",
+    "qrLight": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "id": "origin",
+      "start": 0,
+      "duration": 160,
+      "year": "2001",
+      "title": "طارق لخدمات الطباعة",
+      "subtitle": "الخرطوم — السوق العربي"
+    },
+    {
+      "id": "pause",
+      "start": 160,
+      "duration": 140,
+      "date": "2023-04-15",
+      "title": "توقّف مؤقت",
+      "subtitle": "لظروف استثنائية"
+    },
+    {
+      "id": "relaunch",
+      "start": 300,
+      "duration": 180,
+      "year": "2026",
+      "title": "مطبعة رقم",
+      "enTitle": "MATBAAT RAQAM",
+      "subtitle": "الخرطوم بحري",
+      "coords": "15.627336, 32.532690"
+    },
+    {
+      "id": "services",
+      "start": 480,
+      "duration": 180,
+      "title": "خدماتنا",
+      "items": [
+        "طباعة تجارية ومؤسسية",
+        "تصميم جرافيكي",
+        "قص وتجليد وتغليف",
+        "طباعة وترقيم أطقم رياضية",
+        "تصميم وتنفيذ الأختام وأدواتها"
+      ]
+    },
+    {
+      "id": "proof",
+      "start": 660,
+      "duration": 120,
+      "stat": "+25",
+      "title": "جهة ومؤسسة",
+      "sectors": [
+        "حكومي",
+        "بنوك",
+        "صحة",
+        "تعليم",
+        "صناعة وتجارة",
+        "منظمات",
+        "رياضة"
+      ]
+    },
+    {
+      "id": "cta",
+      "start": 780,
+      "duration": 120,
+      "title": "مطبعة رقم / MATBAAT RAQAM",
+      "whatsapp": "0912431693",
+      "whatsappUrl": "https://wa.me/249912431693",
+      "phoneOnly": "0121212414",
+      "mapUrl": "https://maps.google.com/?q=15.627336,32.532690"
+    }
+  ],
+  "audio": {
+    "sampleRate": 48000,
+    "targetLufs": -14.0,
+    "whooshStarts": [150, 290, 470, 650, 770],
+    "stampHits": [20, 180, 320, 500, 540, 580, 620, 660, 700, 800]
+  }
+}

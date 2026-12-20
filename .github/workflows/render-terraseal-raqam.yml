@@ -1,0 +1,75 @@
+name: Render Matbaat Raqam (Terraseal)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/rve-terraseal/**'
+      - 'scripts/build_terraseal_assets.py'
+      - '.github/workflows/render-terraseal-raqam.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Allow unprivileged user namespaces for Chromium
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install qrcode pillow numpy
+
+      - name: Install Node dependencies
+        run: npm ci || npm install
+
+      - name: Build assets (font, grain, QRs, soundtrack)
+        run: python3 scripts/build_terraseal_assets.py
+
+      - name: Render video with Remotion
+        run: |
+          mkdir -p out
+          npx remotion render src/rve-terraseal/index.tsx MatbaatRaqamTerraseal out/matbaat-raqam-terraseal.mp4 --codec=h264 --crf=20
+
+      - name: Generate contact sheet
+        run: |
+          ffmpeg -y -hide_banner -loglevel error -i out/matbaat-raqam-terraseal.mp4 \
+            -vf "select='eq(n\,100)+eq(n\,250)+eq(n\,450)+eq(n\,660)+eq(n\,740)+eq(n\,880)',scale=360:-1,tile=6x1" \
+            -frames:v 1 -vsync vfr out/contact-sheet.jpg
+
+      - name: QA verification
+        run: |
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/matbaat-raqam-terraseal.mp4)
+          DIMS=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 out/matbaat-raqam-terraseal.mp4)
+          AUDIO=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 out/matbaat-raqam-terraseal.mp4)
+          echo "Duration: $DUR | Dimensions: $DIMS | Audio: $AUDIO"
+          python3 - <<PY
+          dur = float("$DUR")
+          assert 29.9 <= dur <= 30.1, f"Invalid duration: {dur}"
+          assert "$DIMS" == "1080,1920", f"Invalid dimensions: $DIMS"
+          assert len("$AUDIO".strip()) > 0, "Missing audio stream"
+          print("QA PASSED")
+          PY
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matbaat-raqam-terraseal
+          path: |
+            out/matbaat-raqam-terraseal.mp4
+            out/contact-sheet.jpg
