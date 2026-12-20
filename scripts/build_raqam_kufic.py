@@ -304,9 +304,9 @@ HTML_TEMPLATE = """<!doctype html>
 
   .brand-en {
     font-size: 42px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.19em;
-    color: #BCA26E;
+    color: #8F723B;
     text-align: center;
   }
 
@@ -330,6 +330,7 @@ HTML_TEMPLATE = """<!doctype html>
     color: #0C172B;
   }
 
+  .variant-row.dark-card .v-hex { color: #BCA26E; }
   .variant-row.dark-card {
     background: #0C172B;
     color: #F7F4EC;
@@ -339,7 +340,7 @@ HTML_TEMPLATE = """<!doctype html>
   .variant-row .kufic-sm { width: 140px; height: 140px; }
 
   .v-title { font-size: 44px; font-weight: 800; margin-bottom: 6px; }
-  .v-hex { font-size: 26px; font-weight: 600; color: #BCA26E; }
+  .v-hex { font-size: 26px; font-weight: 700; color: #8F723B; }
 
   /* Scene 3: Heritage Timeline */
   .tl-wrap {
@@ -574,7 +575,7 @@ HTML_TEMPLATE = """<!doctype html>
         <div class="variant-row dark-card" id="v3">
           __LOGO_WHITE__
           <div>
-            <div class="v-title">الجرافيت والمعكوس</div>
+            <div class="v-title">الشعار المعكوس</div>
             <div class="v-hex ltr">#F7F4EC / #232529</div>
           </div>
         </div>
@@ -590,7 +591,7 @@ HTML_TEMPLATE = """<!doctype html>
     <div class="grid-lines"></div>
     <div class="safe">
       <div class="hud">
-        <span>مسيرة تمتد منذ عامين وعقدين</span>
+        <span>مسيرة ربع قرن</span>
         <span class="ltr">03 / 06</span>
       </div>
       <div class="tl-wrap">
@@ -695,51 +696,51 @@ window.__timelines = window.__timelines || {};
 const tl = gsap.timeline({ paused: true });
 
 // Scene 1: 0 -> 5s (Kufic Grid + Variable Font Weight Reveal)
-tl.fromTo("#s1", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0);
-tl.fromTo("#s1grid", { scale: 1.08, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 1.2, ease: "power3.out" }, 0);
-tl.fromTo("#s1 .k-part", { opacity: 0, scale: 0.35, transformOrigin: "center center" }, { opacity: 1, scale: 1, duration: 0.42, stagger: 0.055, ease: "back.out(1.6)" }, 0.25);
-tl.fromTo("#s1 .kufic-raster", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.85, ease: "power3.out" }, 0.3);
-tl.fromTo("#brandAr", { opacity: 0, y: 28, fontWeight: 200 }, { opacity: 1, y: 0, fontWeight: 900, duration: 1.05, ease: "power3.out" }, 1.15);
-tl.fromTo("#brandEn", { opacity: 0, letterSpacing: "0.42em" }, { opacity: 1, letterSpacing: "0.19em", duration: 0.9, ease: "power3.out" }, 1.55);
-tl.to("#s1", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 4.75);
+tl.set("#s1", { opacity: 1 }, 0);
+tl.fromTo("#s1grid", { scale: 1.07, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0);
+tl.fromTo("#s1 .k-part", { opacity: 0, scale: 0.4, transformOrigin: "center center" }, { opacity: 1, scale: 1, duration: 0.36, stagger: 0.045, ease: "back.out(1.6)" }, 0.18);
+tl.fromTo("#s1 .kufic-raster", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }, 0.2);
+tl.fromTo("#brandAr", { opacity: 0, y: 24, fontWeight: 200 }, { opacity: 1, y: 0, fontWeight: 900, duration: 0.85, ease: "power3.out" }, 0.95);
+tl.fromTo("#brandEn", { opacity: 0, letterSpacing: "0.34em" }, { opacity: 1, letterSpacing: "0.19em", duration: 0.75, ease: "power3.out" }, 1.25);
 
-// Scene 2: 5 -> 10s (DiagonalWipe + Three Logo Lockups)
-tl.fromTo("#s2", { opacity: 1, clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" }, { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.6, ease: "power3.inOut" }, 4.95);
-tl.fromTo(["#v1", "#v2", "#v3"], { opacity: 0, x: 56 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.25, ease: "power3.out" }, 5.4);
-tl.to("#s2", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 9.75);
+// Scene 2: 5 -> 10s (Opaque DiagonalWipe over Scene 1 — zero ghosting)
+tl.fromTo("#s2", { opacity: 1, clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" }, { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", duration: 0.45, ease: "power3.inOut" }, 4.95);
+tl.set("#s1", { opacity: 0 }, 5.42);
+tl.fromTo(["#v1", "#v2", "#v3"], { opacity: 0, x: 48 }, { opacity: 1, x: 0, duration: 0.42, stagger: 0.16, ease: "power3.out" }, 5.25);
 
-// Scene 3: 10 -> 15s (Heritage Timeline)
-tl.fromTo("#s3", { opacity: 1, clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.55, ease: "power3.out" }, 9.95);
-tl.fromTo(["#y1", "#y2", "#y3"], { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.72, ease: "power3.out" }, 10.35);
-tl.to("#s3", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 14.75);
+// Scene 3: 10 -> 15s (Opaque Mask Wipe over Scene 2 — zero ghosting)
+tl.fromTo("#s3", { opacity: 1, clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.45, ease: "power3.inOut" }, 9.95);
+tl.set("#s2", { opacity: 0 }, 10.42);
+tl.fromTo(["#y1", "#y2", "#y3"], { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.42, stagger: 0.42, ease: "power3.out" }, 10.25);
 
-// Scene 4: 15 -> 21s (Beat-synced Services Matrix @ 120 BPM)
-tl.fromTo("#s4", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 14.95);
-tl.fromTo(".srv-title", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 15.1);
-tl.fromTo(["#sv1", "#sv2", "#sv3", "#sv4", "#sv5"], { opacity: 0, x: -48 }, { opacity: 1, x: 0, duration: 0.42, stagger: 0.5, ease: "power3.out" }, 15.65);
-tl.to("#s4", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 20.75);
+// Scene 4: 15 -> 21s (Opaque Wipe + Beat-synced Services @ 120 BPM)
+tl.fromTo("#s4", { opacity: 1, clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.42, ease: "power3.inOut" }, 14.95);
+tl.set("#s3", { opacity: 0 }, 15.39);
+tl.fromTo(".srv-title", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 15.18);
+tl.fromTo(["#sv1", "#sv2", "#sv3", "#sv4", "#sv5"], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.36, stagger: 0.36, ease: "power3.out" }, 15.48);
 
-// Scene 5: 21 -> 25.5s (IrisTransition + Counter + 9 Sectors)
-tl.fromTo("#s5", { opacity: 1, clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(115% at 50% 50%)", duration: 0.65, ease: "power3.inOut" }, 20.95);
+// Scene 5: 21 -> 25.5s (Opaque IrisTransition + fast +25 & all 9 sectors visible together)
+tl.fromTo("#s5", { opacity: 1, clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(120% at 50% 50%)", duration: 0.48, ease: "power3.inOut" }, 20.95);
+tl.set("#s4", { opacity: 0 }, 21.45);
 const counterObj = { val: 0 };
 tl.to(counterObj, {
   val: 25,
-  duration: 1.2,
+  duration: 0.72,
   ease: "power3.out",
   onUpdate: () => {
     const el = document.getElementById("cnt25");
     if (el) el.textContent = "+" + Math.round(counterObj.val);
   }
-}, 21.3);
-tl.fromTo(".sector-chip", { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: 0.38, stagger: 0.09, ease: "back.out(1.4)" }, 21.8);
-tl.to("#s5", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 25.25);
+}, 21.15);
+tl.fromTo(".sector-chip", { opacity: 0, scale: 0.78 }, { opacity: 1, scale: 1, duration: 0.28, stagger: 0.045, ease: "back.out(1.4)" }, 21.42);
 
-// Scene 6: 25.5 -> 30s (Reversed Logo + Dual Pure-Black QRs)
-tl.fromTo("#s6", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 25.45);
-tl.fromTo("#s6 .kufic-end", { opacity: 0, scale: 0.78 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.5)" }, 25.65);
-tl.fromTo(".end-phones", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 25.95);
-tl.fromTo(["#qr1", "#qr2"], { opacity: 0, y: 34, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.16, ease: "back.out(1.4)" }, 26.25);
-tl.fromTo(".loc-line", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 26.7);
+// Scene 6: 25.5 -> 30s (Crisp fast end-card reveal, holds 3.3s+)
+tl.fromTo("#s6", { opacity: 1, clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.4, ease: "power3.inOut" }, 25.45);
+tl.set("#s5", { opacity: 0 }, 25.87);
+tl.fromTo("#s6 .kufic-end", { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 25.62);
+tl.fromTo(".end-phones", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 25.78);
+tl.fromTo(["#qr1", "#qr2"], { opacity: 0, y: 22, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, stagger: 0.1, ease: "back.out(1.4)" }, 25.92);
+tl.fromTo(".loc-line", { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "power2.out" }, 26.25);
 
 window.__timelines.raqamkufic = tl;
 </script>
