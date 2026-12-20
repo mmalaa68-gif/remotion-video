@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>مطبعة رقم — HyperFrames Swiss Ink</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Alexandria";
+      src: url("assets/Alexandria.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+    }
+    :root {
+      --ivory: #EDE7DC;
+      --black: #0F0F0F;
+      --red: #E03E2D;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--ivory);
+      font-family: "Alexandria", sans-serif;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--ivory);
+    }
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+    }
+    .scene-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .grain {
+      position: absolute; inset: 0; pointer-events: none; z-index: 90;
+      background: url("assets/grain.png") repeat; opacity: 0.28; mix-blend-mode: overlay;
+    }
+
+    /* Editorial Masthead & Footer */
+    .head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 22px; font-size: 25px; font-weight: 700;
+    }
+    .head.ivory { border-bottom: 3px solid var(--black); color: var(--black); }
+    .head.dark { border-bottom: 2px solid rgba(255,255,255,0.28); color: var(--ivory); }
+    .head.red { border-bottom: 3px solid var(--white); color: var(--white); }
+
+    .foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 22px; font-size: 23px; font-weight: 600;
+    }
+    .foot.ivory { border-top: 2px solid var(--black); color: var(--black); }
+    .foot.dark { border-top: 2px solid rgba(255,255,255,0.24); color: rgba(237,231,220,0.78); }
+    .foot.red { border-top: 2px solid rgba(255,255,255,0.68); color: var(--white); }
+
+    .cmyk { display: flex; gap: 8px; }
+    .cmyk i { display: block; width: 16px; height: 16px; }
+
+    /* Scene 1: Ivory Poster */
+    .s1 { background: var(--ivory); color: var(--black); padding: 155px 72px 225px; }
+    .s1-ghost { position: absolute; left: -30px; bottom: 110px; font-size: 540px; font-weight: 900; line-height: 0.85; color: rgba(15,15,15,0.06); }
+    .s1-bar { width: 250px; height: 22px; background: var(--red); margin-bottom: 40px; transform-origin: right center; }
+    .s1-h1 { font-size: 122px; font-weight: 900; line-height: 1.38; }
+    .s1-h1 span { color: var(--red); }
+    .s1-p { margin-top: 34px; font-size: 35px; font-weight: 600; line-height: 1.62; color: rgba(15,15,15,0.78); max-width: 780px; }
+
+    /* Scene 2: Real Press Photo × Carbon Split */
+    .s2 { background: var(--black); color: var(--ivory); }
+    .s2-img-wrap { position: relative; width: 1080px; height: 1060px; overflow: hidden; border-bottom: 10px solid var(--red); }
+    .s2-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .s2-badge { position: absolute; top: 148px; right: 72px; background: var(--red); color: var(--white); padding: 12px 26px; font-size: 24px; font-weight: 700; }
+    .s2-body { flex: 1; padding: 56px 72px 215px; display: flex; flex-direction: column; justify-content: space-between; }
+    .s2-k { font-size: 26px; font-weight: 700; color: var(--red); }
+    .s2-h2 { font-size: 84px; font-weight: 900; line-height: 1.44; margin-top: 10px; }
+    .s2-p { font-size: 31px; line-height: 1.6; color: rgba(237,231,220,0.80); margin-top: 16px; }
+
+    /* Scene 3: Vermilion Shock (2001) */
+    .s3 { background: var(--red); color: var(--white); padding: 155px 72px 225px; }
+    .s3-yr { font-size: 264px; font-weight: 900; line-height: 0.95; letter-spacing: -0.04em; }
+    .s3-h2 { margin-top: 24px; font-size: 60px; font-weight: 800; line-height: 1.48; color: var(--black); }
+    .s3-tl { margin-top: 44px; border-top: 3px solid var(--white); padding-top: 30px; display: flex; gap: 24px; }
+    .s3-col { flex: 1; }
+    .s3-cy { font-size: 46px; font-weight: 900; }
+    .s3-cd { margin-top: 8px; font-size: 24px; font-weight: 600; line-height: 1.5; color: rgba(255,255,255,0.92); }
+
+    /* Scene 4: Real ArcGIS Map × Ivory Location Stamp */
+    .s4 { background: var(--ivory); color: var(--black); }
+    .s4-map { position: relative; width: 1080px; height: 1060px; overflow: hidden; border-bottom: 10px solid var(--black); background: #141414; }
+    .s4-map img { width: 100%; height: 100%; object-fit: cover; }
+    .cross { position: absolute; left: 50%; top: 52%; width: 150px; height: 150px; border: 4px solid var(--red); margin-left: -75px; margin-top: -75px; }
+    .cross::before, .cross::after { content: ""; position: absolute; background: var(--red); }
+    .cross::before { left: 50%; top: -28px; bottom: -28px; width: 3px; margin-left: -1.5px; }
+    .cross::after { top: 50%; left: -28px; right: -28px; height: 3px; margin-top: -1.5px; }
+    .s4-tag { position: absolute; top: 148px; right: 72px; background: var(--black); color: var(--ivory); padding: 12px 26px; font-size: 24px; font-weight: 700; }
+    .s4-info { flex: 1; padding: 54px 72px 215px; display: flex; align-items: center; justify-content: space-between; gap: 36px; }
+    .s4-k { font-size: 26px; font-weight: 700; color: var(--red); }
+    .s4-h2 { font-size: 64px; font-weight: 900; line-height: 1.44; margin-top: 6px; }
+    .s4-coords { margin-top: 12px; font-size: 26px; font-weight: 600; color: rgba(15,15,15,0.72); }
+    .s4-stamp { flex-shrink: 0; border: 4px solid var(--black); background: var(--white); padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .s4-stamp img { width: 180px; height: 180px; display: block; }
+    .s4-stamp span { font-size: 20px; font-weight: 700; color: var(--red); }
+
+    /* Scene 5: Ivory Swiss Grid (+25) */
+    .s5 { background: var(--ivory); color: var(--black); padding: 155px 72px 225px; }
+    .s5-top { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 4px solid var(--black); padding-bottom: 32px; }
+    .s5-num { font-size: 208px; font-weight: 900; line-height: 0.90; color: var(--red); letter-spacing: -0.04em; }
+    .s5-st { font-size: 46px; font-weight: 800; line-height: 1.44; }
+    .s5-ss { margin-top: 10px; font-size: 24px; font-weight: 600; color: rgba(15,15,15,0.70); line-height: 1.5; max-width: 440px; }
+    .s5-row { display: flex; align-items: center; justify-content: space-between; gap: 26px; padding: 34px 0; border-bottom: 2px solid var(--black); }
+    .s5-rt { font-size: 38px; font-weight: 800; line-height: 1.42; }
+    .s5-rs { margin-top: 6px; font-size: 24px; color: rgba(15,15,15,0.72); }
+    .s5-ri { font-size: 54px; font-weight: 900; color: var(--red); }
+
+    /* Scene 6: Carbon Finale + Dual Verified Black QR */
+    .s6 { background: var(--black); color: var(--ivory); padding: 155px 72px 220px; }
+    .s6-h1 { font-size: 168px; font-weight: 900; line-height: 1.06; letter-spacing: -0.03em; }
+    .s6-dot { color: var(--red); }
+    .s6-tag { margin-top: 14px; font-size: 32px; color: rgba(237,231,220,0.82); }
+    .s6-phones { margin-top: 32px; border-top: 3px solid var(--red); border-bottom: 2px solid rgba(255,255,255,0.25); padding: 26px 0; display: flex; justify-content: space-between; align-items: center; }
+    .s6-plbl { font-size: 22px; font-weight: 700; color: var(--red); display: block; }
+    .s6-pnum { font-size: 48px; font-weight: 900; color: var(--white); }
+    .s6-qrs { margin-top: 36px; display: flex; gap: 30px; }
+    .s6-qr-card { flex: 1; background: var(--white); padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; border-top: 8px solid var(--red); }
+    .s6-qr-card.alt { border-top-color: var(--ivory); }
+    .s6-qr-card img { width: 226px; height: 226px; display: block; }
+    .s6-qt { font-size: 26px; font-weight: 800; color: var(--black); }
+    .s6-qs { font-size: 22px; font-weight: 700; color: var(--red); }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="raqam" data-start="0" data-duration="30" data-fps="30" data-width="1080" data-height="1920">
+
+    <!-- Track 2: 120 BPM Bass + Kick + Chords + CC0 SFX Audio -->
+    <audio id="master-audio" src="assets/master_mix.wav" data-start="0" data-duration="30" data-track-index="2"></audio>
+
+    <!-- Scene 1: 0 -> 4.5s -->
+    <div id="sc1" class="clip" data-start="0" data-duration="4.5" data-track-index="0">
+      <div class="scene-inner s1">
+        <div class="s1-ghost ltr">01</div>
+        <div class="head ivory" style="position:relative;z-index:2;">
+          <span>مطبعة رقم · <span class="ltr">MATBAAT RAQAM</span></span>
+          <span class="ltr">01 / 06</span>
+        </div>
+        <div style="position:relative;z-index:2;margin:auto 0;">
+          <div id="s1-bar" class="s1-bar"></div>
+          <h1 id="s1-h1" class="s1-h1">الحبر…<br/>لا <span>يُمرَّر.</span></h1>
+          <p id="s1-p" class="s1-p">الشاشة تُغلق في لحظة. أمّا المطبوع المتقن، فيبقى دليلاً على هيبتك.</p>
+        </div>
+        <div class="foot ivory" style="position:relative;z-index:2;">
+          <span>الخرطوم بحري · السودان</span>
+          <div class="cmyk"><i style="background:#00AEEF"></i><i style="background:#EC008C"></i><i style="background:#FFF200"></i><i style="background:#0F0F0F"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 2: 4.5 -> 9.5s -->
+    <div id="sc2" class="clip" data-start="4.5" data-duration="5" data-track-index="0">
+      <div class="scene-inner s2">
+        <div class="s2-img-wrap">
+          <img id="s2-img" src="assets/photo_press.jpg" alt="" />
+          <div class="s2-badge ltr">02 / 06 · PROOF</div>
+        </div>
+        <div class="s2-body">
+          <div>
+            <div id="s2-k" class="s2-k">الحرفة قبل الضجيج</div>
+            <h2 id="s2-h2" class="s2-h2">كل ورقة…<br/>توقيع لمؤسستك.</h2>
+            <p id="s2-p" class="s2-p">طباعة وتجليد وتشطيب يحافظ على دقة اللون وقيمة الاسم في كل تسليم.</p>
+          </div>
+          <div class="foot dark"><span>دقة التنفيذ · ثبات المعايير</span><span class="ltr">PRINT HOUSE</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 3: 9.5 -> 14.5s -->
+    <div id="sc3" class="clip" data-start="9.5" data-duration="5" data-track-index="0">
+      <div class="scene-inner s3">
+        <div class="head red"><span>السجلّ والتاريخ</span><span class="ltr">03 / 06</span></div>
+        <div style="margin:auto 0;">
+          <div id="s3-yr" class="s3-yr ltr">2001</div>
+          <h2 id="s3-h2" class="s3-h2">بدأت الحكاية في الخرطوم<br/>باسم طارق لخدمات الطباعة</h2>
+          <div id="s3-tl" class="s3-tl">
+            <div class="s3-col"><div class="s3-cy ltr">2001</div><div class="s3-cd">التأسيس في السوق العربي</div></div>
+            <div class="s3-col"><div class="s3-cy ltr">2023</div><div class="s3-cd">توقف مؤقت <span class="ltr">2023-04-15</span><br/>لظروف استثنائية</div></div>
+            <div class="s3-col"><div class="s3-cy ltr">2026</div><div class="s3-cd">عودة باسم مطبعة رقم</div></div>
+          </div>
+        </div>
+        <div class="foot red"><span>خبرة ممتدة بهوية جديدة</span><span class="ltr">2001 — 2026</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 4: 14.5 -> 19.5s -->
+    <div id="sc4" class="clip" data-start="14.5" data-duration="5" data-track-index="0">
+      <div class="scene-inner s4">
+        <div class="s4-map">
+          <img id="s4-img" src="assets/bahri_map.jpg" alt="" />
+          <div id="s4-cross" class="cross"></div>
+          <div class="s4-tag ltr">04 / 06 · KHARTOUM BAHRI</div>
+        </div>
+        <div id="s4-info" class="s4-info">
+          <div>
+            <div class="s4-k">موقع العمل الحالي</div>
+            <h2 class="s4-h2">الخرطوم بحري</h2>
+            <div class="s4-coords"><span class="ltr">15.627336, 32.532690</span></div>
+          </div>
+          <div class="s4-stamp">
+            <img src="assets/qr_location.png" alt="Location QR" />
+            <span>امسح للموقع</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 5: 19.5 -> 24.0s -->
+    <div id="sc5" class="clip" data-start="19.5" data-duration="4.5" data-track-index="0">
+      <div class="scene-inner s5">
+        <div class="head ivory"><span>الثقة والقدرات</span><span class="ltr">05 / 06</span></div>
+        <div style="margin:auto 0;">
+          <div id="s5-top" class="s5-top">
+            <div class="s5-num ltr">+25</div>
+            <div>
+              <div class="s5-st">جهة ومؤسسة<br/>وثقت بعملنا</div>
+              <div class="s5-ss">حكومي · بنوك · صحة · تعليم · صناعة · منظمات · رياضة</div>
+            </div>
+          </div>
+          <div>
+            <div id="s5-r1" class="s5-row"><div><div class="s5-rt">طباعة تجارية ومؤسسية</div><div class="s5-rs">أوفست ورقمي · كتب ومجلات · فواتير وتجليد وتغليف</div></div><div class="s5-ri ltr">01</div></div>
+            <div id="s5-r2" class="s5-row"><div><div class="s5-rt">تصميم جرافيكي متكامل</div><div class="s5-rs">كتالوجات · بروشورات · بوسترات · بطاقات وملصقات</div></div><div class="s5-ri ltr">02</div></div>
+            <div id="s5-r3" class="s5-row"><div><div class="s5-rt">أطقم رياضية وأختام</div><div class="s5-rs">طباعة وترقيم أطقم · تصميم وتنفيذ الأختام وأدواتها</div></div><div class="s5-ri ltr">03</div></div>
+          </div>
+        </div>
+        <div class="foot ivory"><span>ملف الخدمات المعتمدة</span><span class="ltr">RAQAM SERVICES</span></div>
+      </div>
+    </div>
+
+    <!-- Scene 6: 24.0 -> 30.0s -->
+    <div id="sc6" class="clip" data-start="24" data-duration="6" data-track-index="0">
+      <div class="scene-inner s6">
+        <div class="head dark"><span class="ltr">MATBAAT RAQAM</span><span class="ltr">06 / 06</span></div>
+        <div style="margin:auto 0;">
+          <h1 id="s6-h1" class="s6-h1">رقم<span id="s6-dot" class="s6-dot">.</span></h1>
+          <p id="s6-tag" class="s6-tag">نحوّل الأفكار إلى واقع… ونترك لكل عمل بصمته.</p>
+          <div id="s6-phones" class="s6-phones">
+            <div><span class="s6-plbl">واتساب واتصال</span><span class="s6-pnum ltr">0912431693</span></div>
+            <div style="text-align:left;"><span class="s6-plbl">اتصال فقط</span><span class="s6-pnum ltr">0121212414</span></div>
+          </div>
+          <div id="s6-qrs" class="s6-qrs">
+            <div class="s6-qr-card"><img src="assets/qr_whatsapp.png" alt="WhatsApp QR" /><div class="s6-qt">واتساب مباشر</div><div class="s6-qs ltr">0912431693</div></div>
+            <div class="s6-qr-card alt"><img src="assets/qr_location.png" alt="Location QR" /><div class="s6-qt">موقعنا على الخريطة</div><div class="s6-qs">الخرطوم بحري</div></div>
+          </div>
+        </div>
+        <div class="foot dark"><span>الخرطوم بحري · نرحب بكم دائماً</span><span class="ltr">2001 — 2026</span></div>
+      </div>
+    </div>
+
+    <div class="grain"></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 1 (0 - 4.5s)
+    tl.fromTo("#s1-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out" }, 0.15)
+      .fromTo("#s1-h1", { opacity: 0, y: 42 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 0.25)
+      .fromTo("#s1-p", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 0.70);
+
+    // Scene 2 (4.5 - 9.5s)
+    tl.fromTo("#s2-img", { scale: 1.0 }, { scale: 1.10, duration: 5.0, ease: "none" }, 4.5)
+      .fromTo("#s2-k", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.75)
+      .fromTo("#s2-h2", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 4.95)
+      .fromTo("#s2-p", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 5.30);
+
+    // Scene 3 (9.5 - 14.5s)
+    tl.fromTo("#s3-yr", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 9.65)
+      .fromTo("#s3-h2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 9.95)
+      .fromTo("#s3-tl", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 10.35);
+
+    // Scene 4 (14.5 - 19.5s)
+    tl.fromTo("#s4-img", { scale: 1.16 }, { scale: 1.02, duration: 5.0, ease: "power1.out" }, 14.5)
+      .fromTo("#s4-cross", { scale: 0.88, opacity: 0.7 }, { scale: 1.08, opacity: 1, duration: 1.2, ease: "sine.inOut", repeat: 3, yoyo: true }, 14.5)
+      .fromTo("#s4-info", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 14.80);
+
+    // Scene 5 (19.5 - 24.0s)
+    tl.fromTo("#s5-top", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 19.65)
+      .fromTo("#s5-r1", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, 20.00)
+      .fromTo("#s5-r2", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, 20.25)
+      .fromTo("#s5-r3", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out" }, 20.50);
+
+    // Scene 6 (24.0 - 30.0s) — alive breathing dot so end-card feels dynamic!
+    tl.fromTo("#s6-h1", { opacity: 0, y: 38 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 24.15)
+      .fromTo("#s6-tag", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 24.40)
+      .fromTo("#s6-phones", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 24.65)
+      .fromTo("#s6-qrs", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 24.95)
+      .fromTo("#s6-dot", { opacity: 1 }, { opacity: 0.25, duration: 0.75, ease: "sine.inOut", repeat: 5, yoyo: true }, 25.0);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines.raqam = tl;
+  </script>
+</body>
+</html>
