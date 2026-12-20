@@ -1,0 +1,75 @@
+name: Render Matbaat Raqam (Dotgrid)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/rve-dotgrid/**'
+      - 'scripts/build_dotgrid_assets.py'
+      - '.github/workflows/render-dotgrid-raqam.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Allow unprivileged user namespaces for Chromium
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install qrcode pillow numpy
+
+      - name: Install Node dependencies
+        run: npm ci || npm install
+
+      - name: Build assets
+        run: python3 scripts/build_dotgrid_assets.py
+
+      - name: Render video with Remotion
+        run: |
+          mkdir -p out
+          npx remotion render src/rve-dotgrid/index.tsx MatbaatRaqamDotgrid out/matbaat-raqam-dotgrid.mp4 --codec=h264 --crf=20
+
+      - name: Generate contact sheet
+        run: |
+          ffmpeg -y -hide_banner -loglevel error -i out/matbaat-raqam-dotgrid.mp4 \
+            -vf "select='eq(n\,100)+eq(n\,250)+eq(n\,450)+eq(n\,660)+eq(n\,740)+eq(n\,880)',scale=360:-1,tile=6x1" \
+            -frames:v 1 -vsync vfr out/contact-sheet.jpg
+
+      - name: QA verification
+        run: |
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/matbaat-raqam-dotgrid.mp4 | tr -d ',[:space:]')
+          DIMS=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 out/matbaat-raqam-dotgrid.mp4 | tr -d '[:space:]' | sed 's/,$//')
+          AUDIO=$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 out/matbaat-raqam-dotgrid.mp4 | tr -d ',[:space:]')
+          python3 - <<PY
+          dur = float("$DUR")
+          dims = ",".join(part for part in "$DIMS".split(",") if part)
+          assert 29.9 <= dur <= 30.1, f"Invalid duration: {dur}"
+          assert dims == "1080,1920", f"Invalid dimensions: {dims}"
+          assert len("$AUDIO") > 0, "Missing audio stream"
+          print("QA PASSED", dur, dims, "$AUDIO")
+          PY
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matbaat-raqam-dotgrid
+          path: |
+            out/matbaat-raqam-dotgrid.mp4
+            out/contact-sheet.jpg

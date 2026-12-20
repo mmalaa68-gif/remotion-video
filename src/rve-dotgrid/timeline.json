@@ -1,0 +1,97 @@
+{
+  "slug": "dotgrid",
+  "compId": "MatbaatRaqamDotgrid",
+  "outputName": "matbaat-raqam-dotgrid.mp4",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalFrames": 900,
+  "bpm": 100,
+  "beatFrames": 18,
+  "jCutFrames": 9,
+  "colors": {
+    "canvas": "#D8DCE0",
+    "gridDot": "#9AA3AD",
+    "inkDark": "#141619",
+    "inkSlate": "#2B3036",
+    "accent": "#0F9D8A",
+    "muted": "#59626C",
+    "qrDark": "#0F0F0F",
+    "qrLight": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "id": "origin",
+      "start": 0,
+      "duration": 162,
+      "year": 2001,
+      "title": "طارق لخدمات الطباعة",
+      "subtitle": "الخرطوم — السوق العربي"
+    },
+    {
+      "id": "pause",
+      "start": 162,
+      "duration": 144,
+      "date": "2023-04-15",
+      "title": "توقّف مؤقت",
+      "subtitle": "لظروف استثنائية"
+    },
+    {
+      "id": "relaunch",
+      "start": 306,
+      "duration": 180,
+      "year": 2026,
+      "title": "مطبعة رقم",
+      "enTitle": "MATBAAT RAQAM",
+      "subtitle": "الخرطوم بحري",
+      "coords": "15.627336, 32.532690"
+    },
+    {
+      "id": "services",
+      "start": 486,
+      "duration": 180,
+      "title": "خدماتنا",
+      "items": [
+        "طباعة تجارية ومؤسسية",
+        "تصميم جرافيكي",
+        "قص وتجليد وتغليف",
+        "طباعة وترقيم أطقم رياضية",
+        "تصميم وتنفيذ الأختام وأدواتها"
+      ]
+    },
+    {
+      "id": "proof",
+      "start": 666,
+      "duration": 114,
+      "statStart": 20,
+      "statTarget": 25,
+      "title": "جهة ومؤسسة",
+      "sectors": [
+        "حكومي",
+        "بنوك",
+        "صحة",
+        "تعليم",
+        "صناعة وتجارة",
+        "منظمات",
+        "رياضة"
+      ]
+    },
+    {
+      "id": "cta",
+      "start": 780,
+      "duration": 120,
+      "brandAr": "مطبعة رقم",
+      "brandEn": "MATBAAT RAQAM",
+      "whatsapp": "0912431693",
+      "whatsappUrl": "https://wa.me/249912431693",
+      "phoneOnly": "0121212414",
+      "mapUrl": "https://maps.google.com/?q=15.627336,32.532690"
+    }
+  ],
+  "audio": {
+    "sampleRate": 48000,
+    "targetLufs": -14.0,
+    "whooshStarts": [153, 297, 477, 657, 771],
+    "snapHits": [18, 180, 324, 504, 540, 576, 612, 666, 702, 798]
+  }
+}
