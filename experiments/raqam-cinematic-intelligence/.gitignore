@@ -1,0 +1,6 @@
+frames/
+music.wav
+*.mp4
+__pycache__/
+*.pyc
+node_modules/

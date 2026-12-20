@@ -1,229 +1,308 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 
-const W=1080,H=1920;
+const W=1080;
+const H=1920;
+const FPS=30;
+const DURATION=15;
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#08090c');
-scene.fog=new THREE.FogExp2('#08090c',0.025);
+scene.fog=new THREE.FogExp2('#08090c',0.022);
 
-const camera=new THREE.PerspectiveCamera(42,W/H,0.1,100);
-camera.position.set(0,1,17);
+const camera=new THREE.PerspectiveCamera(38,W/H,0.1,100);
+camera.position.set(0,0,17);
 
 const renderer=new THREE.WebGLRenderer({
   antialias:true,
   alpha:false,
   powerPreference:'high-performance'
 });
+
 renderer.setSize(W,H);
 renderer.setPixelRatio(1);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.25;
-document.body.appendChild(renderer.domElement);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 
-scene.add(new THREE.AmbientLight('#a4a9b5',0.45));
+document.getElementById('stage').prepend(renderer.domElement);
 
-const gold=new THREE.PointLight('#e4a94c',1800,35);
-gold.position.set(5,7,8);
-scene.add(gold);
+// Lighting
+scene.add(new THREE.AmbientLight('#b3b5c0',0.65));
 
-const white=new THREE.PointLight('#d9e5ff',1100,30);
-white.position.set(-6,3,5);
-scene.add(white);
+const keyLight=new THREE.SpotLight('#f5d8a1',2400,40,Math.PI/5,0.5,1);
+keyLight.position.set(5,8,10);
+keyLight.castShadow=true;
+scene.add(keyLight);
 
-const red=new THREE.PointLight('#e03e2d',900,25);
-red.position.set(0,-6,5);
-scene.add(red);
+const fillLight=new THREE.PointLight('#d6e3ff',1100,35);
+fillLight.position.set(-7,1,7);
+scene.add(fillLight);
 
-const black=new THREE.MeshStandardMaterial({
-  color:'#14171b',metalness:0.85,roughness:0.24
+const rimLight=new THREE.PointLight('#e03e2d',1400,30);
+rimLight.position.set(0,-7,-1);
+scene.add(rimLight);
+
+// Materials
+const metal=new THREE.MeshStandardMaterial({
+  color:'#24272b',
+  metalness:0.94,
+  roughness:0.2
 });
-const goldMat=new THREE.MeshStandardMaterial({
-  color:'#c99a52',metalness:0.9,roughness:0.2
-});
-const paperMat=new THREE.MeshStandardMaterial({
-  color:'#ede7dc',metalness:0.05,roughness:0.72
-});
-const redMat=new THREE.MeshStandardMaterial({
-  color:'#e03e2d',metalness:0.45,roughness:0.3
+
+const brass=new THREE.MeshStandardMaterial({
+  color:'#c99a52',
+  metalness:0.92,
+  roughness:0.22
 });
 
-const group=new THREE.Group();
-scene.add(group);
+const paper=new THREE.MeshStandardMaterial({
+  color:'#ede7dc',
+  roughness:0.7,
+  metalness:0.02
+});
 
-// Industrial printing rollers
+const ink=new THREE.MeshStandardMaterial({
+  color:'#e03e2d',
+  metalness:0.4,
+  roughness:0.3
+});
+
+// Printing machine
+const machine=new THREE.Group();
+scene.add(machine);
+
 function roller(y,z,radius,length,material){
   const mesh=new THREE.Mesh(
     new THREE.CylinderGeometry(radius,radius,length,96),
     material
   );
+
   mesh.rotation.z=Math.PI/2;
   mesh.position.set(0,y,z);
   mesh.castShadow=true;
-  group.add(mesh);
+  mesh.receiveShadow=true;
+  machine.add(mesh);
 
-  const ringGeo=new THREE.TorusGeometry(radius*0.92,0.045,12,96);
   for(const x of [-length/2,length/2]){
-    const ring=new THREE.Mesh(ringGeo,goldMat);
+    const ring=new THREE.Mesh(
+      new THREE.TorusGeometry(radius*0.96,0.055,12,80),
+      brass
+    );
     ring.rotation.y=Math.PI/2;
     ring.position.set(x,y,z);
-    group.add(ring);
+    machine.add(ring);
   }
+
   return mesh;
 }
 
-const rollers=[
-  roller(1.5,0,1.05,5.8,black),
-  roller(-1.0,0.2,0.75,5.8,goldMat),
-  roller(-3.0,0,0.48,5.8,black)
+const cylinders=[
+  roller(2.1,0,1.1,6.2,metal),
+  roller(-0.2,0.1,0.86,6.2,brass),
+  roller(-2.4,0,0.58,6.2,metal)
 ];
 
-// Mechanical side supports
-for(const x of [-3.2,3.2]){
-  const support=new THREE.Mesh(
-    new THREE.BoxGeometry(0.35,6.5,0.8),goldMat
+// Mechanical frame
+for(const x of [-3.35,3.35]){
+  const frame=new THREE.Mesh(
+    new THREE.BoxGeometry(0.38,7.4,1.1),
+    brass
   );
-  support.position.set(x,-0.5,-0.1);
-  group.add(support);
+  frame.position.set(x,-0.1,0);
+  frame.castShadow=true;
+  machine.add(frame);
 }
 
-// Paper sheet
+// Central paper sheet
 const sheet=new THREE.Mesh(
-  new THREE.BoxGeometry(4.9,6.2,0.06),
-  paperMat
+  new THREE.BoxGeometry(5.2,7.4,0.065),
+  paper
 );
-sheet.position.set(0,-0.3,1.1);
-sheet.rotation.x=-0.12;
-group.add(sheet);
+sheet.position.set(0,-0.1,1.5);
+sheet.castShadow=true;
+machine.add(sheet);
 
-// Red ink strip
-const ink=new THREE.Mesh(
-  new THREE.BoxGeometry(4.8,0.12,0.04),
-  redMat
+// Red printing stripe
+const stripe=new THREE.Mesh(
+  new THREE.BoxGeometry(5.1,0.18,0.05),
+  ink
 );
-ink.position.set(0,1.6,1.17);
-group.add(ink);
+stripe.position.set(0,1.65,1.55);
+machine.add(stripe);
 
-// 3D typography texture
-function textTexture(lines){
-  const canvas=document.createElement('canvas');
-  canvas.width=1200;
-  canvas.height=600;
-  const ctx=canvas.getContext('2d');
-
-  ctx.fillStyle='#ede7dc';
-  ctx.fillRect(0,0,1200,600);
-
-  ctx.fillStyle='#0f0f0f';
-  ctx.font='bold 105px Arial';
-  ctx.fillText(lines[0],75,260);
-
-  ctx.fillStyle='#e03e2d';
-  ctx.font='bold 85px Arial';
-  ctx.fillText(lines[1],75,390);
-
-  const texture=new THREE.CanvasTexture(canvas);
-  texture.colorSpace=THREE.SRGBColorSpace;
-  return texture;
+// Secondary paper sheets
+const sheets=[];
+for(let i=0;i<4;i++){
+  const s=new THREE.Mesh(
+    new THREE.BoxGeometry(4.7,6.4,0.035),
+    paper
+  );
+  s.position.set((i-1.5)*0.09,-0.15,0.4-i*0.12);
+  s.rotation.z=(i-1.5)*0.025;
+  machine.add(s);
+  sheets.push(s);
 }
 
-const titleMat=new THREE.MeshBasicMaterial({
-  map:textTexture(['MATBAAT RAQAM','EST. 2001'])
-});
+// Metallic geometry around the scene
+const floating=[];
+for(let i=0;i<34;i++){
+  const size=0.09+(i%5)*0.055;
+  const geo=new THREE.BoxGeometry(size,size,size);
 
-const title=new THREE.Mesh(
-  new THREE.PlaneGeometry(5.2,2.6),
-  titleMat
-);
-title.position.set(0,-0.3,1.4);
-title.rotation.x=-0.12;
-group.add(title);
-
-// Floating metallic geometry
-const objects=[];
-for(let i=0;i<24;i++){
-  const geo=new THREE.BoxGeometry(
-    0.12+Math.random()*0.3,
-    0.12+Math.random()*0.3,
-    0.12+Math.random()*0.3
-  );
   const obj=new THREE.Mesh(
-    geo,i%3===0?goldMat:black
+    geo,i%4===0?brass:metal
   );
+
+  const a=i*2.399963;
   obj.position.set(
-    (Math.random()-0.5)*11,
-    (Math.random()-0.5)*14,
-    -2-Math.random()*5
+    Math.sin(a)*5.2,
+    Math.cos(a*1.7)*8,
+    -2-(i%6)
   );
+
+  obj.rotation.set(a,a*0.7,a*0.4);
   scene.add(obj);
-  objects.push(obj);
+  floating.push(obj);
 }
 
-// Ground grid
-const grid=new THREE.GridHelper(30,45,'#765c37','#202329');
-grid.position.y=-5;
-grid.position.z=-2;
-scene.add(grid);
+// Light beams represented by translucent geometry
+const beams=[];
+for(let i=0;i<5;i++){
+  const beam=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08,1.1,14,32,1,true),
+    new THREE.MeshBasicMaterial({
+      color:i%2?'#d99b38':'#f3e6ca',
+      transparent:true,
+      opacity:0.035,
+      side:THREE.DoubleSide,
+      depthWrite:false
+    })
+  );
+
+  beam.position.set((i-2)*3.2,1,-4);
+  beam.rotation.z=(i-2)*0.09;
+  scene.add(beam);
+  beams.push(beam);
+}
+
+// Particle field
+const particleCount=650;
+const positions=new Float32Array(particleCount*3);
+
+for(let i=0;i<particleCount;i++){
+  const a=i*2.399963;
+  positions[i*3]=Math.sin(a)*9;
+  positions[i*3+1]=Math.cos(a*1.3)*17;
+  positions[i*3+2]=-2-(i%12)*0.7;
+}
+
+const particleGeo=new THREE.BufferGeometry();
+particleGeo.setAttribute(
+  'position',
+  new THREE.BufferAttribute(positions,3)
+);
+
+const particles=new THREE.Points(
+  particleGeo,
+  new THREE.PointsMaterial({
+    color:'#d5ad70',
+    size:0.045,
+    transparent:true,
+    opacity:0.65,
+    sizeAttenuation:true
+  })
+);
+scene.add(particles);
 
 // Timeline
+const cards=[...document.querySelectorAll('.scene')];
+const counter=document.getElementById('counter');
+const progress=document.getElementById('progress');
+
 const timeline=gsap.timeline({paused:true});
 
-timeline.fromTo(camera.position,
-  {z:21,y:3},
-  {z:14,y:0.5,duration:4,ease:'power3.out'},0
-);
+cards.forEach((card,i)=>{
+  const start=i*DURATION/cards.length;
+  const end=start+DURATION/cards.length;
 
-timeline.fromTo(group.rotation,
-  {y:-0.35,x:0.15},
-  {y:0.08,x:0,duration:5,ease:'power3.out'},0
-);
+  timeline.set(card,{
+    autoAlpha:0,
+    y:55,
+    scale:0.97
+  },start);
 
-timeline.fromTo(title.scale,
-  {x:0.55,y:0.55,z:0.55},
-  {x:1,y:1,z:1,duration:3,ease:'back.out(1.5)'},3
-);
+  timeline.to(card,{
+    autoAlpha:1,
+    y:0,
+    scale:1,
+    duration:0.65,
+    ease:'power3.out'
+  },start);
 
-timeline.fromTo(gold,
-  {intensity:100},
-  {intensity:1800,duration:3,ease:'power2.out'},1
-);
+  timeline.to(card,{
+    autoAlpha:0,
+    y:-30,
+    duration:0.45,
+    ease:'power2.in'
+  },end-0.45);
+});
 
-timeline.fromTo(red,
-  {intensity:0},
-  {intensity:900,duration:2,ease:'power2.out'},5
-);
-
-timeline.to(group.rotation,{
-  y:0.2,duration:5,ease:'sine.inOut'
-},5);
-
-timeline.to(camera.position,{
-  z:12.5,duration:5,ease:'power2.inOut'
-},5);
-
+// Film camera and animation
 window.renderFrame=(frame)=>{
-  const progress=Math.max(0,Math.min(1,frame/299));
-  timeline.progress(progress);
+  const t=frame/FPS;
+  const clamped=Math.min(t,DURATION-1/FPS);
 
-  const t=frame/30;
+  timeline.seek(clamped,false);
 
-  rollers.forEach((r,i)=>{
-    r.rotation.x=t*(0.35+i*0.12);
+  const phase=Math.floor(clamped/(DURATION/8))+1;
+  counter.textContent=
+    `${String(phase).padStart(2,'0')} / 08`;
+
+  progress.style.width=`${clamped/DURATION*100}%`;
+
+  // Cinematic camera movement
+  camera.position.x=Math.sin(t*0.55)*0.8;
+  camera.position.y=Math.sin(t*0.3)*0.45;
+  camera.position.z=17-3.2*(t/DURATION);
+  camera.lookAt(0,0,0);
+
+  // Machine rotation
+  machine.rotation.y=
+    -0.2+Math.sin(t*0.38)*0.13;
+
+  machine.rotation.x=
+    0.07+Math.sin(t*0.3)*0.035;
+
+  cylinders.forEach((c,i)=>{
+    c.rotation.x=t*(0.42+i*0.12);
   });
 
-  objects.forEach((o,i)=>{
-    o.rotation.x=t*0.2+i;
-    o.rotation.y=t*0.3+i;
-    o.position.y+=Math.sin(t+i)*0.0008;
+  sheets.forEach((s,i)=>{
+    s.position.y=-0.15+Math.sin(t*0.8+i)*0.025;
   });
+
+  floating.forEach((o,i)=>{
+    o.rotation.x=i*0.3+t*0.22;
+    o.rotation.y=i*0.2+t*0.17;
+    o.position.y+=Math.sin(t+i)*0.0005;
+  });
+
+  particles.rotation.y=t*0.012;
+  particles.rotation.x=Math.sin(t*0.1)*0.025;
+
+  beams.forEach((b,i)=>{
+    b.material.opacity=0.025+
+      Math.sin(t*1.2+i)*0.012;
+  });
+
+  keyLight.intensity=2200+Math.sin(t*1.3)*180;
+  rimLight.intensity=1100+Math.sin(t*0.9)*260;
 
   renderer.render(scene,camera);
 };
 
 window.ready=true;
 window.renderFrame(0);
-</script>
-</body>
-</html>

@@ -1,15 +1,285 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=1080,height=1920,initial-scale=1">
+<title>MATBAAT RAQAM — The Art of Print</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#08090c}
-canvas{display:block;width:1080px;height:1920px}
+@font-face {
+  font-family: Arabic;
+  src: local("Noto Naskh Arabic");
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body {
+  width:1080px;
+  height:1920px;
+  overflow:hidden;
+  background:#08090c;
+  color:#ede7dc;
+  font-family:Arabic,"DejaVu Sans",sans-serif;
+}
+#stage {
+  position:relative;
+  width:1080px;
+  height:1920px;
+  overflow:hidden;
+  background:#08090c;
+}
+canvas {
+  position:absolute;
+  inset:0;
+  width:1080px;
+  height:1920px;
+}
+.vignette {
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(180deg,
+      rgba(5,7,10,.2),
+      transparent 35%,
+      rgba(5,7,10,.25) 65%,
+      #08090c 100%),
+    radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.5));
+  pointer-events:none;
+}
+.grain {
+  position:absolute;
+  inset:0;
+  opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.scene {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:180px 84px 240px;
+  text-align:center;
+  opacity:0;
+  visibility:hidden;
+}
+.scene .eyebrow {
+  color:#d99b38;
+  font-size:25px;
+  letter-spacing:5px;
+  margin-bottom:42px;
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+.scene h1 {
+  font-size:105px;
+  line-height:1.45;
+  font-weight:800;
+  letter-spacing:-3px;
+}
+.scene h2 {
+  font-size:72px;
+  line-height:1.5;
+  font-weight:800;
+}
+.scene p {
+  font-size:37px;
+  line-height:1.75;
+  color:#d6d0c6;
+  margin-top:35px;
+  max-width:850px;
+}
+.red { color:#e03e2d; }
+.gold { color:#d99b38; }
+.white { color:#f4f0e8; }
+.ltr {
+  direction:ltr;
+  unicode-bidi:isolate;
+  display:inline-block;
+}
+.rule {
+  width:125px;
+  height:5px;
+  background:#e03e2d;
+  margin:40px auto;
+}
+.number {
+  font-size:180px;
+  line-height:1.1;
+  font-weight:900;
+  direction:ltr;
+  unicode-bidi:isolate;
+  color:#e03e2d;
+}
+.service-list {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:15px;
+  margin-top:35px;
+}
+.service {
+  border:1px solid rgba(217,155,56,.65);
+  padding:13px 20px;
+  font-size:26px;
+  color:#ede7dc;
+}
+.footer {
+  position:absolute;
+  bottom:95px;
+  left:84px;
+  right:84px;
+  display:flex;
+  justify-content:space-between;
+  direction:ltr;
+  color:rgba(237,231,220,.55);
+  font:20px Arial,sans-serif;
+  letter-spacing:3px;
+}
+.progress {
+  position:absolute;
+  bottom:75px;
+  left:84px;
+  right:84px;
+  height:2px;
+  background:rgba(255,255,255,.15);
+}
+.progress-fill {
+  height:100%;
+  width:0;
+  background:#e03e2d;
+}
 </style>
 </head>
 <body>
+<div id="stage">
+
+<div class="vignette"></div>
+
+<!-- SCENE 01 -->
+<section class="scene" id="s1">
+  <div class="eyebrow">THE ART OF PRINT</div>
+  <h1>
+    لكل أثرٍ<br>
+    <span class="gold">بداية.</span>
+  </h1>
+  <div class="rule"></div>
+  <p>من فكرةٍ على الورق<br>إلى أثرٍ يبقى.</p>
+</section>
+
+<!-- SCENE 02 -->
+<section class="scene" id="s2">
+  <div class="eyebrow">OUR STORY · THE BEGINNING</div>
+  <div class="number">2001</div>
+  <h2>بدأت الحكاية</h2>
+  <div class="rule"></div>
+  <p>
+    في الخرطوم، السوق العربي.<br>
+    باسم <span class="gold">طارق لخدمات الطباعة</span>.
+  </p>
+</section>
+
+<!-- SCENE 03 -->
+<section class="scene" id="s3">
+  <div class="eyebrow">PRECISION · CRAFT · QUALITY</div>
+  <h1>أكثر من<br><span class="gold">مجرد طباعة</span></h1>
+  <div class="rule"></div>
+  <p>حلول متكاملة للطباعة والتصميم والتجهيز.</p>
+  <div class="service-list">
+    <span class="service">طباعة أوفست</span>
+    <span class="service">طباعة رقمية</span>
+    <span class="service">كتب ومجلات</span>
+    <span class="service">فواتير وترقيم</span>
+    <span class="service">تصميم جرافيكي</span>
+    <span class="service">قص وتجليد وتغليف</span>
+  </div>
+</section>
+
+<!-- SCENE 04 -->
+<section class="scene" id="s4">
+  <div class="eyebrow">A PAUSE · A NEW CHAPTER</div>
+  <div class="number" style="font-size:112px">15.04.2023</div>
+  <div class="rule"></div>
+  <h2>توقف مؤقت</h2>
+  <p>
+    لظروف استثنائية.<br>
+    توقفت الرحلة مؤقتاً،<br>
+    وبقيت الحكاية.
+  </p>
+</section>
+
+<!-- SCENE 05 -->
+<section class="scene" id="s5">
+  <div class="eyebrow">2026 · A NEW BEGINNING</div>
+  <div class="number">2026</div>
+  <h1>عودة<br><span class="red">بانطلاقة جديدة</span></h1>
+  <div class="rule"></div>
+  <h2>مطبعة رقم</h2>
+  <p>الخرطوم بحري</p>
+  <p class="ltr gold" style="font-size:32px">MATBAAT RAQAM</p>
+</section>
+
+<!-- SCENE 06 -->
+<section class="scene" id="s6">
+  <div class="eyebrow">COMPLETE PRINTING SOLUTIONS</div>
+  <h2>من التصميم<br>إلى المنتج النهائي</h2>
+  <div class="rule"></div>
+  <div class="service-list">
+    <span class="service">بروشورات وكتالوجات</span>
+    <span class="service">بوسترات وبطاقات</span>
+    <span class="service">ملصقات ومطبوعات رسمية</span>
+    <span class="service">دفاتر وفواتير</span>
+    <span class="service">أطقم رياضية وترقيم</span>
+    <span class="service">أختام وأدواتها</span>
+    <span class="service">قص وتجليد وتغليف</span>
+  </div>
+</section>
+
+<!-- SCENE 07 -->
+<section class="scene" id="s7">
+  <div class="eyebrow">TRUST BUILT THROUGH EXPERIENCE</div>
+  <div class="number">+25</div>
+  <h2>جهة ومؤسسة</h2>
+  <div class="rule"></div>
+  <p>
+    امتداد من الثقة والتعاون<br>
+    عبر قطاعات متعددة.
+  </p>
+  <p class="gold" style="font-size:29px">
+    حكومي · بنوك · صحة · تعليم<br>
+    صناعة وتجارة · منظمات · رياضة
+  </p>
+</section>
+
+<!-- SCENE 08 -->
+<section class="scene" id="s8">
+  <div class="eyebrow">MATBAAT RAQAM</div>
+  <h1 style="font-size:112px">مطبعة <span class="red">رقم</span></h1>
+  <div class="rule"></div>
+  <p>نحوّل الأفكار إلى مطبوعات تحمل هويتكم.</p>
+  <div style="margin-top:60px;direction:ltr">
+    <h2 class="gold" style="font-size:45px">0912431693</h2>
+    <p style="font-size:24px">WhatsApp · Calls</p>
+    <h2 style="font-size:40px;margin-top:20px">0121212414</h2>
+    <p style="font-size:24px">Calls</p>
+  </div>
+  <p class="gold" style="font-size:26px;margin-top:50px">
+    KHARTOUM BAHRI · SUDAN
+  </p>
+  <p class="ltr" style="font-size:23px">
+    15.627336, 32.532690
+  </p>
+</section>
+
+<div class="footer">
+  <span>MATBAAT RAQAM</span>
+  <span id="counter">01 / 08</span>
+</div>
+<div class="progress">
+  <div class="progress-fill" id="progress"></div>
+</div>
+<div class="grain"></div>
+</div>
+
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-name: RAQAM Cinematic Intelligence
+name: MATBAAT RAQAM - Cinematic Production
 
 on:
   workflow_dispatch:
@@ -7,43 +7,61 @@ permissions:
   contents: read
 
 jobs:
-  cinematic-render:
+  cinematic:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Chromium security compatibility
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Chromium compatibility
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 
-      - name: Node 22
+      - name: Setup Node 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install FFmpeg
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
 
-      - name: Install engine
+      - name: Install Node dependencies
         working-directory: experiments/raqam-cinematic-intelligence
         run: |
           npm install
           npx playwright install --with-deps chromium
 
-      - name: Validate
-        run: python3 experiments/raqam-cinematic-intelligence/scripts/validate.py
+      - name: Validate Python
+        run: |
+          python3 -m py_compile \
+            experiments/raqam-cinematic-intelligence/scripts/validate.py \
+            experiments/raqam-cinematic-intelligence/scripts/build_music.py
 
-      - name: Render cinematic film
+      - name: Validate project
+        run: |
+          python3 experiments/raqam-cinematic-intelligence/scripts/validate.py
+
+      - name: Generate original soundtrack
+        run: |
+          python3 experiments/raqam-cinematic-intelligence/scripts/build_music.py
+
+      - name: Render cinematic video
         working-directory: experiments/raqam-cinematic-intelligence
         run: npm run render
 
-      - name: Upload video
+      - name: Upload final production
         uses: actions/upload-artifact@v4
         with:
-          name: RAQAM-CINEMATIC-INTELLIGENCE-01
-          path: experiments/raqam-cinematic-intelligence/RAQAM_CINEMATIC_01.mp4
+          name: MATBAAT-RAQAM-CINEMATIC-15S
+          path: |
+            experiments/raqam-cinematic-intelligence/MATBAAT_RAQAM_CINEMATIC.mp4
           retention-days: 14
