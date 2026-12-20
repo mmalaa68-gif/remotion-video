@@ -1,0 +1,41 @@
+name: Render RVE Templates (Raqam Emerald 30s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/rve-raqam/**"
+      - "scripts/build_rve_assets.py"
+      - ".github/workflows/render-rve-raqam.yml"
+
+jobs:
+  render-rve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet qrcode pillow numpy
+      - name: Install npm deps
+        run: npm ci || npm install
+      - name: Build assets, Dual Black QRs, ArcGIS map & 124 BPM audio
+        run: |
+          python3 scripts/build_rve_assets.py
+          ls -lh public/rve_assets/
+      - name: Render RaqamRve30 (standalone entry)
+        run: |
+          npx remotion render src/rve-raqam/index.ts RaqamRve30 out/raqam-rve-30s.mp4 --codec=h264 --crf=20
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/raqam-rve-30s.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-rve-30s
+          path: out/raqam-rve-30s.mp4
