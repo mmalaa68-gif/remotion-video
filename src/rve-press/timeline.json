@@ -1,0 +1,30 @@
+{
+  "fps": 30,
+  "bpm": 90,
+  "beat": 20,
+  "duration": 900,
+  "camera": [
+    {"f": 0,   "t": "hook"},
+    {"f": 140, "t": "hook"},
+    {"f": 170, "t": "path", "tilt": -2},
+    {"f": 340, "t": "path"},
+    {"f": 370, "t": "services", "tilt": 2},
+    {"f": 560, "t": "services"},
+    {"f": 600, "t": "proof", "tilt": -2},
+    {"f": 700, "t": "proof"},
+    {"f": 770, "t": "wide"},
+    {"f": 800, "t": "wide"},
+    {"f": 830, "t": "contact"},
+    {"f": 900, "t": "contact"}
+  ],
+  "hook": {"snap": 60},
+  "path": {"cards": [174, 214, 254]},
+  "services": {"firstLine": 372, "every": 20, "count": 8},
+  "proof": {"countFrom": 596, "countTo": 632, "chips": 614},
+  "contact": {"title": 832, "qr": [840, 850], "phones": [866, 876]},
+  "audio": {
+    "whooshLead": 10,
+    "moves": [140, 340, 560, 700, 800],
+    "impacts": [0, 60, 170, 370, 600, 770, 830]
+  }
+}

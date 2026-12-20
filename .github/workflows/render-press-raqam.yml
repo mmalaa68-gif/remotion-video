@@ -1,0 +1,58 @@
+name: Render Press Sheet Raqam (30s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/rve-press/**"
+      - "scripts/build_press_assets.py"
+      - ".github/workflows/render-press-raqam.yml"
+
+jobs:
+  render-press:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Chromium userns fix
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet qrcode pillow numpy
+      - name: Install npm deps
+        run: npm ci || npm install
+      - name: Build assets (audio locked to timeline.json)
+        run: |
+          python3 scripts/build_press_assets.py
+          ls -lh public/rve-press/
+      - name: Render RaqamPress
+        run: |
+          mkdir -p out
+          npx remotion render src/rve-press/index.tsx RaqamPress out/raqam-press.mp4 --codec=h264 --crf=20
+      - name: Contact sheet (6 key frames)
+        run: |
+          ffmpeg -y -hide_banner -loglevel error -i out/raqam-press.mp4 -vf "select='eq(n\,100)+eq(n\,250)+eq(n\,450)+eq(n\,660)+eq(n\,740)+eq(n\,880)',scale=360:-1,tile=6x1" -frames:v 1 -vsync vfr out/contact-sheet.jpg
+      - name: QA checks (duration, size, audio)
+        run: |
+          dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/raqam-press.mp4)
+          echo "duration=$dur"
+          awk -v d="$dur" 'BEGIN{ if (d<29.9 || d>30.1) exit 1 }'
+          size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 out/raqam-press.mp4)
+          echo "size=$size"
+          test "$size" = "1080,1920"
+          test "$(ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 out/raqam-press.mp4)" = "audio"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raqam-press
+          path: |
+            out/raqam-press.mp4
+            out/contact-sheet.jpg
