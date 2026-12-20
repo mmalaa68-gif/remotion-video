@@ -30,31 +30,28 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          pip install --quiet edge-tts qrcode pillow numpy
+          pip install --quiet qrcode pillow numpy
 
-      - name: Build assets, calm VO (no speedup), timeline & master audio
+      - name: Build assets, QR, ArcGIS map & Music+SFX mix (NO TTS)
         run: python3 scripts/build_official_film.py
 
       - name: Install givemotion & Chromium
-        run: |
-          npx --yes givemotion install
+        run: npx --yes givemotion install
 
-      - name: Verify, snapshot & render silent video
+      - name: Check, portrait snapshot & render (1080x1920)
         run: |
           cd experiments/raqam-official-film
-          DUR=$(python3 -c 'import json; print(json.load(open("timeline.json"))["total"])')
-          echo "Rendering official film at natural audio-driven duration: ${DUR}s"
-          npx --yes givemotion check video.html
-          npx --yes givemotion snapshot video.html --output raqam-official-snapshot.png --duration "$DUR" || true
-          npx --yes givemotion render video.html --output video_silent.mp4 --width 1080 --height 1920 --fps 30 --duration "$DUR"
+          npx --yes givemotion check video.html --width 1080 --height 1920 || npx --yes givemotion check video.html
+          npx --yes givemotion snapshot video.html --output raqam-official-snapshot.png --width 1080 --height 1920 || true
+          npx --yes givemotion render video.html --output video_silent.mp4 --width 1080 --height 1920 --fps 30
 
-      - name: Mux broadcast audio + verify loudness
+      - name: Mux Music+SFX audio & verify portrait dimensions
         run: |
           cd experiments/raqam-official-film
           ffmpeg -y -i video_silent.mp4 -i audio/master_mix.wav \
             -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \
             raqam-official-film-master.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 raqam-official-film-master.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 raqam-official-film-master.mp4
 
       - name: Upload Master Video
         uses: actions/upload-artifact@v4

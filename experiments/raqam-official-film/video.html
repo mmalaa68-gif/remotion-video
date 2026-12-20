@@ -6,15 +6,15 @@
   <title>مطبعة رقم — الأثر الذي يبقى</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ink: #0B1220;
       --paper: #F5F1EA;
       --cobalt: #1746D6;
       --brass: #C89B4A;
-      --muted-dark: rgba(245, 241, 234, 0.72);
-      --muted-light: rgba(11, 18, 32, 0.68);
+      --muted-dark: rgba(245, 241, 234, 0.78);
+      --muted-light: rgba(11, 18, 32, 0.72);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -29,60 +29,30 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .stage {
+    .scene {
       position: relative;
       width: 1080px;
       height: 1920px;
-      overflow: hidden;
-      background: var(--ink);
-    }
-
-    .grain-overlay {
-      position: absolute;
-      inset: 0;
-      background-image: url("assets/grain.png");
-      background-repeat: repeat;
-      opacity: 0.42;
-      pointer-events: none;
-      z-index: 50;
-      mix-blend-mode: overlay;
-    }
-
-    .progress-rail {
-      position: absolute;
-      top: 120px;
-      left: 84px;
-      right: 84px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.16);
-      z-index: 60;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--cobalt);
-      border-radius: 99px;
-    }
-
-    .scene {
-      position: absolute;
-      inset: 0;
       padding: 165px 84px 235px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 10;
+      overflow: hidden;
     }
 
-    .ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("assets/grain.png");
+      background-repeat: repeat;
+      opacity: 0.38;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      z-index: 40;
     }
+
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
     .topbar {
       display: flex;
@@ -91,507 +61,258 @@
       font-family: "IBM Plex Sans Arabic", sans-serif;
       font-size: 26px;
       font-weight: 600;
-      letter-spacing: 0.02em;
+      position: relative;
+      z-index: 10;
     }
-
     .pill {
-      padding: 10px 22px;
+      padding: 10px 24px;
       border-radius: 999px;
       font-size: 24px;
       font-weight: 600;
-      border: 1px solid rgba(245, 241, 234, 0.25);
-      background: rgba(245, 241, 234, 0.08);
+      border: 1px solid rgba(245, 241, 234, 0.28);
+      background: rgba(245, 241, 234, 0.10);
       color: var(--paper);
     }
     .pill-light {
-      border-color: rgba(11, 18, 32, 0.18);
+      border-color: rgba(23, 70, 214, 0.25);
       background: rgba(23, 70, 214, 0.08);
       color: var(--cobalt);
     }
 
-    .rule-cobalt {
-      height: 4px;
-      background: var(--cobalt);
-      border-radius: 99px;
-      transform-origin: right center;
-    }
-    .rule-brass {
-      height: 2px;
-      background: var(--brass);
-      border-radius: 99px;
-      width: 110px;
-    }
-
-    /* Backgrounds */
     .bg-photo {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: -2;
-      transform-origin: center center;
+      z-index: 1;
     }
     .scrim-dark {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(11,18,32,0.82) 0%, rgba(11,18,32,0.58) 45%, rgba(11,18,32,0.92) 100%);
-      z-index: -1;
+      background: linear-gradient(180deg, rgba(11,18,32,0.84) 0%, rgba(11,18,32,0.52) 45%, rgba(11,18,32,0.94) 100%);
+      z-index: 2;
     }
     .scrim-map {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(11,18,32,0.86) 0%, rgba(11,18,32,0.28) 45%, rgba(11,18,32,0.92) 100%);
-      z-index: -1;
+      background: linear-gradient(180deg, rgba(11,18,32,0.86) 0%, rgba(11,18,32,0.25) 48%, rgba(11,18,32,0.94) 100%);
+      z-index: 2;
+    }
+    .content { position: relative; z-index: 10; }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(38px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ruleGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes zoomSlow {
+      from { transform: scale(1.0); }
+      to { transform: scale(1.09); }
+    }
+    @keyframes zoomMap {
+      from { transform: scale(1.14); }
+      to { transform: scale(1.02); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.55); opacity: 0.9; }
+      100% { transform: scale(1.65); opacity: 0; }
     }
 
+    .anim { animation: riseIn 0.85s var(--ease) both; }
+    .d1 { animation-delay: 0.15s; }
+    .d2 { animation-delay: 0.45s; }
+    .d3 { animation-delay: 0.80s; }
+    .d4 { animation-delay: 1.15s; }
+
     /* Scene 1 */
-    #s1 { background: radial-gradient(circle at 50% 42%, #14223D 0%, #0B1220 68%); color: var(--paper); }
-    .s1-center { margin: auto 0; text-align: center; }
-    .s1-title {
-      font-size: 86px;
-      font-weight: 800;
-      line-height: 1.56;
-      color: var(--paper);
-    }
-    .s1-sub {
-      margin-top: 28px;
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 32px;
-      font-weight: 500;
-      color: var(--muted-dark);
-      line-height: 1.65;
-    }
+    #s1 { background: radial-gradient(circle at 50% 44%, #16284A 0%, #0B1220 70%); color: var(--paper); }
+    .s1-rule { width: 260px; height: 5px; background: var(--cobalt); border-radius: 99px; margin: 0 auto 48px; animation: ruleGrow 0.9s var(--ease) both; }
+    .s1-title { font-size: 86px; font-weight: 800; line-height: 1.56; text-align: center; }
+    .s1-sub { margin-top: 28px; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 33px; color: var(--muted-dark); text-align: center; line-height: 1.65; }
 
     /* Scene 2 */
     #s2 { color: var(--paper); }
-    .s2-body { margin-top: auto; margin-bottom: 120px; }
-    .s2-kicker {
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 28px;
-      font-weight: 600;
-      color: var(--brass);
-      margin-bottom: 18px;
-    }
-    .s2-title {
-      font-size: 84px;
-      font-weight: 800;
-      line-height: 1.54;
-    }
-    .s2-desc {
-      margin-top: 24px;
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 34px;
-      line-height: 1.65;
-      color: var(--muted-dark);
-      max-width: 820px;
-    }
+    #s2 .bg-photo { animation: zoomSlow 5.5s var(--ease) both; }
+    .s2-kicker { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 28px; font-weight: 600; color: var(--brass); margin-bottom: 18px; }
+    .s2-title { font-size: 86px; font-weight: 800; line-height: 1.54; }
+    .s2-desc { margin-top: 24px; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 34px; line-height: 1.65; color: var(--muted-dark); max-width: 820px; }
 
-    /* Scene 3 (Light Cotton Stock) */
+    /* Scene 3 */
     #s3 { background: var(--paper); color: var(--ink); }
-    .s3-center { margin: auto 0; }
-    .s3-year {
-      font-size: 170px;
-      font-weight: 900;
-      color: var(--cobalt);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-    }
-    .s3-title {
-      margin-top: 28px;
-      font-size: 58px;
-      font-weight: 800;
-      line-height: 1.56;
-      color: var(--ink);
-    }
+    .s3-year { font-size: 176px; font-weight: 900; color: var(--cobalt); line-height: 1.05; }
+    .s3-brass { width: 120px; height: 3px; background: var(--brass); margin-top: 24px; }
+    .s3-title { margin-top: 30px; font-size: 56px; font-weight: 800; line-height: 1.56; }
     .s3-note {
-      margin-top: 40px;
-      padding: 28px 34px;
-      border-right: 5px solid var(--brass);
-      background: rgba(11, 18, 32, 0.045);
-      border-radius: 14px;
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 29px;
-      line-height: 1.65;
-      color: var(--muted-light);
+      margin-top: 42px; padding: 28px 34px; border-right: 6px solid var(--brass);
+      background: rgba(11,18,32,0.05); border-radius: 16px;
+      font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 30px; line-height: 1.65; color: var(--muted-light);
     }
 
-    /* Scene 4 (ArcGIS Khartoum Bahri Map) */
+    /* Scene 4 */
     #s4 { color: var(--paper); }
-    .map-pin-wrap {
-      position: absolute;
-      left: 50%;
-      top: 46%;
-      transform: translate(-50%, -50%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
+    #s4 .bg-photo { animation: zoomMap 6.0s var(--ease) both; }
+    .map-pin {
+      position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+      z-index: 8; display: flex; align-items: center; justify-content: center;
     }
     .map-pulse {
-      position: absolute;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      border: 3px solid rgba(23, 70, 214, 0.85);
-      background: rgba(23, 70, 214, 0.16);
+      position: absolute; width: 140px; height: 140px; border-radius: 50%;
+      border: 4px solid var(--cobalt); background: rgba(23,70,214,0.2);
+      animation: pulseRing 2.0s ease-out infinite;
     }
-    .map-dot {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--cobalt);
-      border: 5px solid #FFFFFF;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-    .s4-bottom {
-      margin-top: auto;
-      padding: 40px;
-      border-radius: 26px;
-      background: rgba(11, 18, 32, 0.82);
-      border: 1px solid rgba(245, 241, 234, 0.16);
-      backdrop-filter: blur(8px);
+    .map-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--cobalt); border: 5px solid #FFF; box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+    .s4-card {
+      padding: 40px; border-radius: 26px; background: rgba(11,18,32,0.84);
+      border: 1px solid rgba(245,241,234,0.18);
     }
     .s4-year { font-size: 46px; font-weight: 800; color: var(--brass); }
     .s4-title { font-size: 62px; font-weight: 800; line-height: 1.54; margin-top: 8px; }
-    .s4-coords {
-      margin-top: 14px;
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 27px;
-      color: var(--muted-dark);
-    }
+    .s4-coords { margin-top: 14px; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 27px; color: var(--muted-dark); }
 
-    /* Scene 5 (+25 Proof & 3 Clean Lines) */
+    /* Scene 5 */
     #s5 { color: var(--paper); }
-    .s5-hero { margin-top: 50px; }
-    .s5-count {
-      font-size: 164px;
-      font-weight: 900;
-      color: #FFFFFF;
-      line-height: 1.05;
-    }
+    #s5 .bg-photo { animation: zoomSlow 6.0s var(--ease) both; }
+    .s5-count { font-size: 168px; font-weight: 900; line-height: 1.05; color: #FFF; }
     .s5-count span { color: var(--brass); }
-    .s5-label {
-      margin-top: 18px;
-      font-size: 42px;
-      font-weight: 700;
-      line-height: 1.54;
-    }
-    .s5-list {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
+    .s5-label { margin-top: 18px; font-size: 42px; font-weight: 700; line-height: 1.54; }
+    .s5-list { display: flex; flex-direction: column; gap: 22px; }
     .s5-row {
-      padding: 28px 34px;
-      border-radius: 20px;
-      background: rgba(11, 18, 32, 0.72);
-      border: 1px solid rgba(245, 241, 234, 0.18);
+      padding: 28px 34px; border-radius: 20px;
+      background: rgba(11,18,32,0.74); border: 1px solid rgba(245,241,234,0.18);
       border-right: 6px solid var(--cobalt);
-      font-size: 33px;
-      font-weight: 600;
-      line-height: 1.55;
-      color: var(--paper);
+      font-size: 33px; font-weight: 600; line-height: 1.56;
     }
 
-    /* Scene 6 (Calm Lock-off End Card) */
+    /* Scene 6 */
     #s6 { background: radial-gradient(circle at 50% 35%, #162B54 0%, #0B1220 72%); color: var(--paper); text-align: center; }
-    .s6-main { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-    .s6-en {
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: 0.24em;
-      color: var(--brass);
+    .s6-main { display: flex; flex-direction: column; align-items: center; gap: 22px; margin: auto 0; }
+    .s6-en { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 26px; font-weight: 600; letter-spacing: 0.24em; color: var(--brass); }
+    .s6-brand { font-size: 100px; font-weight: 900; line-height: 1.48; color: #FFF; }
+    .s6-tag { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 34px; line-height: 1.65; color: var(--muted-dark); max-width: 780px; }
+    .s6-box {
+      margin-top: 28px; width: 100%; padding: 36px 40px; border-radius: 28px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 32px; text-align: right;
     }
-    .s6-brand {
-      font-size: 98px;
-      font-weight: 900;
-      line-height: 1.48;
-      color: #FFFFFF;
-    }
-    .s6-tag {
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 34px;
-      line-height: 1.65;
-      color: var(--muted-dark);
-      max-width: 780px;
-    }
-    .s6-contact-box {
-      margin-top: 26px;
-      width: 100%;
-      padding: 34px 40px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      text-align: right;
-    }
-    .s6-phones { display: flex; flex-direction: column; gap: 18px; }
-    .s6-phone-item { display: flex; flex-direction: column; gap: 4px; }
-    .s6-phone-label {
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 24px;
-      color: var(--brass);
-      font-weight: 600;
-    }
-    .s6-phone-num {
-      font-size: 46px;
-      font-weight: 800;
-      color: #FFFFFF;
-      letter-spacing: 0.03em;
-    }
-    .s6-qr-frame {
-      background: #FFFFFF;
-      padding: 14px;
-      border-radius: 20px;
-      width: 210px;
-      height: 210px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .s6-qr-frame img { width: 100%; height: 100%; display: block; border-radius: 8px; }
-    .s6-loc {
-      margin-top: 12px;
-      font-family: "IBM Plex Sans Arabic", sans-serif;
-      font-size: 26px;
-      color: var(--muted-dark);
-    }
+    .s6-phones { display: flex; flex-direction: column; gap: 20px; }
+    .s6-lbl { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 24px; color: var(--brass); font-weight: 600; }
+    .s6-num { font-size: 46px; font-weight: 800; color: #FFF; }
+    .s6-qr { background: #FFF; padding: 14px; border-radius: 20px; width: 210px; height: 210px; flex-shrink: 0; }
+    .s6-qr img { width: 100%; height: 100%; display: block; border-radius: 8px; }
+    .s6-loc { margin-top: 12px; font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 26px; color: var(--muted-dark); }
   </style>
 </head>
-<body>
-  <div class="stage" id="stage" data-duration="__TOTAL_DURATION__">
-    <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="grain-overlay"></div>
+<body data-width="1080" data-height="1920">
 
-    <!-- Scene 1: Silent Hook -->
-    <section class="scene" id="s1" data-duration="__DUR_S1__">
-      <div class="topbar">
-        <span class="pill">مطبعة رقم</span>
-        <span class="ltr" style="opacity:0.7;">01 / 06</span>
-      </div>
-      <div class="s1-center">
-        <div class="rule-cobalt" id="s1Rule" style="margin:0 auto 48px; width:260px;"></div>
-        <h1 class="s1-title" id="s1Title">الشاشة تُمرَّر…<br/>وتُنسى.</h1>
-        <p class="s1-sub" id="s1Sub">لكن الحبر المتقن يحمل قيمة عملك طويلاً.</p>
-      </div>
-      <div style="font-size:26px; opacity:0.55; text-align:center;">MATBAAT RAQAM</div>
-    </section>
+  <section class="scene" id="s1" data-duration="5">
+    <div class="topbar">
+      <span class="pill">مطبعة رقم</span>
+      <span class="ltr" style="opacity:0.75;">01 / 06</span>
+    </div>
+    <div class="content" style="margin:auto 0;">
+      <div class="s1-rule"></div>
+      <h1 class="s1-title anim d1">الشاشة تُمرَّر…<br/>وتُنسى.</h1>
+      <p class="s1-sub anim d2">لكن الحبر المتقن يحمل قيمة عملك طويلاً.</p>
+    </div>
+    <div class="content ltr" style="text-align:center; font-size:26px; opacity:0.55;">MATBAAT RAQAM</div>
+  </section>
 
-    <!-- Scene 2: Craft Value -->
-    <section class="scene" id="s2" data-duration="__DUR_S2__">
-      <img class="bg-photo" id="s2Photo" src="assets/photo_press_1.jpg" alt="" />
-      <div class="scrim-dark"></div>
-      <div class="topbar">
-        <span class="pill">الحرفة والانطباع</span>
-        <span class="ltr" style="opacity:0.78;">02 / 06</span>
-      </div>
-      <div class="s2-body">
-        <div class="s2-kicker" id="s2Kicker">قيمة الطباعة المتقنة</div>
-        <h2 class="s2-title" id="s2Title">الأثر…<br/>يبقى.</h2>
-        <p class="s2-desc" id="s2Desc">ما يُطبع بإتقان يبقى شاهداً على هويتك وجودة مؤسستك في كل يد.</p>
-      </div>
-    </section>
+  <section class="scene" id="s2" data-duration="5.5">
+    <img class="bg-photo" src="assets/photo_press_1.jpg" alt="" />
+    <div class="scrim-dark"></div>
+    <div class="topbar">
+      <span class="pill">الحرفة والانطباع</span>
+      <span class="ltr" style="opacity:0.8;">02 / 06</span>
+    </div>
+    <div class="content" style="margin-top:auto; margin-bottom:100px;">
+      <div class="s2-kicker anim d1">قيمة الطباعة المتقنة</div>
+      <h2 class="s2-title anim d2">الأثر…<br/>يبقى.</h2>
+      <p class="s2-desc anim d3">ما يُطبع بإتقان يبقى شاهداً على هويتك وجودة مؤسستك في كل يد.</p>
+    </div>
+  </section>
 
-    <!-- Scene 3: Heritage 2001 -> Pause Note -->
-    <section class="scene" id="s3" data-duration="__DUR_S3__">
-      <div class="topbar">
-        <span class="pill pill-light">الجذور والخبرة</span>
-        <span class="ltr" style="color:var(--ink); opacity:0.6;">03 / 06</span>
+  <section class="scene" id="s3" data-duration="6.5">
+    <div class="topbar">
+      <span class="pill pill-light">الجذور والخبرة</span>
+      <span class="ltr" style="color:var(--ink); opacity:0.65;">03 / 06</span>
+    </div>
+    <div class="content" style="margin:auto 0;">
+      <div class="s3-year ltr anim d1">2001</div>
+      <div class="s3-brass anim d2"></div>
+      <h2 class="s3-title anim d2">بدأت الحكاية في الخرطوم<br/>باسم طارق لخدمات الطباعة</h2>
+      <div class="s3-note anim d3">
+        توقف مؤقت في <span class="ltr" style="font-weight:700; color:var(--ink);">2023-04-15</span> لظروف استثنائية، ثم استعداد للعودة بهوية جديدة.
       </div>
-      <div class="s3-center">
-        <div class="s3-year ltr" id="s3Year">2001</div>
-        <div class="rule-brass" style="margin-top:26px;"></div>
-        <h2 class="s3-title" id="s3Title">بدأت الحكاية في الخرطوم<br/>باسم طارق لخدمات الطباعة</h2>
-        <div class="s3-note" id="s3Note">
-          توقف مؤقت في <span class="ltr" style="font-weight:700; color:var(--ink);">2023-04-15</span> لظروف استثنائية، ثم استعداد للعودة بهوية جديدة.
-        </div>
-      </div>
-      <div style="font-size:26px; color:var(--muted-light);">السوق العربي — الخرطوم</div>
-    </section>
+    </div>
+    <div class="content" style="font-size:26px; color:var(--muted-light);">السوق العربي — الخرطوم</div>
+  </section>
 
-    <!-- Scene 4: 2026 Relaunch Khartoum Bahri Map -->
-    <section class="scene" id="s4" data-duration="__DUR_S4__">
-      <img class="bg-photo" id="s4Map" src="assets/bahri_map.jpg" alt="" />
-      <div class="scrim-map"></div>
-      <div class="map-pin-wrap">
-        <div class="map-pulse" id="s4Pulse"></div>
-        <div class="map-dot"></div>
-      </div>
-      <div class="topbar">
-        <span class="pill">الانطلاقة الجديدة</span>
-        <span class="ltr" style="opacity:0.85;">04 / 06</span>
-      </div>
-      <div class="s4-bottom" id="s4Card">
-        <div class="s4-year ltr">2026</div>
-        <h2 class="s4-title">مطبعة رقم — الخرطوم بحري</h2>
-        <div class="s4-coords">
-          موقع العمل الحالي · <span class="ltr">15.627336, 32.532690</span>
-        </div>
-      </div>
-    </section>
+  <section class="scene" id="s4" data-duration="6">
+    <img class="bg-photo" src="assets/bahri_map.jpg" alt="" />
+    <div class="scrim-map"></div>
+    <div class="map-pin">
+      <div class="map-pulse"></div>
+      <div class="map-dot"></div>
+    </div>
+    <div class="topbar">
+      <span class="pill">الانطلاقة الجديدة</span>
+      <span class="ltr" style="opacity:0.85;">04 / 06</span>
+    </div>
+    <div class="content s4-card anim d2" style="margin-top:auto;">
+      <div class="s4-year ltr">2026</div>
+      <h2 class="s4-title">مطبعة رقم — الخرطوم بحري</h2>
+      <div class="s4-coords">موقع العمل الحالي · <span class="ltr">15.627336, 32.532690</span></div>
+    </div>
+  </section>
 
-    <!-- Scene 5: +25 Institutional Proof -->
-    <section class="scene" id="s5" data-duration="__DUR_S5__">
-      <img class="bg-photo" id="s5Photo" src="assets/photo_press_2.jpg" alt="" />
-      <div class="scrim-dark"></div>
-      <div class="topbar">
-        <span class="pill">ثقة المؤسسات</span>
-        <span class="ltr" style="opacity:0.8;">05 / 06</span>
-      </div>
-      <div class="s5-hero">
-        <div class="s5-count ltr" id="s5Count"><span>+</span><span id="s5Num">25</span></div>
-        <div class="s5-label">جهة ومؤسسة وثقت بعملنا</div>
-      </div>
-      <div class="s5-list">
-        <div class="s5-row" id="s5r1">طباعة تجارية ومؤسسية وتجليد وتغليف</div>
-        <div class="s5-row" id="s5r2">تصميم جرافيكي وكتالوجات وملصقات وبطاقات</div>
-        <div class="s5-row" id="s5r3">أطقم رياضية وأختام وأدواتها</div>
-      </div>
-    </section>
+  <section class="scene" id="s5" data-duration="6">
+    <img class="bg-photo" src="assets/photo_press_2.jpg" alt="" />
+    <div class="scrim-dark"></div>
+    <div class="topbar">
+      <span class="pill">ثقة المؤسسات</span>
+      <span class="ltr" style="opacity:0.82;">05 / 06</span>
+    </div>
+    <div class="content anim d1" style="margin-top:40px;">
+      <div class="s5-count ltr"><span>+</span>25</div>
+      <div class="s5-label">جهة ومؤسسة وثقت بعملنا</div>
+    </div>
+    <div class="content s5-list">
+      <div class="s5-row anim d2">طباعة تجارية ومؤسسية وتجليد وتغليف</div>
+      <div class="s5-row anim d3">تصميم جرافيكي وكتالوجات وملصقات وبطاقات</div>
+      <div class="s5-row anim d4">أطقم رياضية وأختام وأدواتها</div>
+    </div>
+  </section>
 
-    <!-- Scene 6: Calm Lock-Off End Card -->
-    <section class="scene" id="s6" data-duration="__DUR_S6__">
-      <div class="topbar">
-        <span class="pill">تواصل معنا</span>
-        <span class="ltr" style="opacity:0.7;">06 / 06</span>
-      </div>
-      <div class="s6-main">
-        <div class="s6-en ltr">MATBAAT RAQAM</div>
-        <h1 class="s6-brand" id="s6Brand">مطبعة رقم</h1>
-        <p class="s6-tag" id="s6Tag">نحوّل الأفكار إلى واقع…<br/>ونترك لكل عمل بصمته.</p>
-        <div class="s6-contact-box" id="s6Box">
-          <div class="s6-phones">
-            <div class="s6-phone-item">
-              <span class="s6-phone-label">واتساب واتصال</span>
-              <span class="s6-phone-num ltr">0912431693</span>
-            </div>
-            <div class="s6-phone-item">
-              <span class="s6-phone-label">اتصال فقط</span>
-              <span class="s6-phone-num ltr">0121212414</span>
-            </div>
+  <section class="scene" id="s6" data-duration="7">
+    <div class="topbar">
+      <span class="pill">تواصل معنا</span>
+      <span class="ltr" style="opacity:0.75;">06 / 06</span>
+    </div>
+    <div class="content s6-main">
+      <div class="s6-en ltr anim d1">MATBAAT RAQAM</div>
+      <h1 class="s6-brand anim d1">مطبعة رقم</h1>
+      <p class="s6-tag anim d2">نحوّل الأفكار إلى واقع…<br/>ونترك لكل عمل بصمته.</p>
+      <div class="s6-box anim d3">
+        <div class="s6-phones">
+          <div>
+            <div class="s6-lbl">واتساب واتصال</div>
+            <div class="s6-num ltr">0912431693</div>
           </div>
-          <div class="s6-qr-frame">
-            <img src="assets/qr_whatsapp.png" alt="WhatsApp QR" />
+          <div>
+            <div class="s6-lbl">اتصال فقط</div>
+            <div class="s6-num ltr">0121212414</div>
           </div>
         </div>
-        <div class="s6-loc">الخرطوم بحري · <span class="ltr">2001 – 2026</span></div>
+        <div class="s6-qr"><img src="assets/qr_whatsapp.png" alt="WhatsApp QR" /></div>
       </div>
-      <div style="height:20px;"></div>
-    </section>
-  </div>
+      <div class="s6-loc anim d4">الخرطوم بحري · <span class="ltr">2001 – 2026</span></div>
+    </div>
+    <div style="height:20px;"></div>
+  </section>
 
-  <script>
-    const TIMELINE = /*__TIMELINE_JSON__*/;
-    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-    const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
-
-    function applyReveal(el, localT, start, dur = 0.75, yPx = 34) {
-      if (!el) return;
-      const p = easeOut((localT - start) / dur);
-      el.style.opacity = p.toFixed(4);
-      el.style.transform = `translateY(${((1 - p) * yPx).toFixed(2)}px)`;
-    }
-
-    function renderFrame(t) {
-      const total = TIMELINE.total || 46;
-      const pf = document.getElementById("progressFill");
-      if (pf) pf.style.width = `${clamp(t / total) * 100}%`;
-
-      for (const sc of TIMELINE.scenes) {
-        const el = document.getElementById(sc.id);
-        if (!el) continue;
-        const localT = t - sc.start;
-        const active = localT >= -0.05 && localT <= sc.duration + 0.35;
-
-        if (!active) {
-          el.style.opacity = "0";
-          el.style.zIndex = "1";
-          continue;
-        }
-
-        // Smooth crossfade in & out (never abrupt hard cut)
-        const fadeIn = easeOut(localT / 0.55);
-        const fadeOut = sc.id === "s6" ? 1 : easeOut((sc.duration - localT) / 0.50);
-        el.style.opacity = Math.min(fadeIn, fadeOut).toFixed(4);
-        el.style.zIndex = "20";
-
-        if (sc.id === "s1") {
-          const rule = document.getElementById("s1Rule");
-          if (rule) rule.style.transform = `scaleX(${easeOut((localT - 0.1) / 0.85)})`;
-          applyReveal(document.getElementById("s1Title"), localT, 0.45, 0.9, 32);
-          applyReveal(document.getElementById("s1Sub"), localT, 1.35, 0.85, 22);
-        }
-
-        if (sc.id === "s2") {
-          const ph = document.getElementById("s2Photo");
-          if (ph) ph.style.transform = `scale(${(1.0 + 0.08 * clamp(localT / sc.duration)).toFixed(4)})`;
-          applyReveal(document.getElementById("s2Kicker"), localT, 0.25, 0.7, 20);
-          applyReveal(document.getElementById("s2Title"), localT, 0.45, 0.85, 36);
-          applyReveal(document.getElementById("s2Desc"), localT, 0.95, 0.85, 26);
-        }
-
-        if (sc.id === "s3") {
-          applyReveal(document.getElementById("s3Year"), localT, 0.2, 0.85, -28);
-          applyReveal(document.getElementById("s3Title"), localT, 0.65, 0.85, 28);
-          applyReveal(document.getElementById("s3Note"), localT, 1.55, 0.85, 24);
-        }
-
-        if (sc.id === "s4") {
-          const map = document.getElementById("s4Map");
-          if (map) map.style.transform = `scale(${(1.14 - 0.10 * clamp(localT / sc.duration)).toFixed(4)})`;
-          const pulse = document.getElementById("s4Pulse");
-          if (pulse) {
-            const cyc = (localT * 0.75) % 1;
-            pulse.style.transform = `scale(${(0.55 + cyc * 0.95).toFixed(3)})`;
-            pulse.style.opacity = ((1 - cyc) * 0.85).toFixed(3);
-          }
-          applyReveal(document.getElementById("s4Card"), localT, 0.45, 0.85, 42);
-        }
-
-        if (sc.id === "s5") {
-          const ph = document.getElementById("s5Photo");
-          if (ph) ph.style.transform = `scale(${(1.06 - 0.05 * clamp(localT / sc.duration)).toFixed(4)})`;
-          const numEl = document.getElementById("s5Num");
-          if (numEl) {
-            const cnt = Math.round(25 * easeOut((localT - 0.25) / 1.4));
-            numEl.textContent = String(Math.max(1, cnt));
-          }
-          applyReveal(document.getElementById("s5r1"), localT, 0.9, 0.75, 28);
-          applyReveal(document.getElementById("s5r2"), localT, 1.45, 0.75, 28);
-          applyReveal(document.getElementById("s5r3"), localT, 2.0, 0.75, 28);
-        }
-
-        if (sc.id === "s6") {
-          applyReveal(document.getElementById("s6Brand"), localT, 0.2, 0.8, 28);
-          applyReveal(document.getElementById("s6Tag"), localT, 0.55, 0.8, 22);
-          applyReveal(document.getElementById("s6Box"), localT, 0.95, 0.85, 34);
-        }
-      }
-    }
-
-    // Hook for givemotion / headless capture + live browser preview
-    window.renderAt = renderFrame;
-    window.setTime = renderFrame;
-    let startTs = null;
-    function tick(ts) {
-      if (typeof window.__givemotion_t === "number") {
-        renderFrame(window.__givemotion_t);
-        return;
-      }
-      if (startTs === null) startTs = ts;
-      const t = ((ts - startTs) / 1000) % (TIMELINE.total || 46);
-      renderFrame(t);
-      requestAnimationFrame(tick);
-    }
-    renderFrame(0);
-    requestAnimationFrame(tick);
-  </script>
 </body>
 </html>
