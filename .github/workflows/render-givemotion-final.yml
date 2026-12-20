@@ -1,0 +1,88 @@
+name: Render Raqam FINAL (givemotion 36s + Full Audio)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/givemotion-final/**"
+      - "scripts/prepare_gm_final_assets.py"
+      - "scripts/build_gm_final_audio.py"
+      - "scripts/fetch_freesound_sfx.py"
+      - ".github/workflows/render-givemotion-final.yml"
+
+jobs:
+  render-final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Enable Chromium user namespaces & install deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          pip install --quiet numpy scipy pillow qrcode requests edge-tts opencv-python-headless
+
+      - name: Build music, fetch press photos, ArcGIS map, distinct QRs, grain & broadcast VO/SFX
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_photos.py || true
+          python3 scripts/prepare_gm_final_assets.py
+          python3 scripts/fetch_freesound_sfx.py || true
+          python3 scripts/build_gm_final_audio.py
+
+      - name: Broadcast Mix — Sidechain Ducking + Real CC0 SFX + Loudnorm (36s)
+        run: |
+          ffmpeg -y \
+            -i public/soundtrack.wav \
+            -i public/gm_final_vo.wav \
+            -i public/gm_final_sfx.wav \
+            -filter_complex "\
+              [0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:36,volume=0.50,afade=t=out:st=33:d=3[music]; \
+              [1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:36,asplit=2[sc][vox]; \
+              [2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:36,volume=0.82[sfx]; \
+              [music][sc]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=420[ducked]; \
+              [ducked][sfx][vox]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=10[aout]" \
+            -map "[aout]" -ar 48000 -ac 2 -t 36 public/gm_final_mix.wav
+
+      - name: givemotion check + snapshot + render (timed)
+        run: |
+          mkdir -p out/gm_final
+          npx --yes givemotion install || true
+          npx --yes givemotion check experiments/givemotion-final/video.html | tee out/gm_final/check.txt || true
+          npx --yes givemotion snapshot experiments/givemotion-final/video.html || true
+          START=$(date +%s)
+          npx --yes givemotion render experiments/givemotion-final/video.html -o out/gm_final/gm_muted.mp4
+          END=$(date +%s)
+          echo "### givemotion final render time: $((END - START))s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mux Broadcast Audio + Cinetic tempo.py Audit
+        run: |
+          ffmpeg -y -i out/gm_final/gm_muted.mp4 -i public/gm_final_mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart out/gm_final/matbaat-raqam-FINAL-36s.mp4
+          ffmpeg -i out/gm_final/matbaat-raqam-FINAL-36s.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+          mkdir -p /tmp/cinetic
+          curl -fsSL "https://raw.githubusercontent.com/Leonxlnx/cinetic/main/skills/cinetic-studio/scripts/tempo.py" -o /tmp/cinetic/tempo.py
+          python3 /tmp/cinetic/tempo.py out/gm_final/matbaat-raqam-FINAL-36s.mp4 --out out/gm_final/pace.json --tail 1 || true
+          python3 scripts/pace_summary.py out/gm_final/pace.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matbaat-raqam-FINAL-36s
+          path: out/gm_final/matbaat-raqam-FINAL-36s.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gm-final-qa
+          path: |
+            out/gm_final/check.txt
+            out/gm_final/pace.json
+            **/*.png
+          if-no-files-found: warn
