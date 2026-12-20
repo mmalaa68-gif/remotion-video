@@ -300,10 +300,7 @@ def make_warm_ambient_bed(total_s: float, out_wav: Path):
         wf.writeframes(pcm.tobytes())
 
 
-def build_audio()
-    print("=== ASSETS SUMMARY ===")
-    for f in sorted(ASSETS_DIR.iterdir()):
-        print(f"  {f.name}: {f.stat().st_size} bytes"):
+def build_audio():
     bed_wav = AUDIO_DIR / "music_bed.wav"
     sfx_bus = AUDIO_DIR / "sfx_bus.wav"
     master_wav = AUDIO_DIR / "master_mix.wav"
