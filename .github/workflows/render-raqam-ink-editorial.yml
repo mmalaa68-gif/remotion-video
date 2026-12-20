@@ -1,0 +1,52 @@
+name: Render Raqam Ink Editorial
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/raqam-ink-editorial/**"
+      - "scripts/build_raqam_ink_assets.py"
+      - "public/assets/raqam-ink/**"
+      - ".github/workflows/render-raqam-ink-editorial.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install Python packages
+        run: pip install qrcode[pil] pillow numpy
+      - name: Build assets (QR + map + music)
+        run: python3 scripts/build_raqam_ink_assets.py
+      - name: Install npm deps
+        run: npm ci --prefer-offline || npm install
+      - name: Install Remotion browser
+        run: npx remotion browser ensure
+      - name: Render
+        run: |
+          npx remotion render \
+            experiments/raqam-ink-editorial/src/index.tsx \
+            RaqamInkEditorial \
+            out/raqam-ink-editorial.mp4 \
+            --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=2
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raqam-ink-editorial
+          path: out/raqam-ink-editorial.mp4
+          retention-days: 14
