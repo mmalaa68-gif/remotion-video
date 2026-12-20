@@ -1,0 +1,49 @@
+name: RAQAM Cinematic Intelligence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cinematic-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Chromium security compatibility
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install engine
+        working-directory: experiments/raqam-cinematic-intelligence
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Validate
+        run: python3 experiments/raqam-cinematic-intelligence/scripts/validate.py
+
+      - name: Render cinematic film
+        working-directory: experiments/raqam-cinematic-intelligence
+        run: npm run render
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAQAM-CINEMATIC-INTELLIGENCE-01
+          path: experiments/raqam-cinematic-intelligence/RAQAM_CINEMATIC_01.mp4
+          retention-days: 14

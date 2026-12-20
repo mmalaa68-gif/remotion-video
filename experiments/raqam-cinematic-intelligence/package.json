@@ -1,0 +1,15 @@
+{
+  "name": "raqam-cinematic-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "gsap": "3.12.7",
+    "vite": "6.0.5",
+    "playwright": "1.49.1"
+  }
+}
