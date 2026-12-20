@@ -1,0 +1,107 @@
+name: Render Raqam Tactile Craft 40s
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/tactile40/**"
+      - "src/Tactile40Root.tsx"
+      - "src/tactile40-index.ts"
+      - "scripts/fetch_tactile_assets.py"
+      - "scripts/build_tactile40_audio.py"
+      - "scripts/fetch_freesound_sfx.py"
+      - ".github/workflows/render-tactile40.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Install Node & Python deps
+        run: |
+          npm install --no-audit --no-fund
+          pip install --quiet numpy scipy pillow qrcode requests edge-tts opencv-python-headless
+
+      - name: Build assets, download Readex Pro font, fetch macro print photos, map, QRs & SFX
+        run: |
+          python3 scripts/build_assets.py
+          python3 scripts/fetch_tactile_assets.py
+          python3 scripts/fetch_freesound_sfx.py || true
+          python3 scripts/build_tactile40_audio.py
+          python3 - << 'PYEOF'
+          import urllib.request, os
+          url = "https://github.com/google/fonts/raw/main/ofl/readexpro/ReadexPro%5BHEXP%2Cwght%5D.ttf"
+          urllib.request.urlretrieve(url, "public/ReadexPro.ttf")
+          assert os.path.getsize("public/ReadexPro.ttf") > 50000, "ReadexPro font failed!"
+          print("Downloaded ReadexPro.ttf:", os.path.getsize("public/ReadexPro.ttf"))
+          PYEOF
+
+      - name: Broadcast Mix — Sidechain Ducking + Real CC0 SFX + Loudnorm (40s)
+        run: |
+          ffmpeg -y \
+            -i public/soundtrack.wav \
+            -i public/tactile40_vo.wav \
+            -i public/tactile40_sfx.wav \
+            -filter_complex "\
+              [0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:40,volume=0.48,afade=t=out:st=37:d=3[music]; \
+              [1:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:40,asplit=2[sc][vox]; \
+              [2:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,atrim=0:40,volume=0.84[sfx]; \
+              [music][sc]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=420[ducked]; \
+              [ducked][sfx][vox]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=10[aout]" \
+            -map "[aout]" -ar 48000 -ac 2 -t 40 public/tactile40_mix.wav
+
+      - name: Render 40s Tactile Craft Film
+        run: |
+          mkdir -p out
+          npx remotion render src/tactile40-index.ts RaqamTactile40 \
+            out/tactile40_muted.mp4 --muted --codec=h264 --crf=17
+
+      - name: Mux Audio & Verify Loudness
+        run: |
+          ffmpeg -y -i out/tactile40_muted.mp4 -i public/tactile40_mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart out/raqam-tactile-40s.mp4
+          ffmpeg -i out/raqam-tactile-40s.mp4 -af volumedetect -vn -sn -dn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+
+      - name: Visual & Pacing QA — 4-Act Contact Sheet + Cinetic tempo.py
+        run: |
+          mkdir -p out/qa40
+          ffmpeg -y -ss 4 -i out/raqam-tactile-40s.mp4 -frames:v 1 out/qa40/c1.png
+          ffmpeg -y -ss 14.5 -i out/raqam-tactile-40s.mp4 -frames:v 1 out/qa40/c2.png
+          ffmpeg -y -ss 25 -i out/raqam-tactile-40s.mp4 -frames:v 1 out/qa40/c3.png
+          ffmpeg -y -ss 35 -i out/raqam-tactile-40s.mp4 -frames:v 1 out/qa40/c4.png
+          python3 - << 'PYEOF'
+          from PIL import Image
+          imgs = [Image.open(f"out/qa40/c{i}.png").resize((360, 640)) for i in range(1, 5)]
+          sheet = Image.new("RGB", (360 * 4, 640), (242, 236, 225))
+          for idx, im in enumerate(imgs):
+              sheet.paste(im, (idx * 360, 0))
+          sheet.save("out/qa40/qa_tactile40.png")
+          PYEOF
+          mkdir -p /tmp/cinetic
+          curl -fsSL "https://raw.githubusercontent.com/Leonxlnx/cinetic/main/skills/cinetic-studio/scripts/tempo.py" -o /tmp/cinetic/tempo.py
+          python3 /tmp/cinetic/tempo.py out/raqam-tactile-40s.mp4 --out out/qa40/pace_tactile40.json --tail 1 || true
+          python3 scripts/pace_summary.py out/qa40/pace_tactile40.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-tactile-40s
+          path: out/raqam-tactile-40s.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tactile40-qa
+          path: |
+            out/qa40/qa_tactile40.png
+            out/qa40/pace_tactile40.json
