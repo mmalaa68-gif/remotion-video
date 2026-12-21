@@ -1,0 +1,49 @@
+name: Render SGCRTVT Tuning Back On Air (20s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/sgcrtvt-tuning/**"
+      - "scripts/build_sgcrtvt_tuning.py"
+      - ".github/workflows/render-sgcrtvt-tuning.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-sgcrtvt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pillow numpy
+      - name: Build SGCRTVT assets & AM static/chime score
+        run: |
+          python3 scripts/build_sgcrtvt_tuning.py
+          ls -lh experiments/sgcrtvt-tuning/assets/
+      - name: Render SGCRTVT ident via HyperFrames v0.10.56
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.10.56 render experiments/sgcrtvt-tuning --output out/sgcrtvt-tuning-20s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/sgcrtvt-tuning-20s.mp4
+      - name: Extract QA contact sheet
+        run: |
+          ffmpeg -y -i out/sgcrtvt-tuning-20s.mp4 -vf "fps=1/2.5,scale=360:640,tile=4x2" -frames:v 1 out/sgcrtvt-tuning-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sgcrtvt-tuning-20s
+          path: |
+            out/sgcrtvt-tuning-20s.mp4
+            out/sgcrtvt-tuning-qa.jpg
