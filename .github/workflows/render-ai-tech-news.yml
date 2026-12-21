@@ -1,0 +1,26 @@
+name: Render AI Tech News EP01
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/build_ai_news.py",".github/workflows/render-ai-tech-news.yml"]
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python3 -m py_compile scripts/build_ai_news.py && python3 scripts/build_ai_news.py
+      - run: mkdir -p out && (npx --yes hyperframes@0.10.56 browser --install || true) && npx --yes hyperframes@0.10.56 render experiments/ai-tech-news --output out/ai-tech-news-ep01.mp4 --fps 30
+      - run: ffmpeg -y -i out/ai-tech-news-ep01.mp4 -vf "fps=1/3.2,scale=360:640,tile=4x3" -frames:v 1 -q:v 2 out/ai-tech-news-ep01-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-tech-news-ep01
+          path: |
+            out/ai-tech-news-ep01.mp4
+            out/ai-tech-news-ep01-qa.jpg
