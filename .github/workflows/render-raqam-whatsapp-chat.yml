@@ -1,0 +1,49 @@
+name: Render Raqam WhatsApp Chat Ad (17s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/raqam-whatsapp-chat/**"
+      - "scripts/build_raqam_whatsapp_chat.py"
+      - ".github/workflows/render-raqam-whatsapp-chat.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-chat-ad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pillow numpy
+      - name: Build WhatsApp chat ad assets & UI SFX
+        run: |
+          python3 scripts/build_raqam_whatsapp_chat.py
+          ls -lh experiments/raqam-whatsapp-chat/assets/
+      - name: Render with HyperFrames v0.10.56
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.10.56 render experiments/raqam-whatsapp-chat --output out/raqam-whatsapp-chat-17s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/raqam-whatsapp-chat-17s.mp4
+      - name: Extract QA contact sheet
+        run: |
+          ffmpeg -y -i out/raqam-whatsapp-chat-17s.mp4 -vf "fps=1/2.1,scale=360:640,tile=4x2" -frames:v 1 out/raqam-whatsapp-chat-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-whatsapp-chat-17s
+          path: |
+            out/raqam-whatsapp-chat-17s.mp4
+            out/raqam-whatsapp-chat-qa.jpg
