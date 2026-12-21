@@ -1,0 +1,49 @@
+name: Render Raqam 3D One-Take Film (15s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/raqam-3d-onetake/**"
+      - "scripts/build_raqam_3d_onetake.py"
+      - ".github/workflows/render-raqam-3d-onetake.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet numpy
+      - name: Fetch Three.js, font & build 3D film score
+        run: |
+          python3 scripts/build_raqam_3d_onetake.py
+          ls -lh experiments/raqam-3d-onetake/assets/
+      - name: Render 3D WebGL film with HyperFrames v0.10.56
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.10.56 render experiments/raqam-3d-onetake --output out/raqam-3d-onetake-15s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/raqam-3d-onetake-15s.mp4
+      - name: Extract QA contact sheet
+        run: |
+          ffmpeg -y -i out/raqam-3d-onetake-15s.mp4 -vf "fps=1/2,scale=360:640,tile=4x2" -frames:v 1 out/raqam-3d-onetake-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-3d-onetake-15s
+          path: |
+            out/raqam-3d-onetake-15s.mp4
+            out/raqam-3d-onetake-qa.jpg
