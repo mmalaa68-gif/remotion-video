@@ -116,8 +116,8 @@ html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#0B192C;c
 /* Top Al Jazeera Editorial Strap */
 #hud{position:absolute;top:156px;left:56px;right:56px;z-index:20;display:flex;justify-content:space-between;align-items:center;opacity:0}
 .aj-ribbon{display:inline-flex;align-items:stretch;background:rgba(11,25,44,.88);border-bottom:3px solid #E8A317}
-.aj-gold-blk{background:#E8A317;color:#0B192C;font-weight:900;font-size:25px;padding:9px 22px 9px 26px;clip-path:polygon(14% 0,100% 0,100% 100%,0% 100%)}
-.aj-txt{padding:9px 18px;font-size:25px;font-weight:700;color:#FFFFFF}
+.aj-gold-blk{background:#E8A317;color:#0B192C;font-weight:900;font-size:29px;padding:10px 24px 10px 28px;clip-path:polygon(14% 0,100% 0,100% 100%,0% 100%)}
+.aj-txt{padding:10px 20px;font-size:29px;font-weight:700;color:#FFFFFF}
 
 /* Bottom Progress Bar */
 #pt{position:absolute;bottom:224px;left:56px;right:56px;height:6px;background:rgba(255,255,255,.22);z-index:20}
@@ -131,7 +131,7 @@ html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#0B192C;c
 #ret-in{position:absolute;top:50%;left:50%;width:20px;height:20px;margin:-10px 0 0 -10px;background:#E8A317;transform:rotate(45deg)}
 #mt{position:absolute;bottom:278px;right:56px;left:56px}
 .kicker{display:inline-block;background:#E8A317;color:#0B192C;font-size:28px;font-weight:900;padding:8px 28px 8px 34px;margin-bottom:14px;clip-path:polygon(8% 0,100% 0,100% 100%,0% 100%)}
-.aj-card{background:rgba(11,25,44,.92);border-right:8px solid #E8A317;padding:24px 32px;overflow:hidden}
+.aj-card{background:rgba(11,25,44,.94);border-right:8px solid #E8A317;padding:26px 34px 34px;overflow:hidden}
 .mk{overflow:hidden;display:block;line-height:1.2}
 .ln{display:block}
 #mT{font-size:98px;font-weight:900;color:#FFFFFF}
@@ -141,7 +141,7 @@ html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#0B192C;c
 .sc{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:flex-end;padding:180px 56px 268px;opacity:0}
 .gold-rule{width:130px;height:8px;background:#E8A317;margin-bottom:20px;transform-origin:right center;transform:scaleX(0);clip-path:polygon(8% 0,100% 0,100% 100%,0% 100%)}
 .panel{position:relative;background:rgba(11,25,44,.84);border-right:8px solid #E8A317;padding:26px 34px}
-.kb{font-size:68px;font-weight:900;line-height:1.24;color:#FFFFFF;text-shadow:0 4px 20px rgba(0,0,0,.45)}
+.kb{font-size:68px;font-weight:900;line-height:1.30;color:#FFFFFF;text-shadow:0 4px 20px rgba(0,0,0,.45)}
 .km{font-size:40px;font-weight:500;color:#E2E8F0;margin-top:12px;line-height:1.38}
 .tag-sm{display:inline-block;background:#E8A317;color:#0B192C;font-size:26px;font-weight:900;padding:5px 20px 5px 26px;margin-bottom:14px;clip-path:polygon(10% 0,100% 0,100% 100%,0% 100%)}
 
@@ -153,14 +153,14 @@ html,body,#stage{width:1080px;height:1920px;overflow:hidden;background:#0B192C;c
 #s5{justify-content:center;padding-bottom:220px}
 .gold-band{background:#E8A317;color:#0B192C;border-right:12px solid #FFFFFF;padding:30px 36px;transform-origin:right center;transform:scaleX(0)}
 .gb-t{font-size:66px;font-weight:900;line-height:1.22;color:#0B192C}
-.gb-s{font-size:42px;font-weight:700;color:#0B192C;margin-top:12px;line-height:1.35}
+.gb-s{font-size:46px;font-weight:900;color:#0B192C;margin-top:14px;line-height:1.35}
 
 /* Scene 6 End Slate */
 #s6{justify-content:center;align-items:center;text-align:center;padding:160px 56px 240px}
 #r6{width:140px;height:10px;background:#E8A317;margin:0 auto 28px;transform:scaleX(0);clip-path:polygon(8% 0,100% 0,92% 100%,0% 100%)}
 #oT{font-size:94px;font-weight:900;color:#FFFFFF;line-height:1.18}
 #oS{font-size:34px;font-weight:900;color:#0B192C;background:#E8A317;padding:9px 30px;margin-top:26px;display:inline-block;clip-path:polygon(6% 0,100% 0,94% 100%,0% 100%)}
-#oG{font-size:30px;font-weight:500;color:#CBD5E1;margin-top:22px}
+#oG{font-size:34px;font-weight:700;color:#F8FAFC;margin-top:22px}
 </style></head><body>
 <div id="stage" data-composition-id="safiya-aj" data-width="1080" data-height="1920" data-start="0" data-duration="36">
   <video id="bg-video" src="./assets/bg_master.mp4" data-start="0" data-duration="36" data-track-index="0" muted playsinline></video>
@@ -256,9 +256,9 @@ t.to("#s3",{opacity:0,x:-50,duration:.45,ease:"power2.in"},16.95);
 
 // Scene 4
 t.set("#s4",{opacity:1},17.4);
-t.fromTo("#s4a",{opacity:0,x:65},{opacity:1,x:0,duration:.4,ease:"expo.out"},17.45);t.to("#s4a",{opacity:0,x:-45,duration:.3},19.25);
-t.fromTo("#s4b",{opacity:0,x:65},{opacity:1,x:0,duration:.4,ease:"expo.out"},19.6);t.to("#s4b",{opacity:0,x:-45,duration:.3},21.35);
-t.fromTo("#s4c",{opacity:0,x:65},{opacity:1,x:0,duration:.45,ease:"expo.out"},21.7);t.to("#s4",{opacity:0,x:-45,duration:.4},23.4);
+t.fromTo("#s4a",{opacity:0,x:65},{opacity:1,x:0,duration:.30,ease:"expo.out"},17.42);t.to("#s4a",{opacity:0,x:-60,duration:.16,ease:"power2.in"},19.34);
+t.fromTo("#s4b",{opacity:0,x:65},{opacity:1,x:0,duration:.30,ease:"expo.out"},19.50);t.to("#s4b",{opacity:0,x:-60,duration:.16,ease:"power2.in"},21.44);
+t.fromTo("#s4c",{opacity:0,x:65},{opacity:1,x:0,duration:.32,ease:"expo.out"},21.60);t.to("#s4",{opacity:0,x:-55,duration:.20,ease:"power2.in"},23.54);
 
 // Scene 5 (AJ+ Gold Punch Card)
 t.to("#outro-dim",{opacity:.36,duration:.6},23.8);t.set("#s5",{opacity:1},23.8);
@@ -271,8 +271,8 @@ t.to("#s5",{opacity:0,duration:.45},29.7);
 t.to("#hud",{opacity:0,duration:.4},30.0);t.to("#outro-dim",{opacity:.84,duration:.8},30.1);t.set("#s6",{opacity:1},30.2);
 t.to("#r6",{scaleX:1,duration:.55,ease:"expo.out"},30.35);
 t.fromTo("#oT",{yPercent:115},{yPercent:0,duration:.65,ease:"expo.out"},30.55);
-t.fromTo("#oS",{opacity:0,y:18},{opacity:1,y:0,duration:.5},31.1);
-t.fromTo("#oG",{opacity:0,y:16},{opacity:1,y:0,duration:.5},31.45);
+t.fromTo("#oS",{opacity:0,y:18},{opacity:1,y:0,duration:.45},30.85);
+t.fromTo("#oG",{opacity:0,y:16},{opacity:1,y:0,duration:.45},31.10);
 t.to("#outro-dim",{opacity:.97,duration:.9},35.0);
 window.__timelines["safiya-aj"]=t;})();
 </script></body></html>""", encoding="utf-8")
