@@ -1,0 +1,41 @@
+name: Render SGCRTVT Manim Engineering Film
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/sgcrtvt_manim_scene.py"
+      - "scripts/build_sgcrtvt_manim_audio.py"
+      - ".github/workflows/render-sgcrtvt-manim.yml"
+
+jobs:
+  render-manim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Manim system deps, Arabic fonts & FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-noto-core
+          pip install --quiet manim numpy
+      - name: Render Manim 9:16 scene
+        run: |
+          manim -qh --format=mp4 scripts/sgcrtvt_manim_scene.py SGCRTVTManim
+          mkdir -p out
+          RAW=$(find media/videos -name "SGCRTVTManim.mp4" | head -n 1)
+          echo "Rendered: $RAW"
+          test -f "$RAW"
+          python3 scripts/build_sgcrtvt_manim_audio.py
+          ffmpeg -y -i "$RAW" -i experiments/sgcrtvt-manim/audio.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out/sgcrtvt-manim.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/sgcrtvt-manim.mp4
+          ffmpeg -y -i out/sgcrtvt-manim.mp4 -vf "fps=1/2.4,scale=360:640,tile=4x2" -frames:v 1 out/sgcrtvt-manim-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sgcrtvt-manim
+          path: |
+            out/sgcrtvt-manim.mp4
+            out/sgcrtvt-manim-qa.jpg
