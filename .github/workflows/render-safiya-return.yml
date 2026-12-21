@@ -1,4 +1,4 @@
-name: Render Safiya BBC Documentary
+name: Render Safiya Al Jazeera Documentary
 on:
   push:
     branches: [main]
@@ -16,11 +16,11 @@ jobs:
         with: { python-version: "3.11" }
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python3 -m py_compile scripts/build_safiya_return.py && python3 scripts/build_safiya_return.py
-      - run: mkdir -p out && (npx --yes hyperframes@0.10.56 browser --install || true) && npx --yes hyperframes@0.10.56 render experiments/safiya-return --output out/safiya-bbc.mp4 --fps 30
-      - run: ffmpeg -y -i out/safiya-bbc.mp4 -vf "fps=1/3,scale=360:640,tile=4x3" -frames:v 1 -q:v 2 out/safiya-return-qa.jpg
+      - run: mkdir -p out && (npx --yes hyperframes@0.10.56 browser --install || true) && npx --yes hyperframes@0.10.56 render experiments/safiya-return --output out/safiya-aljazeera.mp4 --fps 30
+      - run: ffmpeg -y -i out/safiya-aljazeera.mp4 -vf "fps=1/3,scale=360:640,tile=4x3" -frames:v 1 -q:v 2 out/safiya-return-qa.jpg
       - uses: actions/upload-artifact@v4
         with:
-          name: safiya-bbc-documentary
+          name: safiya-aljazeera-documentary
           path: |
-            out/safiya-bbc.mp4
+            out/safiya-aljazeera.mp4
             out/safiya-return-qa.jpg
