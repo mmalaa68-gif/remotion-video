@@ -4,450 +4,294 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>مطبعة رقم | RAQAM PRINT</title>
-<meta name="description" content="مطبعة رقم — الخرطوم بحري. طباعة تجارية ومؤسسية وتصميم جرافيكي منذ 2001. صمّم وعاين كرت عملك مباشرة." />
+<meta name="description" content="مطبعة رقم — الخرطوم بحري. طباعة تجارية ومؤسسية وتصميم جرافيكي منذ 2001." />
 <meta property="og:title" content="مطبعة رقم | RAQAM PRINT" />
-<meta property="og:description" content="الخرطوم بحري · معاينة فورية لكرت عملك · واتساب 0912431693" />
+<meta property="og:description" content="الخرطوم بحري · طباعة تجارية ومؤسسية منذ 2001 · واتساب 0912431693" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"مطبعة رقم - RAQAM PRINT","foundingDate":"2001","telephone":["+249912431693","+249121212414"],"address":{"@type":"PostalAddress","addressLocality":"Khartoum Bahri","addressCountry":"SD"},"geo":{"@type":"GeoCoordinates","latitude":15.627336,"longitude":32.532690},"url":"https://mmalaa68-gif.github.io/remotion-video/"}
-
-// Full-bleed parallax on printing press background + floating headline
-const hBg = document.getElementById("hero-bg");
-const hTitle = document.querySelector(".hero-bleed h1");
-const hSub = document.querySelector(".hero-bleed p");
-addEventListener("scroll", () => {
-  const y = window.scrollY || 0;
-  if (hBg && y < 1200) {
-    hBg.style.transform = `translateY(${y * 0.28}px) scale(1.08)`;
-    if (hTitle) hTitle.style.transform = `translateY(${-y * 0.14}px)`;
-    if (hSub) hSub.style.transform = `translateY(${-y * 0.08}px)`;
-  }
-}, { passive: true });
-
-// True finger drag + 3D tilt spring on floating business card
-let dragging = false, sx = 0, sy = 0;
-stage.addEventListener("pointerdown", (e) => {
-  dragging = true; sx = e.clientX; sy = e.clientY;
-  bcard.style.cursor = "grabbing";
-});
-addEventListener("pointermove", (e) => {
-  if (!dragging) return;
-  const dx = Math.max(-90, Math.min(90, e.clientX - sx));
-  const dy = Math.max(-70, Math.min(70, e.clientY - sy));
-  bcard.style.transform = `translate(${dx * 0.55}px, ${dy * 0.55}px) rotateY(${dx * 0.28}deg) rotateX(${-dy * 0.25}deg) scale(1.03)`;
-});
-addEventListener("pointerup", () => {
-  if (!dragging) return;
-  dragging = false; bcard.style.cursor = "grab";
-  bcard.style.transform = "translate(0,0) rotateY(0) rotateX(0) scale(1)";
-});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --bg:#F6F3EC;--surface:#FFFFFF;--navy:#0C172B;--navy2:#132444;
-  --gold:#BCA26E;--gold-dk:#8F723B;--ink:#111827;--muted:#5B6370;
-  --hair:rgba(12,23,43,.09);--r:24px;
+  --ivory:#F7F4EC;--navy:#0C172B;--gold:#BCA26E;--gold-dk:#8F723B;
+  --ink:#141821;--muted:#5A6270;--hair:rgba(12,23,43,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  background:var(--bg);color:var(--ink);
-  font-family:'Alexandria',system-ui,-apple-system,sans-serif;
-  line-height:1.58;padding-bottom:108px;
-  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  background:var(--ivory);color:var(--ink);
+  font-family:'Alexandria',system-ui,sans-serif;
+  line-height:1.6;padding-bottom:82px;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
 .ltr{direction:ltr;unicode-bidi:isolate}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
 
-/* Floating Liquid Glass Nav */
-.nav{
-  position:sticky;top:12px;z-index:60;max-width:828px;margin:12px auto 0;
-  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(160%);
-  -webkit-backdrop-filter:blur(22px) saturate(160%);
-  border:1px solid rgba(255,255,255,.92);box-shadow:0 8px 30px rgba(12,23,43,.06);
-  border-radius:999px;
+/* Floating Minimal Glass Header */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(12,23,43,.68),transparent);
+  transition:background .3s,backdrop-filter .3s;
 }
-.nav-id{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
-.nav-id svg{width:32px;height:32px}
-.nav-id b{font-size:15px;font-weight:800}
-.nav-r{display:flex;align-items:center;gap:6px}
-.lang-btn{cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;background:rgba(12,23,43,.06);color:var(--navy);border:1px solid var(--hair);padding:7px 12px;border-radius:999px}
-.nav-cta{text-decoration:none;font-size:12.5px;font-weight:700;background:var(--navy);color:#fff;padding:7px 15px;border-radius:999px}
-
-/* Editorial Hero + Live Card Studio */
-.hero{padding:46px 0 28px;text-align:center}
-.eyebrow{display:inline-block;font-size:12px;font-weight:700;color:var(--gold-dk);letter-spacing:.8px;margin-bottom:12px}
-.hero h1{font-size:clamp(30px,7.6vw,54px);font-weight:900;color:var(--navy);line-height:1.18;letter-spacing:-.8px;max-width:16ch;margin:0 auto 12px}
-.hero p{font-size:clamp(14.5px,3.6vw,17.5px);color:var(--muted);max-width:44ch;margin:0 auto 28px}
-
-/* Studio Shell */
-.studio{
-  background:var(--surface);border:1px solid var(--hair);border-radius:28px;
-  padding:24px 18px;box-shadow:0 24px 64px rgba(12,23,43,.08);
-  display:grid;gap:22px;text-align:inherit;margin-bottom:16px;
+nav.scrolled{
+  background:rgba(12,23,43,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(188,162,110,.25);
 }
-@media(min-width:720px){.studio{grid-template-columns:1.12fr .88fr;padding:30px;align-items:center}}
+.n-id{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.n-id svg{width:32px;height:32px}
+.n-id b{font-size:15px;font-weight:800}
+.n-r{display:flex;align-items:center;gap:8px}
+.lang-btn{cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.26);padding:6px 12px;border-radius:999px}
+.n-cta{text-decoration:none;font-size:12.5px;font-weight:800;background:var(--gold);color:var(--navy);padding:7px 15px;border-radius:999px}
 
-/* Interactive Live Business Card Mockup */
-.card-stage{
-  perspective:1100px;display:flex;align-items:center;justify-content:center;
-  padding:26px 12px;border-radius:20px;
-  background:radial-gradient(circle at 50% 45%,#EAE5D9 0%,#DCD5C5 100%);
-}
-.bcard{
-  position:relative;width:100%;max-width:390px;aspect-ratio:1.75/1;
-  border-radius:14px;padding:22px 24px;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:space-between;
-  box-shadow:0 28px 54px rgba(12,23,43,.28),0 2px 6px rgba(0,0,0,.12);
-  transition:transform .16s ease-out,background .35s ease,color .35s ease;
-  transform-style:preserve-3d;cursor:grab;
-}
-.bcard .sheen{
-  position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(125deg,rgba(255,255,255,.26) 0%,transparent 38%,transparent 62%,rgba(255,255,255,.10) 100%);
-}
-.bcard.f-navy{background:linear-gradient(145deg,#142544,#0C172B);color:#F7F4EC;border:1px solid rgba(188,162,110,.38)}
-.bcard.f-ivory{background:linear-gradient(145deg,#FFFDF8,#F2ECE0);color:#0C172B;border:1px solid rgba(12,23,43,.14)}
-.bcard.f-gold{background:linear-gradient(145deg,#D5BE8B,#B4965B);color:#0C172B;border:1px solid rgba(12,23,43,.16)}
-.bc-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
-.bc-logo{width:34px;height:34px}
-.bc-brand{font-size:11px;font-weight:800;letter-spacing:1.6px;opacity:.85}
-.bc-mid{position:relative;z-index:2}
-.bc-name{font-size:clamp(19px,4.5vw,23px);font-weight:800;line-height:1.2}
-.bc-role{font-size:12.5px;font-weight:500;opacity:.82;margin-top:2px}
-.bc-bot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-weight:600;opacity:.82;position:relative;z-index:2}
-.f-navy .bc-co{color:var(--gold)}
-
-/* Studio Controls */
-.ctrl{display:grid;gap:12px;text-align:right}
-html[dir="ltr"] .ctrl{text-align:left}
-.ctrl-lbl{font-size:11.5px;font-weight:700;color:var(--gold-dk);margin-bottom:4px;display:block}
-.swatches{display:flex;gap:8px;flex-wrap:wrap}
-.sw{
-  cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;
-  padding:8px 14px;border-radius:999px;border:1.5px solid var(--hair);
-  background:var(--bg);color:var(--navy);display:inline-flex;align-items:center;gap:7px;
-}
-.sw i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.15)}
-.sw.active{border-color:var(--navy);background:var(--surface);box-shadow:0 4px 12px rgba(12,23,43,.08)}
-.field input{
-  width:100%;font-family:inherit;font-size:14px;font-weight:600;color:var(--navy);
-  background:var(--bg);border:1px solid var(--hair);border-radius:12px;padding:11px 14px;outline:none;
-}
-.field input:focus{border-color:var(--navy);background:#fff}
-.btn-main{
-  display:flex;align-items:center;justify-content:center;text-decoration:none;
-  background:var(--navy);color:#fff;font-weight:700;font-size:14.5px;
-  padding:13px 18px;border-radius:999px;margin-top:4px;
-}
-
-/* Bento Grid */
-.bento{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
-@media(min-width:640px){.bento-2{grid-template-columns:1.15fr .85fr}.bento-even{grid-template-columns:1fr 1fr}.bento-4{grid-template-columns:repeat(4,1fr)}}
-.tile{background:var(--surface);border-radius:var(--r);padding:24px 22px;border:1px solid var(--hair);box-shadow:0 4px 18px rgba(12,23,43,.03)}
-.tile-dark{background:linear-gradient(155deg,var(--navy2),var(--navy));color:#fff;border-color:rgba(188,162,110,.22)}
-.t-k{font-size:12px;font-weight:700;color:var(--gold-dk);margin-bottom:6px}
-.tile-dark .t-k{color:var(--gold)}
-.t-big{font-size:clamp(22px,5vw,30px);font-weight:800;color:var(--navy);line-height:1.25;margin-bottom:8px}
-.tile-dark .t-big{color:#fff}
-.t-num{font-size:clamp(48px,12vw,68px);font-weight:900;color:var(--gold);line-height:1;margin-bottom:6px}
-.t-p{font-size:14.5px;color:var(--muted)}
-.tile-dark .t-p{color:rgba(247,244,236,.78)}
-
-/* Photo Bento */
-.photo-tile{position:relative;overflow:hidden;border-radius:var(--r);min-height:210px;background:var(--navy);border:1px solid var(--hair)}
-.photo-tile img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.photo-cap{position:absolute;inset:auto 0 0 0;padding:28px 18px 16px;background:linear-gradient(180deg,transparent,rgba(12,23,43,.84));color:#fff;font-size:14px;font-weight:700}
-
-/* 4-Step Workflow */
-.step-num{font-size:24px;font-weight:900;color:var(--gold-dk);margin-bottom:4px}
-.step h3{font-size:15.5px;font-weight:800;color:var(--navy);margin-bottom:4px}
-.step p{font-size:13px;color:var(--muted)}
-
-/* Chips */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{font-size:13px;font-weight:600;color:#F7F4EC;background:rgba(255,255,255,.08);border:1px solid rgba(188,162,110,.30);padding:6px 14px;border-radius:999px}
-
-/* Scroll-Driven Reveal */
-@supports (animation-timeline: view()) {
-  .rev{animation:up linear both;animation-timeline:view();animation-range:entry 4% cover 20%}
-  @keyframes up{from{opacity:.25;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-}
-
-/* Quote Builder */
-.sec-h{text-align:center;padding:30px 0 14px}
-.sec-h h2{font-size:clamp(24px,5.6vw,34px);font-weight:900;color:var(--navy)}
-.svc-list{display:grid;gap:9px;margin-bottom:12px}
-.svc{
-  width:100%;text-align:inherit;cursor:pointer;font-family:inherit;
-  background:var(--surface);border:1.5px solid var(--hair);border-radius:18px;
-  padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;
-}
-.svc.active{border-color:var(--navy);box-shadow:0 8px 22px rgba(12,23,43,.07)}
-.svc h3{font-size:16px;font-weight:800;color:var(--navy)}
-.svc p{font-size:13px;color:var(--muted)}
-.dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2px solid rgba(12,23,43,.22);position:relative}
-.svc.active .dot{border-color:var(--navy);background:var(--navy)}
-.svc.active .dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--gold)}
-
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.opt{background:var(--surface);border:1px solid var(--hair);border-radius:16px;padding:11px 14px}
-.opt label{display:block;font-size:11.5px;font-weight:700;color:var(--gold-dk);margin-bottom:4px}
-.opt select{width:100%;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--navy);background:transparent;border:none;outline:none}
-
-.wa-box{background:var(--navy);color:#fff;border-radius:var(--r);padding:22px;display:grid;gap:12px;margin-bottom:14px}
-.wa-box small{font-size:12px;color:var(--gold);font-weight:700}
-.wa-box .msg{font-size:14.5px;color:#F3F4F6;white-space:pre-line}
-.btn-gold{display:flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy);text-decoration:none;font-weight:800;font-size:15.5px;padding:13px;border-radius:999px}
-
-/* Contacts */
-.c-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--hair);gap:10px}
-.c-row:last-child{border-bottom:none;padding-bottom:0}
-.c-lbl{font-size:12px;color:var(--muted);font-weight:600}
-.c-val{font-size:18px;font-weight:800;color:var(--navy);text-decoration:none}
-.c-acts{display:flex;gap:8px;align-items:center}
-.cp{cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;background:var(--bg);color:var(--navy);border:1px solid var(--hair);padding:6px 12px;border-radius:999px}
-.go{text-decoration:none;font-size:12.5px;font-weight:700;color:var(--gold-dk)}
-footer{text-align:center;font-size:12px;color:var(--muted);padding:22px 0 8px}
-
-#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--navy);color:var(--gold);font-size:13px;font-weight:700;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;transition:.2s}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-.dock{
-  position:fixed;bottom:14px;left:16px;right:16px;z-index:80;max-width:440px;margin:0 auto;
-  background:rgba(12,23,43,.84);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px;
-  display:grid;grid-template-columns:1.3fr 1fr;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.28);
-}
-.db{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;font-weight:800;padding:11px;border-radius:999px}
-.db-g{background:var(--gold);color:var(--navy)}
-.db-l{background:rgba(255,255,255,.12);color:#fff}
-@media(prefers-reduced-motion:reduce){.rev{animation:none!important}}
-
-/* Full-Bleed Modern Press Hero with Floating Type */
-.hero-bleed{
-  position:relative;overflow:hidden;min-height:92svh;
-  display:flex;flex-direction:column;justify-content:center;
-  padding:96px 16px 54px;margin-top:-66px;
-  background:#0C172B;color:#fff;text-align:center;
+/* Full-Bleed Cinematic Hero (Floating Type Over Press Machinery) */
+.hero{
+  position:relative;min-height:100svh;width:100%;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:120px 22px 92px;overflow:hidden;background:var(--navy);color:#fff;
 }
 .hero-bg{
-  position:absolute;inset:-8% 0;z-index:0;
+  position:absolute;inset:-10% 0;z-index:0;
   background:url('./assets/press1.jpg') center/cover no-repeat;
-  filter:saturate(.78) contrast(1.06) brightness(.52);
-  transform:translateY(0) scale(1.08);will-change:transform;
+  filter:brightness(.48) contrast(1.08) saturate(.80);
+  will-change:transform;
 }
 .hero-scrim{
   position:absolute;inset:0;z-index:1;
-  background:linear-gradient(180deg,rgba(12,23,43,.72) 0%,rgba(12,23,43,.48) 45%,rgba(12,23,43,.92) 100%);
+  background:linear-gradient(180deg,rgba(12,23,43,.58) 0%,rgba(12,23,43,.28) 45%,rgba(12,23,43,.90) 100%);
 }
-.hero-inner{position:relative;z-index:2;max-width:860px;margin:0 auto;width:100%}
-.hero-bleed .eyebrow{
-  color:#E5CFA0;letter-spacing:1.4px;text-shadow:0 4px 18px rgba(0,0,0,.55);
+.hero-in{position:relative;z-index:2;max-width:920px;margin:0 auto;width:100%}
+.hero-k{font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1.4px;margin-bottom:14px;will-change:transform}
+.hero h1{
+  font-size:clamp(42px,11vw,88px);font-weight:900;line-height:1.06;
+  letter-spacing:-1.4px;color:#fff;text-shadow:0 18px 56px rgba(0,0,0,.55);
+  margin-bottom:16px;will-change:transform;
 }
-.hero-bleed h1{
-  color:#FFFFFF;text-shadow:0 16px 48px rgba(0,0,0,.62);
-  transform:translateY(0);will-change:transform;
-}
-.hero-bleed p{
-  color:rgba(247,244,236,.88);text-shadow:0 6px 24px rgba(0,0,0,.55);
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero-p{
+  font-size:clamp(16px,4vw,22px);font-weight:400;color:rgba(247,244,236,.88);
+  max-width:34ch;margin-bottom:32px;text-shadow:0 6px 24px rgba(0,0,0,.55);
   will-change:transform;
 }
-.hero-bleed .studio{
-  background:rgba(12,23,43,.46);
-  backdrop-filter:blur(22px) saturate(140%);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);
-  border:1px solid rgba(188,162,110,.34);
-  color:#F7F4EC;
-  box-shadow:0 32px 72px rgba(0,0,0,.48);
+.hero-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn-g{text-decoration:none;background:var(--gold);color:var(--navy);font-weight:800;font-size:15px;padding:13px 26px;border-radius:999px}
+.btn-o{text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.45);font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px}
+
+/* Chapter 2: Editorial Split Story */
+.chapter{padding:76px 0}
+.split{display:grid;gap:32px;align-items:center}
+@media(min-width:720px){.split{grid-template-columns:1.08fr .92fr}}
+.sec-k{font-size:12px;font-weight:800;color:var(--gold-dk);letter-spacing:1px;margin-bottom:10px}
+.split h2{font-size:clamp(28px,6vw,44px);font-weight:900;color:var(--navy);line-height:1.18;margin-bottom:16px}
+.split p{font-size:16px;color:var(--muted);margin-bottom:22px}
+.yr-bar{display:flex;align-items:baseline;gap:16px;border-top:1px solid var(--hair);padding-top:18px}
+.yr-bar strong{font-size:28px;font-weight:900;color:var(--navy)}
+.yr-bar span{font-size:13.5px;color:var(--muted)}
+.yr-line{flex:1;height:1px;background:var(--gold)}
+.ed-photo{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:4/5;background:var(--navy)}
+.ed-photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Chapter 3: Dark Monumental Proof Band */
+.dark-band{background:var(--navy);color:#fff;padding:74px 0}
+.proof-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:34px;border-bottom:1px solid rgba(188,162,110,.28);margin-bottom:30px}
+.mega-n{font-size:clamp(68px,18vw,124px);font-weight:900;color:var(--gold);line-height:.9}
+.proof-txt h2{font-size:clamp(22px,5vw,32px);font-weight:800;margin-bottom:4px}
+.proof-txt p{font-size:15px;color:rgba(247,244,236,.72)}
+.sec-grid{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:16px;font-weight:600;color:rgba(247,244,236,.92)}
+.sec-grid span::before{content:"· ";color:var(--gold);font-weight:900}
+
+/* Chapter 4: Minimal Hairline Services Index (Zero Boxes) */
+.svc-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.svc-head h2{font-size:clamp(28px,6vw,44px);font-weight:900;color:var(--navy);line-height:1.15}
+.index-list{border-top:1px solid var(--hair)}
+.idx-row{
+  width:100%;text-align:inherit;cursor:pointer;font-family:inherit;
+  background:transparent;border:none;border-bottom:1px solid var(--hair);
+  padding:22px 4px;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;
+  color:var(--navy);transition:background .2s;
 }
-.hero-bleed .card-stage{
-  background:transparent;padding:24px 8px;
-  touch-action:none;
+.idx-row:hover,.idx-row.active{background:rgba(12,23,43,.035)}
+.idx-n{font-size:14px;font-weight:800;color:var(--gold-dk)}
+.idx-t{font-size:clamp(19px,4.5vw,25px);font-weight:800;line-height:1.25}
+.idx-d{font-size:14px;color:var(--muted);margin-top:4px}
+.idx-mark{font-size:13px;font-weight:800;color:var(--gold-dk);padding:6px 12px;border:1px solid var(--gold);border-radius:999px;white-space:nowrap}
+.idx-row.active .idx-mark{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+
+.inquiry-strip{
+  margin-top:26px;background:var(--navy);color:#fff;padding:24px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-radius:6px;
 }
-.hero-bleed .ctrl{color:#F7F4EC}
-.hero-bleed .ctrl-lbl{color:#E5CFA0}
-.hero-bleed .sw{
-  background:rgba(255,255,255,.08);color:#fff;border-color:rgba(188,162,110,.35);
+.inquiry-strip small{display:block;font-size:12px;color:var(--gold);font-weight:700;margin-bottom:4px}
+.inquiry-strip p{font-size:15px;color:#F3F4F6}
+
+/* Chapter 5: 4-Step Execution Rhythm */
+.steps{display:grid;gap:22px;border-top:1px solid var(--hair);padding-top:34px;margin-top:16px}
+@media(min-width:640px){.steps{grid-template-columns:repeat(4,1fr)}}
+.st-n{font-size:13px;font-weight:800;color:var(--gold-dk);margin-bottom:6px}
+.st h3{font-size:16.5px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.st p{font-size:13.5px;color:var(--muted)}
+
+/* Chapter 6: Contacts */
+.ct-wrap{border-top:1px solid var(--hair);padding-top:48px}
+.ct-row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--hair);gap:10px}
+.ct-l{font-size:12.5px;color:var(--muted);font-weight:600}
+.ct-v{font-size:clamp(19px,5vw,26px);font-weight:900;color:var(--navy);text-decoration:none}
+.ct-a{display:flex;gap:10px;align-items:center}
+.cp{cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;background:transparent;color:var(--navy);border:1px solid var(--hair);padding:7px 14px;border-radius:999px}
+.go{text-decoration:none;font-size:13.5px;font-weight:800;color:var(--gold-dk)}
+footer{text-align:center;font-size:12.5px;color:var(--muted);padding:34px 22px 16px}
+
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--navy);color:var(--gold);font-size:13px;font-weight:700;padding:8px 18px;border-radius:999px;opacity:0;pointer-events:none;z-index:99;transition:.2s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Scroll reveal */
+@supports (animation-timeline: view()) {
+  .rv{animation:fd linear both;animation-timeline:view();animation-range:entry 4% cover 22%}
+  @keyframes fd{from{opacity:.2;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
 }
-.hero-bleed .sw.active{
-  background:#BCA26E;color:#0C172B;border-color:#BCA26E;
-}
-.hero-bleed .field input{
-  background:rgba(255,255,255,.09);color:#fff;border-color:rgba(255,255,255,.18);
-}
-.hero-bleed .field input:focus{background:rgba(255,255,255,.16);border-color:#BCA26E}
-.hero-bleed .btn-main{background:#BCA26E;color:#0C172B;font-weight:800}
-.drag-hint{font-size:11.5px;color:rgba(229,207,160,.82);text-align:center;margin-top:8px;font-weight:600}
+
+/* Sticky Dock */
+.dock{position:fixed;bottom:0;left:0;right:0;z-index:70;background:rgba(12,23,43,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(188,162,110,.3);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.dock-in{max-width:920px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.db{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14.5px;font-weight:800;padding:11px;border-radius:999px}
+.db-g{background:var(--gold);color:var(--navy)}
+.db-o{border:1px solid rgba(255,255,255,.35);color:#fff}
+@media(prefers-reduced-motion:reduce){.rv{animation:none!important}}
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <nav class="nav">
-    <a class="nav-id" href="#">
-      <svg viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="22" fill="#0C172B"/><rect x="24" y="19" width="14" height="10" fill="#BCA26E"/><rect x="42" y="19" width="14" height="10" fill="#BCA26E"/><path d="M74 35V78H26V52H56V64H38V68H62V35H74Z" fill="#F7F4EC"/><rect x="26" y="35" width="28" height="11" fill="#F7F4EC"/></svg>
-      <b data-i18n="brand">مطبعة رقم</b>
-    </a>
-    <div class="nav-r">
-      <button class="lang-btn" id="lang-btn" type="button">EN</button>
-      <a class="nav-cta" href="#order" data-i18n="nav_cta">اطلب الآن</a>
-    </div>
-  </nav>
+<nav id="nav">
+  <a class="n-id" href="#">
+    <svg viewBox="0 0 100 100" fill="none"><rect width="100" height="100" rx="18" fill="#0C172B" stroke="#BCA26E" stroke-width="5"/><rect x="24" y="19" width="14" height="10" fill="#BCA26E"/><rect x="42" y="19" width="14" height="10" fill="#BCA26E"/><path d="M74 35V78H26V52H56V64H38V68H62V35H74Z" fill="#F7F4EC"/><rect x="26" y="35" width="28" height="11" fill="#F7F4EC"/></svg>
+    <b data-i18n="brand">مطبعة رقم</b>
+  </a>
+  <div class="n-r">
+    <button class="lang-btn" id="lang-btn" type="button">EN</button>
+    <a class="n-cta" href="#services" data-i18n="nav_cta">الخدمات</a>
+  </div>
+</nav>
 
-  <!-- Hero + Live Business Card Studio -->
-  <header class="hero hero-bleed" id="hero-bleed">
-  <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+<!-- 1. Full-Bleed Modern Press Floor Hero with Floating Text -->
+<header class="hero">
+  <div class="hero-bg" id="h-bg" aria-hidden="true"></div>
   <div class="hero-scrim" aria-hidden="true"></div>
-  <div class="hero-inner">
-    <span class="eyebrow" data-i18n="eyebrow">الخرطوم بحري · منذ 2001</span>
-    <h1 data-i18n="h1">جرّب كرت عملك قبل أن يُطبع.</h1>
-    <p data-i18n="hp">اكتب اسمك ومؤسستك واختر خامة رقم الرسمية — لتشاهد النتيجة فوراً قبل الطلب.</p>
+  <div class="hero-in">
+    <div class="hero-k" id="h-k" data-i18n="hk">RAQAM PRINT · الخرطوم بحري</div>
+    <h1 id="h-t" data-i18n-html="ht">مطبعة <em>رقم</em></h1>
+    <p class="hero-p" id="h-p" data-i18n="hp">خبرة ربع قرنٍ في الطباعة التجارية والمؤسسية والتصميم — بدقّة تنفيذ ومواعيد واضحة.</p>
+    <div class="hero-acts">
+      <a class="btn-g" id="hero-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="cta1">اطلب عبر واتساب</a>
+      <a class="btn-o" href="#services" data-i18n="cta2">استعرض الخدمات</a>
+    </div>
+  </div>
+</header>
 
-    <div class="studio">
-      <div class="card-stage" id="card-stage">
-        <div class="bcard f-navy" id="bcard">
-          <div class="sheen"></div>
-          <div class="bc-top">
-            <svg class="bc-logo" viewBox="0 0 100 100" fill="none">
-              <rect width="100" height="100" rx="18" fill="#0C172B" stroke="#BCA26E" stroke-width="4"/>
-              <rect x="24" y="19" width="14" height="10" fill="#BCA26E"/>
-              <rect x="42" y="19" width="14" height="10" fill="#BCA26E"/>
-              <path d="M74 35V78H26V52H56V64H38V68H62V35H74Z" fill="#F7F4EC"/>
-              <rect x="26" y="35" width="28" height="11" fill="#F7F4EC"/>
-            </svg>
-            <span class="bc-brand ltr">RAQAM PRINT</span>
-          </div>
-          <div class="bc-mid">
-            <div class="bc-name" id="bc-name">أحمد محمد</div>
-            <div class="bc-role" id="bc-role">المدير التنفيذي</div>
-          </div>
-          <div class="bc-bot">
-            <span class="bc-co" id="bc-co">مؤسستك هنا</span>
-            <span class="ltr">0912431693</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="ctrl">
-        <div>
-          <span class="ctrl-lbl" data-i18n="fin_l">اختر الخامة</span>
-          <div class="swatches">
-            <button class="sw active" type="button" data-f="f-navy" data-fname="الكحلي الفاخر"><i style="background:#0C172B"></i><span data-i18n="f1">كحلي</span></button>
-            <button class="sw" type="button" data-f="f-ivory" data-fname="العاجي القطني"><i style="background:#F7F4EC"></i><span data-i18n="f2">عاجي</span></button>
-            <button class="sw" type="button" data-f="f-gold" data-fname="النحاسي الذهبي"><i style="background:#BCA26E"></i><span data-i18n="f3">ذهبي</span></button>
-          </div>
-        </div>
-        <div class="field"><span class="ctrl-lbl" data-i18n="n_l">الاسم</span><input id="in-name" type="text" value="أحمد محمد" maxlength="32" /></div>
-        <div class="field"><span class="ctrl-lbl" data-i18n="r_l">المسمى الوظيفي</span><input id="in-role" type="text" value="المدير التنفيذي" maxlength="34" /></div>
-        <div class="field"><span class="ctrl-lbl" data-i18n="co_l">المؤسسة أو الشركة</span><input id="in-co" type="text" value="مؤسستك هنا" maxlength="34" /></div>
-        <a class="btn-main" id="card-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="card_cta">اطلب هذا التصميم عبر واتساب</a>
-        <div class="drag-hint">اسحب الكرت بإصبعك لتجربة الميلان واللمعة</div>
+<!-- 2. Editorial Split Story -->
+<section class="chapter">
+  <div class="wrap split rv">
+    <div>
+      <div class="sec-k" data-i18n="sk">المسيرة</div>
+      <h2 data-i18n="sh">من السوق العربي إلى الخرطوم بحري</h2>
+      <p data-i18n="sp">انطلقت مسيرتنا عام 2001 باسم «طارق لخدمات الطباعة»، وأُعيد إطلاقها عام 2026 بهوية حديثة باسم مطبعة رقم لخدمة المؤسسات والشركات في السودان.</p>
+      <div class="yr-bar">
+        <div><strong class="ltr">2001</strong><br/><span data-i18n="y1">التأسيس</span></div>
+        <div class="yr-line"></div>
+        <div><strong class="ltr">2026</strong><br/><span data-i18n="y2">الخرطوم بحري</span></div>
       </div>
     </div>
-  </div>
-  </header>
-
-  <!-- 4-Step Institutional Workflow -->
-  <div class="bento bento-4 rev">
-    <div class="tile step"><div class="step-num ltr">01</div><h3 data-i18n="st1_h">استلام المواصفات</h3><p data-i18n="st1_p">الملف والكمية والخامة عبر واتساب.</p></div>
-    <div class="tile step"><div class="step-num ltr">02</div><h3 data-i18n="st2_h">بروفة رقمية</h3><p data-i18n="st2_p">مراجعة واعتماد نهائي قبل الطباعة.</p></div>
-    <div class="tile step"><div class="step-num ltr">03</div><h3 data-i18n="st3_h">تنفيذ وتشطيب</h3><p data-i18n="st3_p">أوفست أو ديجيتال وقص وتجليد دقيق.</p></div>
-    <div class="tile step"><div class="step-num ltr">04</div><h3 data-i18n="st4_h">التسليم</h3><p data-i18n="st4_p">جاهز للاستلام في الخرطوم بحري.</p></div>
-  </div>
-
-  <!-- Reference Photos -->
-  <div class="bento bento-even">
-    <div class="photo-tile rev"><img src="./assets/press1.jpg" alt="Offset printing" loading="lazy" onerror="this.parentElement.style.display='none'"/><div class="photo-cap" data-i18n="cap1">طباعة أوفست وديجيتال</div></div>
-    <div class="photo-tile rev"><img src="./assets/press2.jpg" alt="Binding workshop" loading="lazy" onerror="this.parentElement.style.display='none'"/><div class="photo-cap" data-i18n="cap2">قص وتجليد وتشطيب دقيق</div></div>
-  </div>
-
-  <!-- Story & +25 -->
-  <div class="bento bento-2">
-    <div class="tile rev">
-      <div class="t-k" data-i18n="story_k">المسيرة</div>
-      <div class="t-big" data-i18n="story_h">ربع قرنٍ من الخبرة، بهويةٍ متجددة.</div>
-      <p class="t-p" data-i18n="story_p">تأسست عام 2001 في الخرطوم (السوق العربي) باسم «طارق لخدمات الطباعة»، وأُعيد إطلاقها عام 2026 في الخرطوم بحري باسم مطبعة رقم.</p>
-    </div>
-    <div class="tile tile-dark rev">
-      <div class="t-k" data-i18n="proof_k">الثقة والأثر</div>
-      <div class="t-num ltr">+25</div>
-      <div class="t-big" style="font-size:20px;margin-bottom:4px" data-i18n="proof_h">عميل مؤسسي</div>
-      <p class="t-p" data-i18n="proof_p">عبر 9 قطاعات رئيسية في السودان.</p>
+    <div class="ed-photo">
+      <img src="./assets/press2.jpg" alt="Printing and binding workshop" loading="lazy" onerror="this.parentElement.style.display='none'"/>
     </div>
   </div>
+</section>
 
-  <div class="tile tile-dark rev" style="margin-bottom:14px">
-    <div class="t-k" data-i18n="sec_k">القطاعات التي نخدمها</div>
-    <div class="chips" id="chips"></div>
+<!-- 3. Dark Monumental Proof Band -->
+<section class="dark-band">
+  <div class="wrap rv">
+    <div class="proof-top">
+      <div class="proof-txt">
+        <div class="sec-k" style="color:var(--gold)" data-i18n="pk">الثقة والأثر</div>
+        <h2 data-i18n="ph">عميل مؤسسي عبر 9 قطاعات</h2>
+        <p data-i18n="pp">شركات وهيئات ومؤسسات اختارت الانضباط والجودة.</p>
+      </div>
+      <div class="mega-n ltr">+25</div>
+    </div>
+    <div class="sec-grid" id="sectors"></div>
   </div>
+</section>
 
-  <!-- Smart Quote Builder -->
-  <section id="order">
-    <div class="sec-h"><div class="t-k" data-i18n="ord_k">الخدمات</div><h2 data-i18n="ord_h">جهّز طلبك في ثوانٍ</h2></div>
-    <div class="svc-list" id="svc-list"></div>
-    <div class="opts">
-      <div class="opt"><label for="qty" data-i18n="qty_l">الكمية التقريبية</label><select id="qty"><option value="أقل من 100">أقل من 100</option><option value="100 – 500">100 – 500</option><option value="500 – 1,000">500 – 1,000</option><option value="أكثر من 1,000">أكثر من 1,000</option></select></div>
-      <div class="opt"><label for="urg" data-i18n="urg_l">موعد التسليم</label><select id="urg"><option value="عادي">عادي</option><option value="مستعجل">مستعجل</option></select></div>
+<!-- 4. Hairline Services Index -->
+<section class="chapter" id="services">
+  <div class="wrap rv">
+    <div class="svc-head">
+      <div><div class="sec-k" data-i18n="svk">ماذا ننفّذ</div><h2 data-i18n="svh">فهرس الخدمات</h2></div>
     </div>
-    <div class="wa-box rev">
-      <small data-i18n="wa_lbl">رسالتك الجاهزة إلى واتساب (0912431693)</small>
-      <div class="msg" id="wa-msg"></div>
-      <a class="btn-gold" id="wa-send" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="wa_btn">إرسال الطلب عبر واتساب</a>
+    <div class="index-list" id="svc-list"></div>
+    <div class="inquiry-strip">
+      <div>
+        <small data-i18n="inq_k">الطلب الجاهز إلى واتساب (0912431693)</small>
+        <p id="wa-msg"></p>
+      </div>
+      <a class="btn-g" id="wa-send" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="inq_b">إرسال عبر واتساب</a>
     </div>
-  </section>
 
-  <!-- Contacts -->
-  <div class="tile rev">
-    <div class="t-k" data-i18n="ct_k">التواصل والموقع</div>
-    <div class="c-row">
-      <div><div class="c-lbl" data-i18n="c1_l">واتساب واتصال</div><a class="c-val ltr" href="tel:+249912431693">0912431693</a></div>
-      <div class="c-acts"><button class="cp" type="button" data-copy="0912431693" data-i18n="copy">نسخ</button><a class="go" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="msg_go">واتساب</a></div>
+    <div class="steps">
+      <div class="st"><div class="st-n ltr">01</div><h3 data-i18n="t1h">استلام المواصفات</h3><p data-i18n="t1p">الملف والكمية عبر واتساب.</p></div>
+      <div class="st"><div class="st-n ltr">02</div><h3 data-i18n="t2h">بروفة رقمية</h3><p data-i18n="t2p">اعتماد نهائي قبل الطباعة.</p></div>
+      <div class="st"><div class="st-n ltr">03</div><h3 data-i18n="t3h">التنفيذ والتشطيب</h3><p data-i18n="t3p">أوفست أو ديجيتال وقص وتجليد.</p></div>
+      <div class="st"><div class="st-n ltr">04</div><h3 data-i18n="t4h">التسليم</h3><p data-i18n="t4p">جاهز في الخرطوم بحري.</p></div>
     </div>
-    <div class="c-row">
-      <div><div class="c-lbl" data-i18n="c2_l">اتصال مباشر فقط</div><a class="c-val ltr" href="tel:+249121212414">0121212414</a></div>
-      <div class="c-acts"><button class="cp" type="button" data-copy="0121212414" data-i18n="copy">نسخ</button><a class="go" href="tel:+249121212414" data-i18n="call_go">اتصال</a></div>
+  </div>
+</section>
+
+<!-- 5. Executive Contact -->
+<section class="chapter" style="padding-top:0">
+  <div class="wrap ct-wrap rv">
+    <div class="sec-k" data-i18n="ck">التواصل والموقع</div>
+    <div class="ct-row">
+      <div><div class="ct-l" data-i18n="c1">واتساب واتصال</div><a class="ct-v ltr" href="tel:+249912431693">0912431693</a></div>
+      <div class="ct-a"><button class="cp" type="button" data-copy="0912431693" data-i18n="cp">نسخ</button><a class="go" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="go_wa">واتساب</a></div>
     </div>
-    <div class="c-row">
-      <div><div class="c-lbl" data-i18n="c3_l">الموقع على الخريطة</div><div class="c-val" style="font-size:16px" data-i18n="loc_v">الخرطوم بحري</div></div>
+    <div class="ct-row">
+      <div><div class="ct-l" data-i18n="c2">اتصال مباشر فقط</div><a class="ct-v ltr" href="tel:+249121212414">0121212414</a></div>
+      <div class="ct-a"><button class="cp" type="button" data-copy="0121212414" data-i18n="cp">نسخ</button><a class="go" href="tel:+249121212414" data-i18n="go_cl">اتصال</a></div>
+    </div>
+    <div class="ct-row">
+      <div><div class="ct-l" data-i18n="c3">الموقع</div><div class="ct-v" style="font-size:20px" data-i18n="loc">الخرطوم بحري</div></div>
       <a class="go" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">Google Maps</a>
     </div>
   </div>
+</section>
 
-  <footer data-i18n="footer">مطبعة رقم / RAQAM PRINT · الخرطوم بحري</footer>
-</div>
+<footer data-i18n="ft">مطبعة رقم / RAQAM PRINT · الخرطوم بحري</footer>
 
 <div id="toast">تم النسخ ✓</div>
-<div class="dock">
-  <a class="db db-g" id="dock-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="dk_wa">واتساب الآن</a>
-  <a class="db db-l" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener" data-i18n="dk_map">الموقع</a>
-</div>
+<div class="dock"><div class="dock-in">
+  <a class="db db-g" id="dock-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="d_wa">واتساب الآن</a>
+  <a class="db db-o" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener" data-i18n="d_mp">الموقع</a>
+</div></div>
 
 <script>
 const I18N = {
   ar: {
-    dir:"rtl", lb:"EN", brand:"مطبعة رقم", nav_cta:"اطلب الآن",
-    eyebrow:"الخرطوم بحري · منذ 2001", h1:"جرّب كرت عملك قبل أن يُطبع.",
-    hp:"اكتب اسمك ومؤسستك واختر خامة رقم الرسمية — لتشاهد النتيجة فوراً قبل الطلب.",
-    fin_l:"اختر الخامة", f1:"كحلي", f2:"عاجي", f3:"ذهبي",
-    n_l:"الاسم", r_l:"المسمى الوظيفي", co_l:"المؤسسة أو الشركة", card_cta:"اطلب هذا التصميم عبر واتساب",
-    st1_h:"استلام المواصفات", st1_p:"الملف والكمية والخامة عبر واتساب.",
-    st2_h:"بروفة رقمية", st2_p:"مراجعة واعتماد نهائي قبل الطباعة.",
-    st3_h:"تنفيذ وتشطيب", st3_p:"أوفست أو ديجيتال وقص وتجليد دقيق.",
-    st4_h:"التسليم", st4_p:"جاهز للاستلام في الخرطوم بحري.",
-    cap1:"طباعة أوفست وديجيتال", cap2:"قص وتجليد وتشطيب دقيق",
-    story_k:"المسيرة", story_h:"ربع قرنٍ من الخبرة، بهويةٍ متجددة.",
-    story_p:"تأسست عام 2001 في الخرطوم (السوق العربي) باسم «طارق لخدمات الطباعة»، وأُعيد إطلاقها عام 2026 في الخرطوم بحري باسم مطبعة رقم.",
-    proof_k:"الثقة والأثر", proof_h:"عميل مؤسسي", proof_p:"عبر 9 قطاعات رئيسية في السودان.",
-    sec_k:"القطاعات التي نخدمها", ord_k:"الخدمات", ord_h:"جهّز طلبك في ثوانٍ",
-    qty_l:"الكمية التقريبية", urg_l:"موعد التسليم", wa_lbl:"رسالتك الجاهزة إلى واتساب (0912431693)",
-    wa_btn:"إرسال الطلب عبر واتساب", ct_k:"التواصل والموقع", c1_l:"واتساب واتصال",
-    c2_l:"اتصال مباشر فقط", c3_l:"الموقع على الخريطة", loc_v:"الخرطوم بحري",
-    copy:"نسخ", copied:"تم النسخ ✓", msg_go:"واتساب", call_go:"اتصال",
-    footer:"مطبعة رقم / RAQAM PRINT · الخرطوم بحري", dk_wa:"واتساب الآن", dk_map:"الموقع",
+    dir:"rtl", lb:"EN", brand:"مطبعة رقم", nav_cta:"الخدمات",
+    hk:"RAQAM PRINT · الخرطوم بحري", ht:"مطبعة <em>رقم</em>",
+    hp:"خبرة ربع قرنٍ في الطباعة التجارية والمؤسسية والتصميم — بدقّة تنفيذ ومواعيد واضحة.",
+    cta1:"اطلب عبر واتساب", cta2:"استعرض الخدمات",
+    sk:"المسيرة", sh:"من السوق العربي إلى الخرطوم بحري",
+    sp:"انطلقت مسيرتنا عام 2001 باسم «طارق لخدمات الطباعة»، وأُعيد إطلاقها عام 2026 بهوية حديثة باسم مطبعة رقم لخدمة المؤسسات والشركات في السودان.",
+    y1:"التأسيس", y2:"الخرطوم بحري",
+    pk:"الثقة والأثر", ph:"عميل مؤسسي عبر 9 قطاعات", pp:"شركات وهيئات ومؤسسات اختارت الانضباط والجودة.",
+    svk:"ماذا ننفّذ", svh:"فهرس الخدمات", inq_k:"الطلب الجاهز إلى واتساب (0912431693)", inq_b:"إرسال عبر واتساب",
+    t1h:"استلام المواصفات", t1p:"الملف والكمية عبر واتساب.", t2h:"بروفة رقمية", t2p:"اعتماد نهائي قبل الطباعة.",
+    t3h:"التنفيذ والتشطيب", t3p:"أوفست أو ديجيتال وقص وتجليد.", t4h:"التسليم", t4p:"جاهز في الخرطوم بحري.",
+    ck:"التواصل والموقع", c1:"واتساب واتصال", c2:"اتصال مباشر فقط", c3:"الموقع", loc:"الخرطوم بحري",
+    cp:"نسخ", copied:"تم النسخ ✓", go_wa:"واتساب", go_cl:"اتصال",
+    ft:"مطبعة رقم / RAQAM PRINT · الخرطوم بحري", d_wa:"واتساب الآن", d_mp:"الموقع", pick:"اختيار", picked:"مختار ✓",
     sectors:["حكومي","بنوك وتمويل","صحة وأدوية","تعليم","صناعة وتجارة","إنشاءات وعقارات","منظمات","ضيافة","رياضة ومجتمع"],
     svcs:[
       ["الطباعة التجارية والمؤسسية","أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، ترويسات رسمية."],
@@ -458,28 +302,23 @@ const I18N = {
     ]
   },
   en: {
-    dir:"ltr", lb:"عربي", brand:"RAQAM PRINT", nav_cta:"Order",
-    eyebrow:"Khartoum Bahri · Since 2001", h1:"Preview your card before print.",
-    hp:"Type your name & organization and switch between official finishes in real time.",
-    fin_l:"Finish", f1:"Navy", f2:"Ivory", f3:"Gold",
-    n_l:"Name", r_l:"Role / Title", co_l:"Organization", card_cta:"Order this card on WhatsApp",
-    st1_h:"Brief & Specs", st1_p:"File, quantity & stock via WhatsApp.",
-    st2_h:"Digital Proof", st2_p:"Review & sign-off before pressing.",
-    st3_h:"Print & Finish", st3_p:"Offset or digital with sharp binding.",
-    st4_h:"Pickup", st4_p:"Ready in Khartoum Bahri.",
-    cap1:"Offset & digital print", cap2:"Precision binding & finishing",
-    story_k:"Our Story", story_h:"25 years of craft, reborn.",
-    story_p:"Founded in 2001 in Khartoum (Al-Souq Al-Arabi) as Tariq Printing Services, relaunched in 2026 in Khartoum Bahri as RAQAM PRINT.",
-    proof_k:"Trust & Reach", proof_h:"Institutional Clients", proof_p:"Across 9 core sectors in Sudan.",
-    sec_k:"Sectors We Serve", ord_k:"Services", ord_h:"Build your inquiry in seconds",
-    qty_l:"Quantity", urg_l:"Turnaround", wa_lbl:"Ready WhatsApp message (0912431693)",
-    wa_btn:"Send via WhatsApp", ct_k:"Contact & Location", c1_l:"WhatsApp & Calls",
-    c2_l:"Calls Only", c3_l:"Location", loc_v:"Khartoum Bahri",
-    copy:"Copy", copied:"Copied ✓", msg_go:"WhatsApp", call_go:"Call",
-    footer:"RAQAM PRINT / مطبعة رقم · Khartoum Bahri", dk_wa:"WhatsApp", dk_map:"Location",
+    dir:"ltr", lb:"عربي", brand:"RAQAM PRINT", nav_cta:"Services",
+    hk:"مطبعة رقم · Khartoum Bahri", ht:"RAQAM <em>PRINT</em>",
+    hp:"25 years of commercial printing, binding, and graphic design delivered on schedule.",
+    cta1:"Order on WhatsApp", cta2:"View Services",
+    sk:"Heritage", sh:"From Al-Souq Al-Arabi to Khartoum Bahri",
+    sp:"Founded in 2001 as Tariq Printing Services, relaunched in 2026 in Khartoum Bahri as RAQAM PRINT serving organizations across Sudan.",
+    y1:"Founded", y2:"Khartoum Bahri",
+    pk:"Trust & Reach", ph:"Institutional clients across 9 sectors", pp:"Organizations built on precision and reliable delivery.",
+    svk:"Capabilities", svh:"Service Index", inq_k:"Ready WhatsApp inquiry (0912431693)", inq_b:"Send on WhatsApp",
+    t1h:"Specs", t1p:"File & quantity via WhatsApp.", t2h:"Digital Proof", t2p:"Sign-off before printing.",
+    t3h:"Production", t3p:"Offset, digital & finishing.", t4h:"Pickup", t4p:"Ready in Khartoum Bahri.",
+    ck:"Contact & Location", c1:"WhatsApp & Calls", c2:"Calls Only", c3:"Location", loc:"Khartoum Bahri",
+    cp:"Copy", copied:"Copied ✓", go_wa:"WhatsApp", go_cl:"Call",
+    ft:"RAQAM PRINT / مطبعة رقم · Khartoum Bahri", d_wa:"WhatsApp", d_mp:"Location", pick:"Select", picked:"Selected ✓",
     sectors:["Government","Banking & Finance","Health & Pharma","Education","Industry & Trade","Construction","NGOs","Hospitality","Sports & Community"],
     svcs:[
-      ["Commercial & Institutional Print","Offset & digital, books, magazines, notebooks, numbered invoices, official letterheads."],
+      ["Commercial & Institutional Print","Offset & digital, books, magazines, notebooks, numbered invoices, letterheads."],
       ["Graphic Design","Brochures, catalogs, posters, banners, business cards, invitations, certificates, stickers."],
       ["Cutting, Binding & Packaging","Professional finishing, book & notebook binding, folders & packaging."],
       ["Sports Jersey Printing","Custom printing & numbering for teams and community events."],
@@ -488,77 +327,47 @@ const I18N = {
   }
 };
 
-let lang = "ar", activeIdx = 0, finishName = "الكحلي الفاخر";
-const bcard = document.getElementById("bcard");
-const stage = document.getElementById("card-stage");
-const inN = document.getElementById("in-name"), inR = document.getElementById("in-role"), inC = document.getElementById("in-co");
-
-function syncCard() {
-  document.getElementById("bc-name").textContent = inN.value || "—";
-  document.getElementById("bc-role").textContent = inR.value || "";
-  document.getElementById("bc-co").textContent = inC.value || "";
-  const msg = lang === "ar"
-    ? `السلام عليكم مطبعة رقم، أرغب في طباعة كرت عمل:\n• الاسم: ${inN.value}\n• المسمى: ${inR.value}\n• المؤسسة: ${inC.value}\n• الخامة: ${finishName}`
-    : `Hello RAQAM PRINT, I'd like to print a business card:\n• Name: ${inN.value}\n• Role: ${inR.value}\n• Organization: ${inC.value}\n• Finish: ${finishName}`;
-  document.getElementById("card-wa").href = `https://wa.me/249912431693?text=${encodeURIComponent(msg)}`;
-}
-[inN, inR, inC].forEach(el => el.addEventListener("input", syncCard));
-
-document.querySelectorAll(".sw").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll(".sw").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  bcard.className = `bcard ${btn.dataset.f}`;
-  finishName = btn.dataset.fname;
-  syncCard();
-}));
-
-// Subtle tactile tilt on pointer/touch move
-stage.addEventListener("pointermove", (e) => {
-  const r = stage.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width - 0.5;
-  const y = (e.clientY - r.top) / r.height - 0.5;
-  bcard.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 14}deg)`;
-});
-stage.addEventListener("pointerleave", () => { bcard.style.transform = "rotateY(0) rotateX(0)"; });
-
+let lang = "ar", idx = 0;
 function updateWA() {
-  const svc = I18N[lang].svcs[activeIdx][0];
-  const q = document.getElementById("qty").value, u = document.getElementById("urg").value;
-  const m = lang === "ar"
-    ? `السلام عليكم مطبعة رقم، أود طلب عرض سعر:\n• الخدمة: ${svc}\n• الكمية: ${q}\n• التسليم: ${u}`
-    : `Hello RAQAM PRINT, quote request:\n• Service: ${svc}\n• Quantity: ${q}\n• Turnaround: ${u}`;
+  const s = I18N[lang].svcs[idx][0];
+  const m = lang === "ar" ? `السلام عليكم مطبعة رقم، أود الاستفسار عن: ${s}.` : `Hello RAQAM PRINT, I would like to inquire about: ${s}.`;
   document.getElementById("wa-msg").textContent = m;
   const href = `https://wa.me/249912431693?text=${encodeURIComponent(m)}`;
-  document.getElementById("wa-send").href = href;
-  document.getElementById("dock-wa").href = href;
+  ["wa-send","hero-wa","dock-wa"].forEach(id => document.getElementById(id).href = href);
 }
-
-function renderLang() {
+function render() {
   const t = I18N[lang];
-  document.documentElement.lang = lang;
-  document.documentElement.dir = t.dir;
+  document.documentElement.lang = lang; document.documentElement.dir = t.dir;
   document.getElementById("lang-btn").textContent = t.lb;
   document.querySelectorAll("[data-i18n]").forEach(el => { if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n]; });
-  document.getElementById("chips").innerHTML = t.sectors.map(s => `<span class="chip">${s}</span>`).join("");
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { if (t[el.dataset.i18nHtml]) el.innerHTML = t[el.dataset.i18nHtml]; });
+  document.getElementById("sectors").innerHTML = t.sectors.map(s => `<span>${s}</span>`).join("");
   const sl = document.getElementById("svc-list");
-  sl.innerHTML = t.svcs.map(([h, p], i) => `<button class="svc ${i===activeIdx?'active':''}" type="button" data-i="${i}"><div><h3>${h}</h3><p>${p}</p></div><span class="dot"></span></button>`).join("");
-  sl.querySelectorAll(".svc").forEach(b => b.addEventListener("click", () => {
-    activeIdx = +b.dataset.i;
-    sl.querySelectorAll(".svc").forEach(x => x.classList.toggle("active", +x.dataset.i === activeIdx));
-    updateWA();
-  }));
-  syncCard(); updateWA();
+  sl.innerHTML = t.svcs.map(([h,d],i) => `<button class="idx-row ${i===idx?'active':''}" type="button" data-i="${i}"><span class="idx-n ltr">0${i+1}</span><div><div class="idx-t">${h}</div><div class="idx-d">${d}</div></div><span class="idx-mark">${i===idx?t.picked:t.pick}</span></button>`).join("");
+  sl.querySelectorAll(".idx-row").forEach(b => b.addEventListener("click", () => { idx = +b.dataset.i; render(); }));
+  updateWA();
 }
-
-document.getElementById("lang-btn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; renderLang(); });
-document.getElementById("qty").addEventListener("change", updateWA);
-document.getElementById("urg").addEventListener("change", updateWA);
+document.getElementById("lang-btn").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; render(); });
 document.querySelectorAll(".cp").forEach(b => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); } catch(e) {}
   const ts = document.getElementById("toast"); ts.textContent = I18N[lang].copied; ts.classList.add("show");
   setTimeout(() => ts.classList.remove("show"), 1600);
 }));
-renderLang();
+
+// Floating Parallax on Hero Background & Typography
+const nav = document.getElementById("nav");
+const hBg = document.getElementById("h-bg"), hT = document.getElementById("h-t"), hP = document.getElementById("h-p"), hK = document.getElementById("h-k");
+addEventListener("scroll", () => {
+  const y = window.scrollY || 0;
+  nav.classList.toggle("scrolled", y > 40);
+  if (y < 1100) {
+    hBg.style.transform = `translateY(${y * 0.28}px) scale(1.06)`;
+    hK.style.transform = `translateY(${-y * 0.16}px)`;
+    hT.style.transform = `translateY(${-y * 0.22}px)`;
+    hP.style.transform = `translateY(${-y * 0.12}px)`;
+  }
+}, { passive: true });
+render();
 </script>
 </body>
 </html>
