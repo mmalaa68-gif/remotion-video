@@ -1,0 +1,37 @@
+name: Render Al-Safiya Return Film
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "media_inbox/**"
+      - "scripts/build_safiya_return.py"
+      - ".github/workflows/render-safiya-return.yml"
+
+jobs:
+  render-safiya:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg, Raqm/HarfBuzz & Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libharfbuzz0b libfribidi0 libraqm0
+          pip install --quiet pillow numpy
+      - name: Assemble cinematic Al-Safiya film
+        run: |
+          python3 scripts/build_safiya_return.py
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/safiya-return.mp4
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/safiya-return.mp4)
+          STEP=$(python3 -c "print(max(1.5, float('$DUR')/8.0))")
+          ffmpeg -y -i out/safiya-return.mp4 -vf "fps=1/${STEP},scale=360:640,tile=4x2" -frames:v 1 out/safiya-return-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safiya-return-film
+          path: |
+            out/safiya-return.mp4
+            out/safiya-return-qa.jpg
