@@ -12,401 +12,362 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
 <style>
 :root{
+  --bg:#F5F5F2;
   --ivory:#F7F4EC;
-  --white:#FFFFFF;
+  --surface:#FFFFFF;
   --navy:#0C172B;
+  --navy-soft:#13233E;
   --gold:#BCA26E;
   --gold-dk:#8F723B;
-  --ink:#1F242D;
-  --muted:#5A6270;
-  --line:rgba(12,23,43,.10);
+  --ink:#111827;
+  --muted:#5B6472;
+  --hair:rgba(12,23,43,.08);
+  --r:24px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  background:var(--ivory);
+  background:var(--bg);
   color:var(--ink);
   font-family:'Tajawal',system-ui,-apple-system,sans-serif;
-  line-height:1.7;
-  padding-bottom:84px;
+  line-height:1.58;
+  padding-bottom:104px;
   -webkit-font-smoothing:antialiased;
 }
 .ltr{direction:ltr;unicode-bidi:isolate}
-.wrap{max-width:740px;margin:0 auto;padding:0 22px}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px}
 
-/* Minimal 2px Gold Reading Bar */
-#bar{
-  position:fixed;top:0;right:0;left:0;height:2px;z-index:100;
-  background:var(--gold);transform-origin:right center;transform:scaleX(0);
-}
-
-/* Header Nav */
-nav{
-  border-bottom:1px solid var(--line);
-  background:rgba(247,244,236,.92);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  position:sticky;top:0;z-index:50;
-}
-.nav-in{
+/* Floating Liquid Glass Top Nav */
+.glass-nav{
+  position:sticky;top:12px;z-index:60;
+  max-width:744px;margin:12px auto 0;
+  padding:10px 14px;
   display:flex;align-items:center;justify-content:space-between;
-  padding:14px 22px;max-width:740px;margin:0 auto;
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 8px 30px rgba(12,23,43,.06);
+  border-radius:999px;
 }
-.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy)}
-.nav-brand svg{width:38px;height:38px;flex-shrink:0}
-.nav-brand strong{display:block;font-size:18px;font-weight:900;line-height:1.1}
-.nav-brand span{display:block;font-size:10px;font-weight:700;letter-spacing:2.2px;color:var(--gold-dk)}
-.nav-cta{
+.nav-id{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
+.nav-id svg{width:32px;height:32px;display:block}
+.nav-id b{font-size:16px;font-weight:900}
+.nav-pill{
   text-decoration:none;font-size:13px;font-weight:800;
-  color:var(--navy);border:1px solid var(--navy);
-  padding:7px 14px;border-radius:6px;transition:background .2s,color .2s;
+  background:var(--navy);color:#fff;padding:7px 16px;border-radius:999px;
 }
-.nav-cta:hover{background:var(--navy);color:var(--ivory)}
 
-/* Executive Clean Hero */
-.hero{padding:56px 0 48px;text-align:center}
-.hero-logo{
-  width:92px;height:92px;margin:0 auto 24px;display:block;
+/* Quiet Monumental Apple Hero */
+.hero{
+  text-align:center;
+  padding:68px 0 54px;
 }
-.hero-meta{
+.hero-mark{
+  width:84px;height:84px;margin:0 auto 24px;display:block;
+  box-shadow:0 18px 42px rgba(12,23,43,.16);
+  border-radius:20px;
+}
+.hero-eyebrow{
   font-size:13px;font-weight:800;color:var(--gold-dk);
-  letter-spacing:.8px;margin-bottom:12px;
+  letter-spacing:.6px;margin-bottom:10px;
 }
 .hero h1{
-  font-size:clamp(32px,7.6vw,48px);font-weight:900;
-  color:var(--navy);line-height:1.26;margin-bottom:14px;
-  max-width:18ch;margin-left:auto;margin-right:auto;
+  font-size:clamp(34px,8.5vw,56px);
+  font-weight:900;color:var(--navy);
+  line-height:1.18;letter-spacing:-.5px;
+  max-width:14ch;margin:0 auto 14px;
 }
 .hero p{
-  font-size:17px;color:var(--muted);
-  max-width:44ch;margin:0 auto 30px;
+  font-size:clamp(16px,4vw,19px);
+  color:var(--muted);
+  max-width:34ch;margin:0 auto 28px;
 }
-.hero-actions{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:12px;
-}
-.btn{
+.hero-btns{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.btn-pill{
   display:inline-flex;align-items:center;justify-content:center;
   text-decoration:none;font-weight:800;font-size:15px;
-  padding:13px 26px;border-radius:7px;transition:opacity .2s,transform .15s;
+  background:var(--navy);color:#fff;
+  padding:13px 26px;border-radius:999px;
+  transition:transform .2s ease;
 }
-.btn:active{transform:scale(.98)}
-.btn-primary{background:var(--navy);color:var(--ivory)}
-.btn-secondary{background:transparent;color:var(--navy);border:1px solid rgba(12,23,43,.28)}
-
-/* Editorial Sections */
-section{padding:48px 0;border-top:1px solid var(--line)}
-.sec-label{
-  font-size:12px;font-weight:800;color:var(--gold-dk);
-  letter-spacing:.8px;margin-bottom:6px;
-}
-h2{
-  font-size:clamp(24px,5.6vw,32px);font-weight:900;
-  color:var(--navy);line-height:1.3;margin-bottom:22px;
-}
-.hairline{
-  width:48px;height:2px;background:var(--gold);margin-bottom:22px;
-  transform-origin:right center;transform:scaleX(0);
-  transition:transform .7s cubic-bezier(.16,1,.3,1);
-}
-.in .hairline{transform:scaleX(1)}
-
-/* Subtle Swiss Reveal */
-.rev{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.16,1,.3,1)}
-.rev.in{opacity:1;transform:translateY(0)}
-
-/* Clean Timeline Table */
-.tl{display:grid;gap:0;border-top:1px solid var(--line)}
-.tl-row{
-  display:grid;grid-template-columns:82px 1fr;gap:16px;align-items:baseline;
-  padding:18px 0;border-bottom:1px solid var(--line);
-}
-.tl-yr{font-size:22px;font-weight:900;color:var(--navy)}
-.tl-txt{font-size:16px;color:var(--ink)}
-.tl-txt strong{color:var(--navy)}
-
-/* Clean Dark Proof Band */
-.proof-band{
-  background:var(--navy);color:var(--ivory);
-  border-top:none;padding:52px 0;
-}
-.proof-head{
-  display:flex;align-items:baseline;justify-content:space-between;
-  flex-wrap:wrap;gap:14px;padding-bottom:26px;
-  border-bottom:1px solid rgba(188,162,110,.26);margin-bottom:26px;
-}
-.proof-num{font-size:56px;font-weight:900;color:var(--gold);line-height:1}
-.proof-cap h3{font-size:22px;font-weight:900;color:#fff}
-.proof-cap p{font-size:14.5px;color:rgba(247,244,236,.72)}
-.sectors{display:flex;flex-wrap:wrap;gap:10px}
-.sector{
-  font-size:14px;font-weight:700;color:var(--ivory);
-  border:1px solid rgba(188,162,110,.36);
-  padding:7px 15px;border-radius:5px;
+.btn-pill:active{transform:scale(.96)}
+.link-quiet{
+  text-decoration:none;font-size:15px;font-weight:700;
+  color:var(--gold-dk);
 }
 
-/* Interactive Service Selector (Clean Executive List) */
-.svc-list{display:grid;gap:0;border-top:1px solid var(--line);margin-bottom:24px}
-.svc-item{
+/* Bento Grid */
+.bento{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  margin-bottom:14px;
+}
+@media(min-width:620px){
+  .bento-2{grid-template-columns:1.15fr 0.85fr}
+  .bento-even{grid-template-columns:1fr 1fr}
+}
+.tile{
+  background:var(--surface);
+  border-radius:var(--r);
+  padding:28px 24px;
+  border:1px solid var(--hair);
+  box-shadow:0 4px 20px rgba(12,23,43,.035);
+}
+.tile-dark{
+  background:linear-gradient(155deg,var(--navy-soft),var(--navy));
+  color:#fff;border-color:rgba(188,162,110,.22);
+}
+.tile-ivory{background:var(--ivory);border-color:rgba(188,162,110,.28)}
+.t-k{font-size:12.5px;font-weight:800;color:var(--gold-dk);margin-bottom:8px;letter-spacing:.3px}
+.tile-dark .t-k{color:var(--gold)}
+.t-big{font-size:clamp(26px,6vw,34px);font-weight:900;color:var(--navy);line-height:1.25;margin-bottom:8px}
+.tile-dark .t-big{color:#fff}
+.t-num{font-size:clamp(54px,14vw,76px);font-weight:900;color:var(--gold);line-height:1;margin-bottom:6px}
+.t-p{font-size:15.5px;color:var(--muted)}
+.tile-dark .t-p{color:rgba(247,244,236,.78)}
+
+/* Native CSS Scroll-Driven Reveal (Zero JS, smooth 60fps!) */
+@supports (animation-timeline: view()) {
+  .scroll-tile{
+    animation:appleRise linear both;
+    animation-timeline:view();
+    animation-range:entry 4% cover 24%;
+  }
+  @keyframes appleRise{
+    from{opacity:.25;transform:translateY(28px) scale(.97)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+}
+
+/* Sector Chips inside Bento */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{
+  font-size:13.5px;font-weight:700;
+  color:var(--ivory);
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(188,162,110,.30);
+  padding:6px 14px;border-radius:999px;
+}
+
+/* Services Selector */
+.sec-head{padding:38px 0 18px;text-align:center}
+.sec-head .t-k{margin-bottom:4px}
+.sec-head h2{font-size:clamp(26px,6.2vw,38px);font-weight:900;color:var(--navy)}
+
+.svc-cards{display:grid;gap:10px;margin-bottom:14px}
+.svc{
   width:100%;text-align:right;cursor:pointer;font-family:inherit;
-  background:transparent;border:none;border-bottom:1px solid var(--line);
-  padding:18px 4px;display:grid;grid-template-columns:36px 1fr 24px;
-  gap:12px;align-items:start;color:var(--ink);transition:background .2s;
+  background:var(--surface);border:1.5px solid var(--hair);
+  border-radius:18px;padding:18px 20px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  transition:border-color .2s,box-shadow .2s,transform .15s;
 }
-.svc-item:hover{background:rgba(12,23,43,.025)}
-.svc-num{font-size:13px;font-weight:800;color:var(--gold-dk);padding-top:4px}
-.svc-title{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:3px}
-.svc-desc{font-size:14.5px;color:var(--muted);line-height:1.55}
-.svc-radio{
-  width:20px;height:20px;border-radius:50%;margin-top:5px;
-  border:1.5px solid rgba(12,23,43,.35);position:relative;transition:border-color .2s;
+.svc:active{transform:scale(.985)}
+.svc.active{
+  border-color:var(--navy);
+  box-shadow:0 10px 26px rgba(12,23,43,.08);
 }
-.svc-item.active .svc-radio{border-color:var(--navy)}
-.svc-item.active .svc-radio::after{
-  content:"";position:absolute;inset:4px;border-radius:50%;background:var(--gold-dk);
+.svc h3{font-size:17.5px;font-weight:800;color:var(--navy);margin-bottom:2px}
+.svc p{font-size:14px;color:var(--muted);line-height:1.48}
+.dot{
+  width:22px;height:22px;border-radius:50%;flex-shrink:0;
+  border:2px solid rgba(12,23,43,.22);position:relative;
 }
-.order-box{
-  background:var(--white);border:1px solid var(--line);
-  border-right:3px solid var(--gold);border-radius:8px;padding:20px;
+.svc.active .dot{border-color:var(--navy);background:var(--navy)}
+.svc.active .dot::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;background:var(--gold);
 }
-.order-box small{display:block;font-size:12px;font-weight:800;color:var(--gold-dk);margin-bottom:6px}
-.order-msg{font-size:15px;color:var(--navy);font-weight:500;margin-bottom:16px}
-.order-box .btn-primary{width:100%}
 
-/* Contact Table */
-.c-list{display:grid;gap:0;border-top:1px solid var(--line)}
-.c-row{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:18px 0;border-bottom:1px solid var(--line);
-  text-decoration:none;color:var(--navy);
+/* Order Summary Bento */
+.order-tile{
+  background:var(--navy);color:#fff;border-radius:var(--r);
+  padding:24px;display:grid;gap:14px;margin-bottom:14px;
 }
-.c-lbl{font-size:12.5px;font-weight:700;color:var(--muted)}
-.c-val{font-size:20px;font-weight:900;color:var(--navy)}
+.order-tile small{font-size:12.5px;color:var(--gold);font-weight:800}
+.order-tile .msg{font-size:15.5px;color:#F3F4F6}
+.order-tile .btn-gold{
+  display:flex;align-items:center;justify-content:center;
+  background:var(--gold);color:var(--navy);text-decoration:none;
+  font-weight:900;font-size:16px;padding:14px;border-radius:999px;
+}
+
+/* Contact Rows */
+.c-row{
+  display:flex;justify-content:space-between;align-items:center;
+  text-decoration:none;color:var(--navy);padding:14px 0;
+  border-bottom:1px solid var(--hair);
+}
+.c-row:last-child{border-bottom:none;padding-bottom:0}
+.c-lbl{font-size:12.5px;color:var(--muted);font-weight:700}
+.c-val{font-size:19px;font-weight:900;color:var(--navy)}
 .c-go{font-size:13.5px;font-weight:800;color:var(--gold-dk)}
 
-footer{
-  text-align:center;font-size:13px;color:var(--muted);
-  padding:32px 22px 24px;border-top:1px solid var(--line);
-}
+footer{text-align:center;font-size:12.5px;color:var(--muted);padding:26px 0 12px}
 
-/* Clean Minimal Fixed Mobile Bar */
-.dock{
-  position:fixed;bottom:0;left:0;right:0;z-index:80;
-  background:var(--navy);border-top:1px solid rgba(188,162,110,.35);
-  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+/* Floating Liquid Glass Bottom Action Bar */
+.glass-dock{
+  position:fixed;bottom:14px;left:16px;right:16px;z-index:80;
+  max-width:440px;margin:0 auto;
+  background:rgba(12,23,43,.80);
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;padding:6px;
+  display:grid;grid-template-columns:1.3fr 1fr;gap:6px;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);
 }
-.dock-in{max-width:740px;margin:0 auto;display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
-.d-btn{
+.gd-btn{
   display:flex;align-items:center;justify-content:center;
   text-decoration:none;font-size:14.5px;font-weight:800;
-  padding:11px 14px;border-radius:6px;
+  padding:11px;border-radius:999px;
 }
-.d-gold{background:var(--gold);color:var(--navy)}
-.d-ghost{border:1px solid rgba(247,244,236,.35);color:var(--ivory)}
+.gd-gold{background:var(--gold);color:var(--navy)}
+.gd-light{background:rgba(255,255,255,.12);color:#fff}
+
+@media(prefers-reduced-motion:reduce){
+  .scroll-tile{animation:none!important}
+}
 </style>
 </head>
 <body>
-<div id="bar"></div>
 
-<nav>
-  <div class="nav-in">
-    <a class="nav-brand" href="#">
+<div class="wrap">
+  <nav class="glass-nav">
+    <a class="nav-id" href="#">
       <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-        <rect x="3" y="3" width="94" height="94" rx="10" stroke="#0C172B" stroke-width="5" fill="#F7F4EC"/>
+        <rect x="2" y="2" width="96" height="96" rx="20" fill="#0C172B"/>
         <rect x="24" y="19" width="14" height="10" fill="#BCA26E"/>
         <rect x="42" y="19" width="14" height="10" fill="#BCA26E"/>
-        <path d="M74 35V78H26V52H56V64H38V68H62V35H74Z" fill="#0C172B"/>
-        <rect x="26" y="35" width="28" height="11" fill="#0C172B"/>
+        <path d="M74 35V78H26V52H56V64H38V68H62V35H74Z" fill="#F7F4EC"/>
+        <rect x="26" y="35" width="28" height="11" fill="#F7F4EC"/>
       </svg>
-      <div><strong>مطبعة رقم</strong><span class="ltr">RAQAM PRINT</span></div>
+      <b>مطبعة رقم</b>
     </a>
-    <a class="nav-cta" href="#order">اطلب الآن</a>
-  </div>
-</nav>
+    <a class="nav-pill" href="#order">اطلب الآن</a>
+  </nav>
 
-<header class="hero">
-  <div class="wrap">
-    <svg class="hero-logo" viewBox="0 0 100 100" fill="none" aria-label="شعار مطبعة رقم">
-      <rect x="2" y="2" width="96" height="96" rx="14" fill="#0C172B"/>
-      <rect x="24" y="18" width="14" height="10" fill="#BCA26E"/>
-      <rect x="42" y="18" width="14" height="10" fill="#BCA26E"/>
+  <!-- Quiet Hero -->
+  <header class="hero">
+    <svg class="hero-mark" viewBox="0 0 100 100" fill="none" aria-label="شعار مطبعة رقم">
+      <rect width="100" height="100" rx="22" fill="#0C172B"/>
+      <rect x="24" y="19" width="14" height="10" fill="#BCA26E"/>
+      <rect x="42" y="19" width="14" height="10" fill="#BCA26E"/>
       <path d="M74 35V78H26V52H56V64H38V68H62V35H74Z" fill="#F7F4EC"/>
       <rect x="26" y="35" width="28" height="11" fill="#F7F4EC"/>
     </svg>
-    <div class="hero-meta">الخرطوم بحري · منذ <span class="ltr">2001</span></div>
-    <h1>شريكك الموثوق في الطباعة والتصميم المؤسسي</h1>
-    <p>ننفّذ المطبوعات التجارية والرسمية وأعمال التصميم والتجليد والأختام بدقّة عالية ومواعيد واضحة.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" id="hero-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener">مراسلة عبر واتساب</a>
-      <a class="btn btn-secondary" href="#order">استعراض الخدمات</a>
+    <div class="hero-eyebrow">RAQAM PRINT · الخرطوم بحري</div>
+    <h1>الطباعة كما يجب أن تكون.</h1>
+    <p>حلول متكاملة للشركات والمؤسسات — بدقّة تنفيذ ومواعيد واضحة منذ عام <span class="ltr">2001</span>.</p>
+    <div class="hero-btns">
+      <a class="btn-pill" id="hero-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener">ابدأ طلبك عبر واتساب</a>
+      <a class="link-quiet" href="#order">تصفّح الخدمات ←</a>
+    </div>
+  </header>
+
+  <!-- Bento Row 1: Story & +25 -->
+  <div class="bento bento-2">
+    <div class="tile tile-ivory scroll-tile">
+      <div class="t-k">المسيرة</div>
+      <div class="t-big">ربع قرنٍ من الخبرة،<br/>بهويةٍ متجددة.</div>
+      <p class="t-p">تأسست عام <strong class="ltr">2001</strong> في الخرطوم (السوق العربي) باسم «طارق لخدمات الطباعة»، وأُعيد إطلاقها عام <strong class="ltr">2026</strong> في <strong>الخرطوم بحري</strong> باسم <strong>مطبعة رقم</strong>.</p>
+    </div>
+    <div class="tile tile-dark scroll-tile">
+      <div class="t-k">الثقة والأثر</div>
+      <div class="t-num ltr">+25</div>
+      <div class="t-big" style="font-size:22px;margin-bottom:4px">عميل مؤسسي</div>
+      <p class="t-p">عبر <span class="ltr">9</span> قطاعات رئيسية في السودان.</p>
     </div>
   </div>
-</header>
 
-<section id="about">
-  <div class="wrap rev">
-    <div class="sec-label">المسيرة</div>
-    <h2>ربع قرنٍ من العمل المتواصل</h2>
-    <div class="hairline"></div>
-    <div class="tl">
-      <div class="tl-row">
-        <div class="tl-yr ltr">2001</div>
-        <div class="tl-txt">التأسيس في الخرطوم (السوق العربي) باسم «طارق لخدمات الطباعة».</div>
-      </div>
-      <div class="tl-row">
-        <div class="tl-yr ltr">2026</div>
-        <div class="tl-txt">إعادة الإطلاق في <strong>الخرطوم بحري</strong> بهوية جديدة باسم <strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong>.</div>
-      </div>
+  <!-- Bento Row 2: 9 Sectors -->
+  <div class="tile tile-dark scroll-tile" style="margin-bottom:14px">
+    <div class="t-k">القطاعات التي نخدمها</div>
+    <div class="chips">
+      <span class="chip">حكومي</span><span class="chip">بنوك وتمويل</span><span class="chip">صحة وأدوية</span>
+      <span class="chip">تعليم</span><span class="chip">صناعة وتجارة</span><span class="chip">إنشاءات وعقارات</span>
+      <span class="chip">منظمات</span><span class="chip">ضيافة</span><span class="chip">رياضة ومجتمع</span>
     </div>
   </div>
-</section>
 
-<section class="proof-band">
-  <div class="wrap rev">
-    <div class="proof-head">
-      <div class="proof-cap">
-        <h3>ثقة ممتدة في مختلف القطاعات</h3>
-        <p>شركات ومؤسسات وهيئات خدمناها عبر السودان</p>
-      </div>
-      <div class="proof-num ltr">+25</div>
+  <!-- Interactive Services -->
+  <section id="order">
+    <div class="sec-head">
+      <div class="t-k">الخدمات</div>
+      <h2>اختر ما تحتاجه لمؤسستك</h2>
     </div>
-    <div class="sectors">
-      <span class="sector">حكومي</span>
-      <span class="sector">بنوك وتمويل</span>
-      <span class="sector">صحة وأدوية</span>
-      <span class="sector">تعليم</span>
-      <span class="sector">صناعة وتجارة</span>
-      <span class="sector">إنشاءات وعقارات</span>
-      <span class="sector">منظمات</span>
-      <span class="sector">ضيافة</span>
-      <span class="sector">رياضة ومجتمع</span>
-    </div>
-  </div>
-</section>
-
-<section id="order">
-  <div class="wrap rev">
-    <div class="sec-label">الخدمات وطلب عرض السعر</div>
-    <h2>اختر الخدمة لإرسال طلبك مباشرة</h2>
-    <div class="hairline"></div>
-
-    <div class="svc-list">
-      <button class="svc-item active" type="button" data-svc="الطباعة التجارية والمؤسسية">
-        <span class="svc-num ltr">01</span>
-        <div>
-          <div class="svc-title">الطباعة التجارية والمؤسسية</div>
-          <div class="svc-desc">أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، وترويسات رسمية.</div>
-        </div>
-        <span class="svc-radio"></span>
+    <div class="svc-cards">
+      <button class="svc active scroll-tile" type="button" data-svc="الطباعة التجارية والمؤسسية">
+        <div><h3>الطباعة التجارية والمؤسسية</h3><p>أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، ترويسات رسمية.</p></div>
+        <span class="dot"></span>
       </button>
-      <button class="svc-item" type="button" data-svc="التصميم الجرافيكي">
-        <span class="svc-num ltr">02</span>
-        <div>
-          <div class="svc-title">التصميم الجرافيكي</div>
-          <div class="svc-desc">بروشورات وكتالوجات، بوسترات وبانرات، كروت عمل، دعوات وشهادات، استيكرات وملصقات.</div>
-        </div>
-        <span class="svc-radio"></span>
+      <button class="svc scroll-tile" type="button" data-svc="التصميم الجرافيكي">
+        <div><h3>التصميم الجرافيكي</h3><p>بروشورات وكتالوجات، بوسترات وبانرات، كروت عمل، دعوات وشهادات، استيكرات وملصقات.</p></div>
+        <span class="dot"></span>
       </button>
-      <button class="svc-item" type="button" data-svc="القص والتجليد والتغليف">
-        <span class="svc-num ltr">03</span>
-        <div>
-          <div class="svc-title">القص والتجليد والتغليف</div>
-          <div class="svc-desc">تشطيب احترافي، تجليد كتب ودفاتر، وتصنيع فولدرات ومستلزمات تغليف.</div>
-        </div>
-        <span class="svc-radio"></span>
+      <button class="svc scroll-tile" type="button" data-svc="القص والتجليد والتغليف">
+        <div><h3>القص والتجليد والتغليف</h3><p>تشطيب احترافي، تجليد كتب ودفاتر، تصنيع فولدرات ومستلزمات تغليف.</p></div>
+        <span class="dot"></span>
       </button>
-      <button class="svc-item" type="button" data-svc="طباعة التيشيرتات الرياضية">
-        <span class="svc-num ltr">04</span>
-        <div>
-          <div class="svc-title">طباعة التيشيرتات الرياضية</div>
-          <div class="svc-desc">طباعة وترقيم أطقم الفرق والفعاليات الرياضية والمجتمعية.</div>
-        </div>
-        <span class="svc-radio"></span>
+      <button class="svc scroll-tile" type="button" data-svc="طباعة التيشيرتات الرياضية">
+        <div><h3>طباعة التيشيرتات الرياضية</h3><p>طباعة وترقيم أطقم الفرق والفعاليات الرياضية والمجتمعية.</p></div>
+        <span class="dot"></span>
       </button>
-      <button class="svc-item" type="button" data-svc="تصميم وصناعة الأختام">
-        <span class="svc-num ltr">05</span>
-        <div>
-          <div class="svc-title">تصميم وصناعة الأختام</div>
-          <div class="svc-desc">إعداد وصناعة الأختام الرسمية والتجارية وتوفير مستلزماتها.</div>
-        </div>
-        <span class="svc-radio"></span>
+      <button class="svc scroll-tile" type="button" data-svc="تصميم وصناعة الأختام">
+        <div><h3>تصميم وصناعة الأختام</h3><p>إعداد وصناعة الأختام الرسمية والتجارية وتوفير مستلزماتها.</p></div>
+        <span class="dot"></span>
       </button>
     </div>
 
-    <div class="order-box">
-      <small>نص الرسالة الجاهزة (<span class="ltr">0912431693</span>)</small>
-      <div class="order-msg" id="wa-msg">السلام عليكم مطبعة رقم، أود الاستفسار عن خدمة: الطباعة التجارية والمؤسسية.</div>
-      <a class="btn btn-primary" id="wa-send" href="https://wa.me/249912431693" target="_blank" rel="noopener">إرسال عبر واتساب</a>
+    <div class="order-tile scroll-tile">
+      <small>رسالتك الجاهزة إلى واتساب (<span class="ltr">0912431693</span>)</small>
+      <div class="msg" id="wa-msg">السلام عليكم مطبعة رقم، أود الاستفسار عن: الطباعة التجارية والمؤسسية.</div>
+      <a class="btn-gold" id="wa-send" href="https://wa.me/249912431693" target="_blank" rel="noopener">إرسال الطلب عبر واتساب</a>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="contact">
-  <div class="wrap rev">
-    <div class="sec-label">التواصل والموقع</div>
-    <h2>مباشرة من الخرطوم بحري</h2>
-    <div class="hairline"></div>
-    <div class="c-list">
-      <a class="c-row" href="https://wa.me/249912431693" target="_blank" rel="noopener">
-        <div><div class="c-lbl">واتساب واتصال</div><div class="c-val ltr">0912431693</div></div>
-        <span class="c-go">مراسلة ←</span>
-      </a>
-      <a class="c-row" href="tel:+249121212414">
-        <div><div class="c-lbl">اتصال مباشر فقط</div><div class="c-val ltr">0121212414</div></div>
-        <span class="c-go">اتصال ←</span>
-      </a>
-      <a class="c-row" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">
-        <div><div class="c-lbl">الموقع الجغرافي</div><div class="c-val" style="font-size:18px">الخرطوم بحري</div></div>
-        <span class="c-go">Google Maps ←</span>
-      </a>
-    </div>
+  <!-- Contact Bento -->
+  <div class="tile scroll-tile">
+    <div class="t-k">التواصل والموقع</div>
+    <a class="c-row" href="https://wa.me/249912431693" target="_blank" rel="noopener">
+      <div><div class="c-lbl">واتساب واتصال</div><div class="c-val ltr">0912431693</div></div>
+      <span class="c-go">مراسلة ←</span>
+    </a>
+    <a class="c-row" href="tel:+249121212414">
+      <div><div class="c-lbl">اتصال مباشر فقط</div><div class="c-val ltr">0121212414</div></div>
+      <span class="c-go">اتصال ←</span>
+    </a>
+    <a class="c-row" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">
+      <div><div class="c-lbl">الموقع على الخريطة</div><div class="c-val" style="font-size:17px">الخرطوم بحري</div></div>
+      <span class="c-go">Google Maps ←</span>
+    </a>
   </div>
-</section>
 
-<footer>
-  <strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> · الخرطوم بحري
-</footer>
+  <footer><strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> · الخرطوم بحري</footer>
+</div>
 
-<div class="dock">
-  <div class="dock-in">
-    <a class="d-btn d-gold" id="dock-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener">واتساب الآن</a>
-    <a class="d-btn d-ghost" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">الموقع</a>
-  </div>
+<div class="glass-dock">
+  <a class="gd-btn gd-gold" id="dock-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener">واتساب الآن</a>
+  <a class="gd-btn gd-light" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">الموقع</a>
 </div>
 
 <script>
-const bar = document.getElementById('bar');
-addEventListener('scroll', () => {
-  const h = document.documentElement;
-  bar.style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})`;
-}, { passive: true });
-
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); });
-}, { threshold: 0.14 });
-document.querySelectorAll('.rev').forEach((el) => io.observe(el));
-
+const svcs = document.querySelectorAll('.svc');
 const msgEl = document.getElementById('wa-msg');
-const sendEl = document.getElementById('wa-send');
-const heroWa = document.getElementById('hero-wa');
-const dockWa = document.getElementById('dock-wa');
-const items = document.querySelectorAll('.svc-item');
-
-function selectSvc(name) {
-  const msg = `السلام عليكم مطبعة رقم، أود الاستفسار عن خدمة: ${name}.`;
-  msgEl.textContent = msg;
-  const url = `https://wa.me/249912431693?text=${encodeURIComponent(msg)}`;
-  sendEl.href = url;
-  heroWa.href = url;
-  dockWa.href = url;
+const links = [document.getElementById('wa-send'), document.getElementById('hero-wa'), document.getElementById('dock-wa')];
+function pick(name) {
+  const m = `السلام عليكم مطبعة رقم، أود الاستفسار عن: ${name}.`;
+  msgEl.textContent = m;
+  const href = `https://wa.me/249912431693?text=${encodeURIComponent(m)}`;
+  links.forEach(a => a.href = href);
 }
-items.forEach((el) => {
-  el.addEventListener('click', () => {
-    items.forEach((i) => i.classList.remove('active'));
-    el.classList.add('active');
-    selectSvc(el.dataset.svc);
-  });
-});
-selectSvc(items[0].dataset.svc);
+svcs.forEach(btn => btn.addEventListener('click', () => {
+  svcs.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  pick(btn.dataset.svc);
+}));
+pick(svcs[0].dataset.svc);
 </script>
 </body>
 </html>
