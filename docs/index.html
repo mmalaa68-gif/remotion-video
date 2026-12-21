@@ -9,6 +9,37 @@
 <meta property="og:description" content="الخرطوم بحري · معاينة فورية لكرت عملك · واتساب 0912431693" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"مطبعة رقم - RAQAM PRINT","foundingDate":"2001","telephone":["+249912431693","+249121212414"],"address":{"@type":"PostalAddress","addressLocality":"Khartoum Bahri","addressCountry":"SD"},"geo":{"@type":"GeoCoordinates","latitude":15.627336,"longitude":32.532690},"url":"https://mmalaa68-gif.github.io/remotion-video/"}
+
+// Full-bleed parallax on printing press background + floating headline
+const hBg = document.getElementById("hero-bg");
+const hTitle = document.querySelector(".hero-bleed h1");
+const hSub = document.querySelector(".hero-bleed p");
+addEventListener("scroll", () => {
+  const y = window.scrollY || 0;
+  if (hBg && y < 1200) {
+    hBg.style.transform = `translateY(${y * 0.28}px) scale(1.08)`;
+    if (hTitle) hTitle.style.transform = `translateY(${-y * 0.14}px)`;
+    if (hSub) hSub.style.transform = `translateY(${-y * 0.08}px)`;
+  }
+}, { passive: true });
+
+// True finger drag + 3D tilt spring on floating business card
+let dragging = false, sx = 0, sy = 0;
+stage.addEventListener("pointerdown", (e) => {
+  dragging = true; sx = e.clientX; sy = e.clientY;
+  bcard.style.cursor = "grabbing";
+});
+addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const dx = Math.max(-90, Math.min(90, e.clientX - sx));
+  const dy = Math.max(-70, Math.min(70, e.clientY - sy));
+  bcard.style.transform = `translate(${dx * 0.55}px, ${dy * 0.55}px) rotateY(${dx * 0.28}deg) rotateX(${-dy * 0.25}deg) scale(1.03)`;
+});
+addEventListener("pointerup", () => {
+  if (!dragging) return;
+  dragging = false; bcard.style.cursor = "grab";
+  bcard.style.transform = "translate(0,0) rotateY(0) rotateX(0) scale(1)";
+});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -195,6 +226,62 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:22px 0 8px}
 .db-g{background:var(--gold);color:var(--navy)}
 .db-l{background:rgba(255,255,255,.12);color:#fff}
 @media(prefers-reduced-motion:reduce){.rev{animation:none!important}}
+
+/* Full-Bleed Modern Press Hero with Floating Type */
+.hero-bleed{
+  position:relative;overflow:hidden;min-height:92svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:96px 16px 54px;margin-top:-66px;
+  background:#0C172B;color:#fff;text-align:center;
+}
+.hero-bg{
+  position:absolute;inset:-8% 0;z-index:0;
+  background:url('./assets/press1.jpg') center/cover no-repeat;
+  filter:saturate(.78) contrast(1.06) brightness(.52);
+  transform:translateY(0) scale(1.08);will-change:transform;
+}
+.hero-scrim{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(12,23,43,.72) 0%,rgba(12,23,43,.48) 45%,rgba(12,23,43,.92) 100%);
+}
+.hero-inner{position:relative;z-index:2;max-width:860px;margin:0 auto;width:100%}
+.hero-bleed .eyebrow{
+  color:#E5CFA0;letter-spacing:1.4px;text-shadow:0 4px 18px rgba(0,0,0,.55);
+}
+.hero-bleed h1{
+  color:#FFFFFF;text-shadow:0 16px 48px rgba(0,0,0,.62);
+  transform:translateY(0);will-change:transform;
+}
+.hero-bleed p{
+  color:rgba(247,244,236,.88);text-shadow:0 6px 24px rgba(0,0,0,.55);
+  will-change:transform;
+}
+.hero-bleed .studio{
+  background:rgba(12,23,43,.46);
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  border:1px solid rgba(188,162,110,.34);
+  color:#F7F4EC;
+  box-shadow:0 32px 72px rgba(0,0,0,.48);
+}
+.hero-bleed .card-stage{
+  background:transparent;padding:24px 8px;
+  touch-action:none;
+}
+.hero-bleed .ctrl{color:#F7F4EC}
+.hero-bleed .ctrl-lbl{color:#E5CFA0}
+.hero-bleed .sw{
+  background:rgba(255,255,255,.08);color:#fff;border-color:rgba(188,162,110,.35);
+}
+.hero-bleed .sw.active{
+  background:#BCA26E;color:#0C172B;border-color:#BCA26E;
+}
+.hero-bleed .field input{
+  background:rgba(255,255,255,.09);color:#fff;border-color:rgba(255,255,255,.18);
+}
+.hero-bleed .field input:focus{background:rgba(255,255,255,.16);border-color:#BCA26E}
+.hero-bleed .btn-main{background:#BCA26E;color:#0C172B;font-weight:800}
+.drag-hint{font-size:11.5px;color:rgba(229,207,160,.82);text-align:center;margin-top:8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -212,7 +299,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:22px 0 8px}
   </nav>
 
   <!-- Hero + Live Business Card Studio -->
-  <header class="hero">
+  <header class="hero hero-bleed" id="hero-bleed">
+  <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="hero-inner">
     <span class="eyebrow" data-i18n="eyebrow">الخرطوم بحري · منذ 2001</span>
     <h1 data-i18n="h1">جرّب كرت عملك قبل أن يُطبع.</h1>
     <p data-i18n="hp">اكتب اسمك ومؤسستك واختر خامة رقم الرسمية — لتشاهد النتيجة فوراً قبل الطلب.</p>
@@ -255,8 +345,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:22px 0 8px}
         <div class="field"><span class="ctrl-lbl" data-i18n="r_l">المسمى الوظيفي</span><input id="in-role" type="text" value="المدير التنفيذي" maxlength="34" /></div>
         <div class="field"><span class="ctrl-lbl" data-i18n="co_l">المؤسسة أو الشركة</span><input id="in-co" type="text" value="مؤسستك هنا" maxlength="34" /></div>
         <a class="btn-main" id="card-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener" data-i18n="card_cta">اطلب هذا التصميم عبر واتساب</a>
+        <div class="drag-hint">اسحب الكرت بإصبعك لتجربة الميلان واللمعة</div>
       </div>
     </div>
+  </div>
   </header>
 
   <!-- 4-Step Institutional Workflow -->
