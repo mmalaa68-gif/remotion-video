@@ -515,6 +515,7 @@ window.__timelines.sgcrtvt = tl;
 def main():
     fetch_font()
     make_grain()
+    build_audio()
     has_real = maybe_prepare_real_seal()
     real_html = '<img class="seal-real" src="assets/sgcrtvt_clean.png" alt="SGCRTVT" />' if has_real else ""
     (OUT / "index.html").write_text(HTML_TEMPLATE.replace("__REAL_SEAL__", real_html), encoding="utf-8")
