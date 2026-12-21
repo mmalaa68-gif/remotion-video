@@ -1,0 +1,50 @@
+name: Render Raqam Lottie Vector Ident (14s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/raqam-lottie/**"
+      - "scripts/build_raqam_lottie.py"
+      - ".github/workflows/render-raqam-lottie.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-lottie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet numpy
+      - name: Generate Lottie JSON, fetch lottie-web & build audio
+        run: |
+          python3 scripts/build_raqam_lottie.py
+          ls -lh experiments/raqam-lottie/assets/
+      - name: Render Lottie ident via HyperFrames v0.10.56
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.10.56 render experiments/raqam-lottie --output out/raqam-lottie-14s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/raqam-lottie-14s.mp4
+      - name: Extract QA contact sheet
+        run: |
+          ffmpeg -y -i out/raqam-lottie-14s.mp4 -vf "fps=1/2,scale=360:640,tile=4x2" -frames:v 1 out/raqam-lottie-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-lottie-14s
+          path: |
+            out/raqam-lottie-14s.mp4
+            out/raqam-lottie-qa.jpg
+            experiments/raqam-lottie/assets/raqam_brand.json
