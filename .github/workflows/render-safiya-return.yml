@@ -8,27 +8,37 @@ on:
       - "scripts/build_safiya_return.py"
       - ".github/workflows/render-safiya-return.yml"
 
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
 jobs:
   render-safiya:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install FFmpeg, Raqm/HarfBuzz & Python deps
+      - name: Install FFmpeg & Python deps
         run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libharfbuzz0b libfribidi0 libraqm0
+          sudo apt-get install -y -qq ffmpeg
           pip install --quiet pillow numpy
-      - name: Assemble cinematic Al-Safiya film
+      - name: Extract real frames, map, soundtrack & verify assets
         run: |
           python3 scripts/build_safiya_return.py
+          ls -lh experiments/safiya-return/assets/
+      - name: Render cinematic Al-Safiya film via HyperFrames v0.10.56
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.10.56 render experiments/safiya-return --output out/safiya-return.mp4
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/safiya-return.mp4
-          DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 out/safiya-return.mp4)
-          STEP=$(python3 -c "print(max(1.5, float('$DUR')/8.0))")
-          ffmpeg -y -i out/safiya-return.mp4 -vf "fps=1/${STEP},scale=360:640,tile=4x2" -frames:v 1 out/safiya-return-qa.jpg
+          ffmpeg -y -i out/safiya-return.mp4 -vf "fps=1/4,scale=360:640,tile=4x2" -frames:v 1 out/safiya-return-qa.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: safiya-return-film
