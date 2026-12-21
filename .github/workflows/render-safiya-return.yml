@@ -1,47 +1,26 @@
-name: Render Al-Safiya Return Film
-
+name: Render Safiya Motion Documentary
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - "media_inbox/**"
-      - "scripts/build_safiya_return.py"
-      - ".github/workflows/render-safiya-return.yml"
-
-env:
-  HYPERFRAMES_NO_TELEMETRY: "1"
-
+    branches: [main]
+    paths: ["scripts/build_safiya_return.py",".github/workflows/render-safiya-return.yml","media_inbox/**"]
+  workflow_dispatch:
 jobs:
-  render-safiya:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+        with: { node-version: 22 }
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install FFmpeg & Python deps
-        run: |
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          pip install --quiet pillow numpy
-      - name: Extract real frames, map, soundtrack & verify assets
-        run: |
-          python3 scripts/build_safiya_return.py
-          ls -lh experiments/safiya-return/assets/
-      - name: Render cinematic Al-Safiya film via HyperFrames v0.10.56
-        run: |
-          mkdir -p out
-          npx --yes hyperframes@0.10.56 render experiments/safiya-return --output out/safiya-return.mp4
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/safiya-return.mp4
-          ffmpeg -y -i out/safiya-return.mp4 -vf "fps=1/4,scale=360:640,tile=4x2" -frames:v 1 out/safiya-return-qa.jpg
+        with: { python-version: "3.11" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python3 -m py_compile scripts/build_safiya_return.py && python3 scripts/build_safiya_return.py
+      - run: mkdir -p out && (npx --yes hyperframes@0.10.56 browser --install || true) && npx --yes hyperframes@0.10.56 render experiments/safiya-return --output out/safiya-motion.mp4 --fps 30
+      - run: ffmpeg -y -i out/safiya-motion.mp4 -vf "fps=1/3,scale=360:640,tile=4x3" -frames:v 1 -q:v 2 out/safiya-return-qa.jpg
       - uses: actions/upload-artifact@v4
         with:
-          name: safiya-return-film
+          name: safiya-motion-documentary
           path: |
-            out/safiya-return.mp4
+            out/safiya-motion.mp4
             out/safiya-return-qa.jpg
