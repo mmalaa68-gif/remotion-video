@@ -3,303 +3,374 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>مطبعة رقم | RAQAM PRINT</title>
-<meta name="description" content="مطبعة رقم — الخرطوم بحري. مسيرة في الطباعة والتصميم منذ 2001." />
+<title>مطبعة رقم 3D | RAQAM PRINT</title>
+<meta name="description" content="مطبعة رقم — الخرطوم بحري. طباعة تجارية ومؤسسية وتصميم جرافيك منذ 2001." />
 <meta property="og:title" content="مطبعة رقم | RAQAM PRINT" />
-<meta property="og:description" content="الخرطوم بحري · طباعة تجارية ومؤسسية وتصميم جرافيك · واتساب 0912431693" />
+<meta property="og:description" content="تجربة تفاعلية ثلاثية الأبعاد · الخرطوم بحري · واتساب 0912431693" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --ivory:#F7F4EC;--navy:#0C172B;--navy2:#132444;
-  --gold:#BCA26E;--gold-dk:#8F723B;--ink:#1D2026;
-  --line:rgba(12,23,43,.10);
+  --ivory:#F7F4EC;--navy:#08101F;--gold:#BCA26E;--gold-lt:#E5CFA0;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--navy);color:var(--ivory);font-family:'Tajawal',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html,body{
+  background:radial-gradient(circle at 50% 30%,#142646 0%,#08101F 62%,#040811 100%);
+  color:var(--ivory);font-family:'Tajawal',system-ui,sans-serif;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
 .ltr{direction:ltr;unicode-bidi:isolate}
 
+/* Fixed Full-Screen Live WebGL 3D Canvas */
+#gl-wrap{position:fixed;inset:0;z-index:0;pointer-events:none}
+#gl-canvas{width:100%;height:100%;display:block}
+#gl-vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,transparent 35%,rgba(4,8,17,.62) 100%);
+}
+
 /* Scrubbed Top Progress Line */
-#prog{position:fixed;top:0;right:0;left:0;height:3px;z-index:100;background:rgba(255,255,255,.08)}
-#prog i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#E6D3A3);transform-origin:right center;transform:scaleX(0)}
+#prog{position:fixed;top:0;right:0;left:0;height:3px;z-index:100;background:rgba(255,255,255,.09)}
+#prog i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));transform-origin:right center;transform:scaleX(0)}
 
-/* Pinned Apple-Style Hero Stage */
-#hero-stage{
-  position:relative;height:100svh;min-height:660px;width:100%;
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;background:radial-gradient(circle at 50% 38%,#162A4D 0%,#0C172B 58%,#070D19 100%);
-  padding:24px 20px 104px;
+/* Foreground Scroll Chapters */
+main{position:relative;z-index:5}
+.ch{
+  min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding:80px 20px 118px;max-width:740px;margin:0 auto;
 }
-.hero-grid{
-  position:absolute;inset:-20%;opacity:.12;pointer-events:none;
-  background-image:linear-gradient(rgba(188,162,110,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(188,162,110,.5) 1px,transparent 1px);
-  background-size:64px 64px;
-}
-.hero-glow{
-  position:absolute;width:460px;height:460px;border-radius:50%;
-  background:radial-gradient(circle,rgba(188,162,110,.26),transparent 68%);
-  top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none;
-}
-.hero-center{position:relative;z-index:3;width:100%;max-width:720px;text-align:center}
-#hero-logo{width:118px;height:118px;margin:0 auto 24px;display:block;filter:drop-shadow(0 20px 44px rgba(0,0,0,.45))}
-.h-beat{position:relative;min-height:190px;display:flex;align-items:center;justify-content:center}
-.beat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#beat-2{opacity:0;transform:translateY(42px)}
+.ch-hero{justify-content:flex-end;text-align:center;padding-bottom:136px}
 .eyebrow{
-  display:inline-block;color:var(--gold);font-size:14px;font-weight:800;
-  letter-spacing:1.2px;margin-bottom:12px;
-  border:1px solid rgba(188,162,110,.45);padding:5px 14px;border-radius:999px;
+  display:inline-block;margin:0 auto 14px;padding:6px 16px;border-radius:999px;
+  border:1px solid rgba(188,162,110,.55);background:rgba(8,16,31,.58);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:var(--gold-lt);font-size:13px;font-weight:800;letter-spacing:1.2px;
 }
-.hero-h1{font-size:clamp(34px,7.8vw,62px);font-weight:900;line-height:1.18;color:#fff;margin-bottom:10px}
-.hero-h1 span{color:var(--gold)}
-.hero-sub{font-size:clamp(16px,3.8vw,21px);color:rgba(247,244,236,.78);max-width:34ch;margin:0 auto}
-.scroll-hint{
-  position:absolute;bottom:108px;left:50%;transform:translateX(-50%);
-  font-size:12px;font-weight:700;color:rgba(188,162,110,.8);letter-spacing:1px;z-index:4;
+h1{font-size:clamp(42px,10.5vw,76px);font-weight:900;line-height:1.1;color:#fff;text-shadow:0 12px 44px rgba(0,0,0,.6)}
+h1 span{color:var(--gold)}
+.lead{font-size:clamp(16px,4vw,21px);color:rgba(247,244,236,.84);margin:14px auto 0;max-width:36ch}
+.hint{margin-top:26px;font-size:12.5px;font-weight:700;color:var(--gold);opacity:.85;letter-spacing:.8px}
+
+/* Glass 3D Editorial Panels */
+.g-panel{
+  background:rgba(8,16,31,.62);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(188,162,110,.30);
+  border-top:3px solid var(--gold);
+  border-radius:22px;padding:28px 24px;
+  box-shadow:0 24px 64px rgba(0,0,0,.38);
 }
+.kicker{font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.8px;margin-bottom:6px}
+h2{font-size:clamp(28px,6.5vw,44px);font-weight:900;line-height:1.22;color:#fff;margin-bottom:12px}
+p.body{font-size:16.5px;color:rgba(247,244,236,.82);line-height:1.65}
 
-/* Light Ivory Editorial Chapters */
-.chapter-ivory{background:var(--ivory);color:var(--ink);position:relative;z-index:5}
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
-
-/* Monumental Statement */
-.statement{padding:92px 0 64px;text-align:center}
-.statement h2{font-size:clamp(30px,7vw,52px);font-weight:900;color:var(--navy);line-height:1.24}
-.statement .yr{color:var(--gold-dk)}
-.statement p{font-size:18px;color:#4B5563;margin:18px auto 0;max-width:44ch}
-
-/* Pinned Stacked Services Deck */
-#deck-stage{
-  position:relative;min-height:100svh;display:flex;flex-direction:column;
-  justify-content:center;padding:54px 20px 116px;overflow:hidden;background:var(--ivory);
-}
-.deck-head{text-align:center;margin-bottom:26px}
-.deck-head small{font-size:13px;font-weight:800;color:var(--gold-dk);display:block;margin-bottom:4px}
-.deck-head h2{font-size:clamp(26px,6vw,40px);font-weight:900;color:var(--navy)}
-.deck-wrap{position:relative;width:100%;max-width:680px;height:260px;margin:0 auto}
+/* Stacked Glass Service Cards */
+.cards{display:grid;gap:14px;margin-top:18px}
 .s-card{
-  position:absolute;inset:0;border-radius:22px;padding:30px 28px;
-  display:flex;flex-direction:column;justify-content:space-between;
-  background:#FFFFFF;border:1px solid rgba(12,23,43,.10);
-  box-shadow:0 24px 60px rgba(12,23,43,.11);
-  border-top:5px solid var(--gold);transform-origin:center top;
+  background:rgba(12,23,43,.68);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(188,162,110,.28);border-right:4px solid var(--gold);
+  border-radius:16px;padding:18px 20px;
 }
-.s-card.dark{background:var(--navy);color:#fff;border-color:rgba(188,162,110,.35)}
-.s-card.dark p{color:rgba(247,244,236,.80)}
-.s-card.dark h3{color:#fff}
-.s-num{font-size:13px;font-weight:900;color:var(--gold-dk);letter-spacing:1.5px}
-.s-card.dark .s-num{color:var(--gold)}
-.s-card h3{font-size:clamp(22px,5vw,30px);font-weight:900;color:var(--navy);margin:6px 0 8px;line-height:1.25}
-.s-card p{font-size:16px;color:#4B5563;line-height:1.55}
+.s-num{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1.2px}
+.s-card h3{font-size:20px;font-weight:900;color:#fff;margin:4px 0}
+.s-card p{font-size:14.5px;color:rgba(247,244,236,.78)}
 
-/* Keynote Proof Section (+25 & 9 Sectors) */
-.keynote{background:var(--navy);color:#fff;padding:96px 20px;text-align:center}
-.mega-num{font-size:clamp(76px,22vw,148px);font-weight:900;color:var(--gold);line-height:.95;letter-spacing:-2px}
-.mega-lbl{font-size:clamp(22px,5vw,32px);font-weight:900;color:#fff;margin-top:10px}
-.mega-sub{font-size:16px;color:rgba(247,244,236,.72);margin-top:6px;margin-bottom:38px}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:680px;margin:0 auto}
+/* Keynote +25 */
+.proof{text-align:center}
+.mega{font-size:clamp(80px,23vw,152px);font-weight:900;color:var(--gold);line-height:.95;text-shadow:0 16px 50px rgba(0,0,0,.55)}
+.mega-lbl{font-size:26px;font-weight:900;margin-top:8px;color:#fff}
+.mega-sub{font-size:16px;color:rgba(247,244,236,.76);margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
 .chip{
-  background:rgba(255,255,255,.07);border:1px solid rgba(188,162,110,.4);
-  color:#fff;font-size:15px;font-weight:700;padding:10px 18px;border-radius:999px;
+  background:rgba(8,16,31,.66);backdrop-filter:blur(12px);
+  border:1px solid rgba(188,162,110,.45);border-radius:999px;
+  padding:8px 16px;font-size:14px;font-weight:700;color:#fff;
 }
 
-/* Contact & Footer */
-.contact-sec{background:var(--ivory);color:var(--ink);padding:72px 20px 128px}
-.contact-sec h2{font-size:clamp(28px,6vw,42px);font-weight:900;color:var(--navy);text-align:center;margin-bottom:26px}
-.c-grid{display:grid;gap:12px;max-width:640px;margin:0 auto}
+/* Contact */
+.c-list{display:grid;gap:12px;margin-top:18px}
 .c-row{
   display:flex;align-items:center;justify-content:space-between;text-decoration:none;
-  background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;
-  color:var(--navy);box-shadow:0 8px 24px rgba(12,23,43,.05);
+  background:rgba(8,16,31,.72);backdrop-filter:blur(16px);
+  border:1px solid rgba(188,162,110,.34);border-radius:16px;
+  padding:16px 20px;color:#fff;transition:transform .2s,border-color .2s;
 }
-.c-lbl{font-size:13px;font-weight:800;color:var(--gold-dk)}
-.c-val{font-size:21px;font-weight:900;color:var(--navy)}
-.c-btn{background:var(--navy);color:var(--gold);font-weight:800;font-size:13px;padding:8px 16px;border-radius:999px}
-footer{text-align:center;font-size:13px;color:#6B7280;margin-top:34px}
+.c-row:active{transform:scale(.97);border-color:var(--gold)}
+.c-lbl{font-size:12.5px;color:var(--gold);font-weight:800}
+.c-val{font-size:20px;font-weight:900;color:#fff}
+.c-tag{background:var(--gold);color:var(--navy);font-size:13px;font-weight:900;padding:7px 14px;border-radius:999px}
+footer{text-align:center;font-size:13px;color:rgba(247,244,236,.58);margin-top:26px}
 
-/* Apple Glass Floating Bottom Pill */
-.glass-bar{
-  position:fixed;bottom:14px;left:14px;right:14px;z-index:80;
-  max-width:520px;margin:0 auto;
-  background:rgba(12,23,43,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid rgba(188,162,110,.38);border-radius:999px;
-  padding:8px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px;
-  box-shadow:0 16px 40px rgba(0,0,0,.35);
+/* Bottom Glass Pill */
+.pill-bar{
+  position:fixed;bottom:14px;left:14px;right:14px;z-index:80;max-width:500px;margin:0 auto;
+  background:rgba(8,16,31,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(188,162,110,.45);border-radius:999px;padding:7px;
+  display:grid;grid-template-columns:1.25fr 1fr;gap:8px;box-shadow:0 16px 40px rgba(0,0,0,.45);
 }
-.g-btn{
-  display:flex;align-items:center;justify-content:center;text-decoration:none;
-  font-weight:900;font-size:15px;padding:11px 14px;border-radius:999px;
-}
-.g-gold{background:var(--gold);color:var(--navy)}
-.g-clear{background:rgba(255,255,255,.10);color:#fff}
-
-@media(prefers-reduced-motion:reduce){
-  #beat-2{opacity:1;transform:none;position:static;margin-top:18px}
-  .scroll-hint{display:none}
-}
+.p-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:900;font-size:15px;padding:11px 14px;border-radius:999px}
+.p-gold{background:var(--gold);color:var(--navy)}
+.p-dark{background:rgba(255,255,255,.10);color:#fff}
 </style>
 </head>
 <body>
 <div id="prog"><i></i></div>
+<div id="gl-wrap"><canvas id="gl-canvas"></canvas></div>
+<div id="gl-vignette"></div>
 
-<!-- 1. Pinned Apple-Style Hero -->
-<section id="hero-stage">
-  <div class="hero-grid" id="h-grid"></div>
-  <div class="hero-glow" id="h-glow"></div>
-  <div class="hero-center">
-    <svg id="hero-logo" viewBox="0 0 100 100" fill="none" aria-label="شعار مطبعة رقم">
-      <rect x="3" y="3" width="94" height="94" rx="18" stroke="#BCA26E" stroke-width="4" fill="#0C172B"/>
-      <rect x="22" y="18" width="14" height="10" fill="#BCA26E"/>
-      <rect x="40" y="18" width="14" height="10" fill="#BCA26E"/>
-      <path d="M74 34V78H26V52H56V64H38V68H62V34H74Z" fill="#F7F4EC"/>
-      <rect x="26" y="34" width="28" height="11" fill="#F7F4EC"/>
-    </svg>
-    <div class="h-beat">
-      <div class="beat" id="beat-1">
-        <span class="eyebrow">RAQAM PRINT · منذ <span class="ltr">2001</span></span>
-        <h1 class="hero-h1">مطبعة <span>رقم</span></h1>
-        <p class="hero-sub">دقّة الطباعة. هدوء التصميم. حضورٌ مؤسسي لا يُخطئه النظر.</p>
+<main>
+  <!-- 1. Hero -->
+  <section class="ch ch-hero" id="s-hero">
+    <div>
+      <span class="eyebrow">RAQAM PRINT · 3D SHOWCASE</span>
+      <h1>مطبعة <span>رقم</span></h1>
+      <p class="lead">ربع قرنٍ من دقة الطباعة والتصميم — أُعيد إطلاقها في الخرطوم بحري عام <span class="ltr">2026</span>.</p>
+      <div class="hint">اسحب للأسفل لتحريك المجسم ثلاثي الأبعاد ↓</div>
+    </div>
+  </section>
+
+  <!-- 2. Story -->
+  <section class="ch" id="s-story">
+    <div class="g-panel rev">
+      <div class="kicker">المسيرة · منذ <span class="ltr">2001</span></div>
+      <h2>من السوق العربي إلى الخرطوم بحري</h2>
+      <p class="body">انطلقت المسيرة عام <strong><span class="ltr">2001</span></strong> باسم «طارق لخدمات الطباعة»، وتتواصل اليوم بهوية متجددة باسم <strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> لتلبية احتياجات الشركات والمؤسسات بجودة تنفيذ ومواعيد واضحة.</p>
+    </div>
+  </section>
+
+  <!-- 3. Services (3D Exploded View behind glass cards!) -->
+  <section class="ch" id="s-services">
+    <div class="g-panel rev" style="margin-bottom:14px">
+      <div class="kicker">الخدمات · <span class="ltr">01 — 05</span></div>
+      <h2 style="margin-bottom:4px">حلول متكاملة تحت سقف واحد</h2>
+    </div>
+    <div class="cards">
+      <div class="s-card rev"><div class="s-num ltr">01</div><h3>الطباعة التجارية والمؤسسية</h3><p>أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، وترويسات رسمية.</p></div>
+      <div class="s-card rev"><div class="s-num ltr">02</div><h3>التصميم الجرافيكي</h3><p>بروشورات وكتالوجات، بوسترات وبانرات، كروت عمل ودعوات وشهادات، استيكرات وملصقات.</p></div>
+      <div class="s-card rev"><div class="s-num ltr">03</div><h3>القص والتجليد والتغليف</h3><p>تشطيب احترافي، تجليد كتب ودفاتر، وتصنيع فولدرات ومستلزمات تغليف.</p></div>
+      <div class="s-card rev"><div class="s-num ltr">04</div><h3>طباعة التيشيرتات الرياضية</h3><p>طباعة وترقيم أطقم الفرق والفعاليات الرياضية والمجتمعية.</p></div>
+      <div class="s-card rev"><div class="s-num ltr">05</div><h3>تصميم وصناعة الأختام</h3><p>إعداد وصناعة الأختام الرسمية والتجارية وتوفير مستلزماتها.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. Proof (+25 Reassembled 3D Sculpture!) -->
+  <section class="ch proof" id="s-proof">
+    <div class="rev">
+      <div class="mega ltr">+<span id="c-num">25</span></div>
+      <div class="mega-lbl">عميل مؤسسي</div>
+      <div class="mega-sub">عبر <span class="ltr">9</span> قطاعات رئيسية في السودان</div>
+      <div class="chips">
+        <span class="chip">حكومي</span><span class="chip">بنوك وتمويل</span><span class="chip">صحة وأدوية</span>
+        <span class="chip">تعليم</span><span class="chip">صناعة وتجارة</span><span class="chip">إنشاءات وعقارات</span>
+        <span class="chip">منظمات</span><span class="chip">ضيافة</span><span class="chip">رياضة ومجتمع</span>
       </div>
-      <div class="beat" id="beat-2">
-        <span class="eyebrow">الخرطوم بحري · <span class="ltr">2026</span></span>
-        <h1 class="hero-h1">ربع قرنٍ من الخبرة<br/><span>بهويةٍ جديدة</span></h1>
-        <p class="hero-sub">من «طارق لخدمات الطباعة» في السوق العربي إلى «مطبعة رقم» اليوم.</p>
+    </div>
+  </section>
+
+  <!-- 5. Contact -->
+  <section class="ch" id="s-contact">
+    <div class="g-panel rev">
+      <div class="kicker">التواصل والموقع</div>
+      <h2>ابدأ طلبك الآن</h2>
+      <div class="c-list">
+        <a class="c-row" href="https://wa.me/249912431693" target="_blank" rel="noopener">
+          <div><div class="c-lbl">واتساب واتصال</div><div class="c-val ltr">0912431693</div></div>
+          <span class="c-tag">مراسلة</span>
+        </a>
+        <a class="c-row" href="tel:+249121212414">
+          <div><div class="c-lbl">اتصال مباشر فقط</div><div class="c-val ltr">0121212414</div></div>
+          <span class="c-tag">اتصال</span>
+        </a>
+        <a class="c-row" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">
+          <div><div class="c-lbl">الموقع</div><div class="c-val" style="font-size:18px">الخرطوم بحري</div></div>
+          <span class="c-tag">الخريطة</span>
+        </a>
       </div>
+      <footer><strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> · الخرطوم بحري</footer>
     </div>
-  </div>
-  <div class="scroll-hint" id="s-hint">اسحب للأسفل ↓</div>
-</section>
+  </section>
+</main>
 
-<!-- 2. Ivory Statement -->
-<section class="chapter-ivory">
-  <div class="wrap statement">
-    <h2 id="stmt">بدأت الحكاية عام <span class="yr ltr">2001</span>.<br/>وتتجدد اليوم في الخرطوم بحري.</h2>
-    <p>نحوّل احتياجات المؤسسات والشركات من الورق والهوية البصرية إلى مطبوعات جاهزة بمواعيد واضحة وتشطيب دقيق.</p>
-  </div>
-</section>
-
-<!-- 3. Pinned Stacked Services Deck -->
-<section id="deck-stage">
-  <div class="deck-head">
-    <small>الخدمات الأساسية</small>
-    <h2>كل تفاصيل الطباعة والتصميم</h2>
-  </div>
-  <div class="deck-wrap">
-    <div class="s-card dark" id="c0">
-      <div class="s-num ltr">01 / 05</div>
-      <div><h3>الطباعة التجارية والمؤسسية</h3><p>أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، وترويسات رسمية.</p></div>
-    </div>
-    <div class="s-card" id="c1">
-      <div class="s-num ltr">02 / 05</div>
-      <div><h3>التصميم الجرافيكي</h3><p>بروشورات وكتالوجات، بوسترات وبانرات، كروت عمل ودعوات وشهادات، استيكرات وملصقات.</p></div>
-    </div>
-    <div class="s-card dark" id="c2">
-      <div class="s-num ltr">03 / 05</div>
-      <div><h3>القص والتجليد والتغليف</h3><p>تشطيب احترافي، تجليد كتب ودفاتر، وتصنيع فولدرات ومستلزمات تغليف.</p></div>
-    </div>
-    <div class="s-card" id="c3">
-      <div class="s-num ltr">04 / 05</div>
-      <div><h3>طباعة التيشيرتات الرياضية</h3><p>طباعة وترقيم أطقم الفرق والفعاليات الرياضية والمجتمعية.</p></div>
-    </div>
-    <div class="s-card dark" id="c4">
-      <div class="s-num ltr">05 / 05</div>
-      <div><h3>تصميم وصناعة الأختام</h3><p>إعداد وصناعة الأختام الرسمية والتجارية وتوفير مستلزماتها.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 4. Keynote Proof & 9 Sectors -->
-<section class="keynote" id="proof-sec">
-  <div class="mega-num ltr">+<span id="c-num">25</span></div>
-  <div class="mega-lbl">عميل مؤسسي</div>
-  <div class="mega-sub">ثقة ممتدة عبر <span class="ltr">9</span> قطاعات رئيسية في السودان</div>
-  <div class="chips" id="sector-chips">
-    <span class="chip">حكومي</span><span class="chip">بنوك وتمويل</span><span class="chip">صحة وأدوية</span>
-    <span class="chip">تعليم</span><span class="chip">صناعة وتجارة</span><span class="chip">إنشاءات وعقارات</span>
-    <span class="chip">منظمات</span><span class="chip">ضيافة</span><span class="chip">رياضة ومجتمع</span>
-  </div>
-</section>
-
-<!-- 5. Contact & Location -->
-<section class="contact-sec">
-  <div class="wrap">
-    <h2>ابدأ طلبك الآن</h2>
-    <div class="c-grid">
-      <a class="c-row" href="https://wa.me/249912431693" target="_blank" rel="noopener">
-        <div><div class="c-lbl">واتساب واتصال</div><div class="c-val ltr">0912431693</div></div>
-        <span class="c-btn">مراسلة</span>
-      </a>
-      <a class="c-row" href="tel:+249121212414">
-        <div><div class="c-lbl">اتصال مباشر فقط</div><div class="c-val ltr">0121212414</div></div>
-        <span class="c-btn">اتصال</span>
-      </a>
-      <a class="c-row" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">
-        <div><div class="c-lbl">الموقع الجغرافي</div><div class="c-val" style="font-size:18px">الخرطوم بحري</div></div>
-        <span class="c-btn">Google Maps</span>
-      </a>
-    </div>
-    <footer><strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> · الخرطوم بحري</footer>
-  </div>
-</section>
-
-<!-- Floating Apple Glass Action Pill -->
-<div class="glass-bar">
-  <a class="g-btn g-gold" href="https://wa.me/249912431693" target="_blank" rel="noopener">واتساب الآن</a>
-  <a class="g-btn g-clear" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">الموقع</a>
+<div class="pill-bar">
+  <a class="p-btn p-gold" href="https://wa.me/249912431693" target="_blank" rel="noopener">واتساب الآن</a>
+  <a class="p-btn p-dark" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">الموقع</a>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script>
-if (window.gsap && window.ScrollTrigger && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+// === REAL WEBGL 3D KUFIC SCULPTURE + FLOATING IVORY PRINT SHEETS ===
+(function init3D(){
+  const canvas = document.getElementById("gl-canvas");
+  if (!window.THREE || !canvas) return;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch (e) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.3, 9.2);
+
+  // Studio Lighting
+  scene.add(new THREE.AmbientLight(0xF7F4EC, 0.55));
+  const key = new THREE.DirectionalLight(0xFFE7B8, 1.8);
+  key.position.set(6, 7, 8);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x6FA8FF, 0.9);
+  rim.position.set(-7, -3, -6);
+  scene.add(rim);
+  const brassPt = new THREE.PointLight(0xBCA26E, 1.4, 24);
+  brassPt.position.set(0, 2.5, 4);
+  scene.add(brassPt);
+
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xBCA26E, metalness: 0.86, roughness: 0.22 });
+  const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xF7F4EC, metalness: 0.18, roughness: 0.38 });
+  const navyMat  = new THREE.MeshStandardMaterial({ color: 0x162A4D, metalness: 0.55, roughness: 0.35 });
+
+  // Build 3D Square-Kufic Monogram Group
+  const sculpture = new THREE.Group();
+  sculpture.position.y = 1.05;
+  scene.add(sculpture);
+
+  const blocksSpec = [
+    // [w, h, d, x, y, z, mat]
+    [0.52, 2.40, 0.52,  1.25, -0.10, 0, brassMat],
+    [2.95, 0.52, 0.52,  0.00, -1.05, 0, brassMat],
+    [0.52, 1.45, 0.52, -1.22, -0.58, 0, brassMat],
+    [1.65, 0.50, 0.52, -0.62,  0.18, 0, brassMat],
+    [0.52, 0.72, 0.52, -0.02, -0.16, 0, ivoryMat],
+    [1.45, 0.50, 0.52, -0.68,  0.96, 0, ivoryMat],
+    // Two Kufic Top Dots (brass accent)
+    [0.56, 0.42, 0.56, -0.82,  1.78, 0.12, brassMat],
+    [0.56, 0.42, 0.56, -0.06,  1.78, 0.12, brassMat],
+    // Rear architectural frame bars
+    [3.80, 0.14, 0.18,  0,  2.35, -0.65, navyMat],
+    [3.80, 0.14, 0.18,  0, -1.75, -0.65, navyMat],
+  ];
+  const blocks = blocksSpec.map(([w,h,d,x,y,z,mat], idx) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+    m.position.set(x,y,z);
+    m.userData.base = new THREE.Vector3(x,y,z);
+    m.userData.dir = new THREE.Vector3(
+      (idx % 2 === 0 ? 1 : -1) * (1.2 + (idx % 3) * 0.45),
+      (idx < 5 ? 0.6 : -0.6) * (0.9 + (idx % 2) * 0.5),
+      (idx % 3 - 1) * 1.35
+    );
+    sculpture.add(m);
+    return m;
+  });
+
+  // Floating 3D Print Paper Sheets
+  const sheets = [];
+  const sheetGeo = new THREE.PlaneGeometry(1.55, 2.15);
+  for (let i = 0; i < 6; i++) {
+    const sm = new THREE.Mesh(sheetGeo, new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0xF7F4EC : 0xBCA26E,
+      side: THREE.DoubleSide, metalness: 0.15, roughness: 0.6,
+      transparent: true, opacity: i % 2 === 0 ? 0.30 : 0.22
+    }));
+    const ang = (i / 6) * Math.PI * 2;
+    sm.position.set(Math.cos(ang) * 4.4, (i - 2.5) * 0.9, -2.5 - (i % 3) * 1.1);
+    sm.rotation.set(0.3 * i, ang, 0.2 * (i % 2 ? 1 : -1));
+    sm.userData.baseY = sm.position.y;
+    sm.userData.speed = 0.4 + i * 0.12;
+    scene.add(sm);
+    sheets.push(sm);
+  }
+
+  // Subtle brass dust particles
+  const pCount = 140;
+  const pPos = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    pPos[i*3] = (Math.random() - 0.5) * 18;
+    pPos[i*3+1] = (Math.random() - 0.5) * 16;
+    pPos[i*3+2] = (Math.random() - 0.5) * 10 - 2;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xBCA26E, size: 0.055, transparent: true, opacity: 0.55 }));
+  scene.add(pts);
+
+  // Scroll state driven cleanly by scroll progress (0 -> 1)
+  const state = { scroll: 0, targetX: 0, targetY: 0, curX: 0, curY: 0 };
+  const updateScroll = () => {
+    const h = document.documentElement;
+    state.scroll = Math.max(0, Math.min(1, h.scrollTop / (h.scrollHeight - h.clientHeight || 1)));
+    document.querySelector("#prog i").style.transform = `scaleX(${state.scroll})`;
+  };
+  addEventListener("scroll", updateScroll, { passive: true });
+  addEventListener("pointermove", (e) => {
+    state.targetX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+    state.targetY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+  }, { passive: true });
+  addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Main render loop (smooth 60fps interpolated 3D motion)
+  let t0 = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const t = (now - t0) * 0.001;
+    const p = state.scroll; // 0 -> 1 across entire page
+
+    state.curX += (state.targetX - state.curX) * 0.06;
+    state.curY += (state.targetY - state.curY) * 0.06;
+
+    // Explode blocks during middle Services chapter (peaks ~ p=0.48), reassemble for +25!
+    const explode = Math.max(0, Math.sin(Math.max(0, Math.min(1, (p - 0.16) / 0.58)) * Math.PI)) * 1.15;
+
+    blocks.forEach((b) => {
+      b.position.set(
+        b.userData.base.x + b.userData.dir.x * explode,
+        b.userData.base.y + b.userData.dir.y * explode,
+        b.userData.base.z + b.userData.dir.z * explode
+      );
+      b.rotation.x = explode * 0.45 * (b.userData.dir.y > 0 ? 1 : -1);
+      b.rotation.y = explode * 0.55;
+    });
+
+    // Camera orbit + push tied to finger scroll
+    sculpture.rotation.y = t * 0.22 + p * Math.PI * 1.6 + state.curX;
+    sculpture.rotation.x = Math.sin(t * 0.45) * 0.08 + p * 0.25 + state.curY;
+    sculpture.position.y = (1.05 * (1 - Math.min(1, p * 2.2))) + Math.sin(t * 0.8) * 0.10;
+    camera.position.z = 9.2 - Math.sin(p * Math.PI) * 2.2;
+    camera.position.x = Math.sin(p * Math.PI * 2) * 1.0;
+    camera.lookAt(0, sculpture.position.y * 0.5, 0);
+
+    sheets.forEach((s, i) => {
+      s.position.y = s.userData.baseY + Math.sin(t * s.userData.speed + i) * 0.28 + explode * (i % 2 ? 0.6 : -0.6);
+      s.rotation.z += 0.0016;
+    });
+    pts.rotation.y = t * 0.03 + p * 0.6;
+    renderer.render(scene, camera);
+  }
+  updateScroll();
+  requestAnimationFrame(animate);
+})();
+
+// === GSAP SCROLL REVEALS & +25 COUNTER ===
+if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
-
-  // Global top progress bar scrubbed to scroll
-  gsap.to("#prog i", {
-    scaleX: 1, ease: "none",
-    scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: true }
+  gsap.utils.toArray(".rev").forEach((el) => {
+    gsap.from(el, {
+      y: 38, opacity: 0, duration: 0.8, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 86%", toggleActions: "play none none reverse" }
+    });
   });
-
-  // 1) Pinned Apple-style Hero Scrollytelling
-  const htl = gsap.timeline({
-    scrollTrigger: { trigger: "#hero-stage", start: "top top", end: "+=140%", pin: true, scrub: 0.7 }
-  });
-  htl.to("#s-hint", { opacity: 0, duration: 0.2 }, 0)
-     .to("#hero-logo", { scale: 0.72, y: -22, rotation: 4, duration: 0.5 }, 0)
-     .to("#h-grid", { y: 90, scale: 1.15, duration: 1 }, 0)
-     .to("#h-glow", { scale: 1.45, opacity: 0.9, duration: 1 }, 0)
-     .to("#beat-1", { opacity: 0, y: -42, duration: 0.45 }, 0.18)
-     .to("#beat-2", { opacity: 1, y: 0, duration: 0.5 }, 0.48);
-
-  // 2) Statement subtle rise
-  gsap.from("#stmt", {
-    y: 50, opacity: 0, duration: 0.8, ease: "power3.out",
-    scrollTrigger: { trigger: "#stmt", start: "top 82%", toggleActions: "play none none reverse" }
-  });
-
-  // 3) Pinned Stacked Services Deck
-  const cards = ["#c1","#c2","#c3","#c4"];
-  gsap.set(cards, { y: 340, opacity: 0, scale: 0.96 });
-  const dtl = gsap.timeline({
-    scrollTrigger: { trigger: "#deck-stage", start: "top top", end: "+=260%", pin: true, scrub: 0.8 }
-  });
-  cards.forEach((sel, i) => {
-    const prev = i === 0 ? "#c0" : cards[i - 1];
-    dtl.to(prev, { scale: 0.93, y: -14 * (i + 1) * 0.65, opacity: 0.55, duration: 0.8 }, i)
-       .to(sel, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, i);
-  });
-
-  // 4) Keynote +25 Scrubbed Counter & Sector Chips
-  const obj = { v: 1 };
-  gsap.to(obj, {
+  const o = { v: 1 };
+  gsap.to(o, {
     v: 25, ease: "none",
-    onUpdate: () => { document.getElementById("c-num").textContent = Math.round(obj.v); },
-    scrollTrigger: { trigger: "#proof-sec", start: "top 80%", end: "center 55%", scrub: 0.6 }
-  });
-  gsap.from(".chip", {
-    y: 26, opacity: 0, scale: 0.9, stagger: 0.06, duration: 0.55, ease: "back.out(1.6)",
-    scrollTrigger: { trigger: "#sector-chips", start: "top 85%", toggleActions: "play none none reverse" }
+    onUpdate: () => { document.getElementById("c-num").textContent = Math.round(o.v); },
+    scrollTrigger: { trigger: "#s-proof", start: "top 82%", end: "center 55%", scrub: 0.6 }
   });
 }
 </script>
