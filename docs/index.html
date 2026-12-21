@@ -3,376 +3,383 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>مطبعة رقم 3D | RAQAM PRINT</title>
+<title>مطبعة رقم | RAQAM PRINT</title>
 <meta name="description" content="مطبعة رقم — الخرطوم بحري. طباعة تجارية ومؤسسية وتصميم جرافيك منذ 2001." />
 <meta property="og:title" content="مطبعة رقم | RAQAM PRINT" />
-<meta property="og:description" content="تجربة تفاعلية ثلاثية الأبعاد · الخرطوم بحري · واتساب 0912431693" />
+<meta property="og:description" content="الخرطوم بحري · طباعة تجارية ومؤسسية وتصميم جرافيك · واتساب 0912431693" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
 <style>
 :root{
-  --ivory:#F7F4EC;--navy:#08101F;--gold:#BCA26E;--gold-lt:#E5CFA0;
+  --ivory:#F7F4EC;--paper:#FFFDF8;--navy:#0C172B;--gold:#BCA26E;
+  --gold-dk:#8F723B;--ink:#232529;--line:rgba(12,23,43,.14);
+  --c:#00AEEF;--m:#EC008C;--y:#E6C200;--k:#0C172B;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{
-  background:radial-gradient(circle at 50% 30%,#142646 0%,#08101F 62%,#040811 100%);
-  color:var(--ivory);font-family:'Tajawal',system-ui,sans-serif;
-  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+html{scroll-behavior:smooth}
+body{
+  background:var(--ivory);color:var(--ink);
+  font-family:'Tajawal',system-ui,-apple-system,sans-serif;
+  line-height:1.65;padding-bottom:96px;overflow-x:hidden;
+  background-image:radial-gradient(rgba(12,23,43,.055) 1px,transparent 1px);
+  background-size:20px 20px;
 }
 .ltr{direction:ltr;unicode-bidi:isolate}
 
-/* Fixed Full-Screen Live WebGL 3D Canvas */
-#gl-wrap{position:fixed;inset:0;z-index:0;pointer-events:none}
-#gl-canvas{width:100%;height:100%;display:block}
-#gl-vignette{
-  position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(circle at 50% 45%,transparent 35%,rgba(4,8,17,.62) 100%);
+/* Top Offset Press Color Bar (Scroll Progress) */
+.color-bar{
+  position:fixed;top:0;left:0;right:0;z-index:99;
+  display:grid;grid-template-columns:repeat(5,1fr);height:6px;
 }
+.cb-c{background:var(--c)}.cb-m{background:var(--m)}.cb-y{background:var(--y)}
+.cb-k{background:var(--k)}.cb-g{background:var(--gold)}
 
-/* Scrubbed Top Progress Line */
-#prog{position:fixed;top:0;right:0;left:0;height:3px;z-index:100;background:rgba(255,255,255,.09)}
-#prog i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));transform-origin:right center;transform:scaleX(0)}
-
-/* Foreground Scroll Chapters */
-main{position:relative;z-index:5}
-.ch{
-  min-height:100svh;display:flex;flex-direction:column;justify-content:center;
-  padding:80px 20px 118px;max-width:740px;margin:0 auto;
+/* Press Registration Readout Pill */
+.reg-strip{
+  background:var(--navy);color:#fff;font-size:12px;font-weight:700;
+  padding:8px 16px;margin-top:6px;
+  display:flex;justify-content:space-between;align-items:center;
 }
-.ch-hero{justify-content:flex-end;text-align:center;padding-bottom:136px}
-.eyebrow{
-  display:inline-block;margin:0 auto 14px;padding:6px 16px;border-radius:999px;
-  border:1px solid rgba(188,162,110,.55);background:rgba(8,16,31,.58);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:var(--gold-lt);font-size:13px;font-weight:800;letter-spacing:1.2px;
-}
-h1{font-size:clamp(42px,10.5vw,76px);font-weight:900;line-height:1.1;color:#fff;text-shadow:0 12px 44px rgba(0,0,0,.6)}
-h1 span{color:var(--gold)}
-.lead{font-size:clamp(16px,4vw,21px);color:rgba(247,244,236,.84);margin:14px auto 0;max-width:36ch}
-.hint{margin-top:26px;font-size:12.5px;font-weight:700;color:var(--gold);opacity:.85;letter-spacing:.8px}
+.reg-strip .ok{color:var(--gold);font-weight:900}
 
-/* Glass 3D Editorial Panels */
-.g-panel{
-  background:rgba(8,16,31,.62);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid rgba(188,162,110,.30);
-  border-top:3px solid var(--gold);
-  border-radius:22px;padding:28px 24px;
-  box-shadow:0 24px 64px rgba(0,0,0,.38);
-}
-.kicker{font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.8px;margin-bottom:6px}
-h2{font-size:clamp(28px,6.5vw,44px);font-weight:900;line-height:1.22;color:#fff;margin-bottom:12px}
-p.body{font-size:16.5px;color:rgba(247,244,236,.82);line-height:1.65}
+/* Wrap */
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 0}
 
-/* Stacked Glass Service Cards */
-.cards{display:grid;gap:14px;margin-top:18px}
-.s-card{
-  background:rgba(12,23,43,.68);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border:1px solid rgba(188,162,110,.28);border-right:4px solid var(--gold);
-  border-radius:16px;padding:18px 20px;
+/* Proof Sheet Card with REAL Crop Marks */
+.sheet{
+  position:relative;background:var(--paper);
+  border:1px solid rgba(12,23,43,.12);
+  padding:34px 22px 30px;margin:16px 0 28px;
+  box-shadow:0 18px 46px rgba(12,23,43,.08);
 }
-.s-num{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1.2px}
-.s-card h3{font-size:20px;font-weight:900;color:#fff;margin:4px 0}
-.s-card p{font-size:14.5px;color:rgba(247,244,236,.78)}
+.cm{position:absolute;width:18px;height:18px;pointer-events:none;border-color:rgba(12,23,43,.45);border-style:solid}
+.cm-tl{top:-9px;left:-9px;border-width:0 0 2px 2px}
+.cm-tr{top:-9px;right:-9px;border-width:0 2px 2px 0}
+.cm-bl{bottom:-9px;left:-9px;border-width:2px 0 0 2px}
+.cm-br{bottom:-9px;right:-9px;border-width:2px 2px 0 0}
 
-/* Keynote +25 */
-.proof{text-align:center}
-.mega{font-size:clamp(80px,23vw,152px);font-weight:900;color:var(--gold);line-height:.95;text-shadow:0 16px 50px rgba(0,0,0,.55)}
-.mega-lbl{font-size:26px;font-weight:900;margin-top:8px;color:#fff}
-.mega-sub{font-size:16px;color:rgba(247,244,236,.76);margin-bottom:24px}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+/* CMYK Registration Hero Title */
+.reg-hero{text-align:center;padding:10px 0 8px}
+.kufic-stack{position:relative;width:104px;height:104px;margin:0 auto 18px}
+.kufic-stack svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.k-c{mix-blend-mode:multiply;opacity:.75}
+.k-m{mix-blend-mode:multiply;opacity:.75}
+.k-y{mix-blend-mode:multiply;opacity:.65}
+
+.cmyk-title{position:relative;display:inline-block;margin-bottom:10px}
+.cmyk-title h1{font-size:clamp(38px,10.5vw,58px);font-weight:900;line-height:1.15;color:var(--navy);position:relative;z-index:2}
+.cmyk-ghost{
+  position:absolute;inset:0;font-size:clamp(38px,10.5vw,58px);font-weight:900;
+  line-height:1.15;pointer-events:none;z-index:1;opacity:.55;will-change:transform;
+  mix-blend-mode:multiply;
+}
+.g-c{color:var(--c)}.g-m{color:var(--m)}
+
+.en-sub{font-size:13px;font-weight:800;letter-spacing:3px;color:var(--gold-dk);margin-bottom:10px}
+.hero-lead{font-size:16.5px;color:#374151;max-width:38ch;margin:0 auto 18px}
+.reg-note{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;
+  color:var(--navy);background:var(--ivory);border:1px solid var(--line);
+  padding:6px 14px;border-radius:4px;
+}
+.reg-dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+
+/* Section Headings */
+.sec-k{font-size:12.5px;font-weight:800;color:var(--gold-dk);letter-spacing:.8px;margin-bottom:4px}
+h2{font-size:25px;font-weight:900;color:var(--navy);margin-bottom:14px}
+
+/* Stamp Slam History Card */
+.stamp-sheet{overflow:hidden}
+.stamp-mark{
+  position:absolute;top:18px;left:18px;width:96px;height:96px;
+  border:3px dashed var(--gold-dk);border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:var(--gold-dk);font-weight:900;line-height:1.1;
+  font-size:13px;transform:rotate(-14deg) scale(2.4);opacity:0;
+  background:rgba(247,244,236,.72);pointer-events:none;
+  transition:transform .48s cubic-bezier(.18,1.5,.32,1),opacity .25s ease;
+}
+.stamp-mark b{font-size:21px;color:var(--navy)}
+.stamp-sheet.stamped .stamp-mark{transform:rotate(-14deg) scale(1);opacity:.92}
+.tl{display:grid;gap:12px;margin-top:8px}
+.tl-row{display:flex;gap:14px;border-right:4px solid var(--gold);padding:8px 14px 8px 0}
+.tl-yr{font-size:21px;font-weight:900;color:var(--navy);min-width:56px}
+
+/* Gold Foil Proof Card (+25 & 9 Sectors) */
+.foil-card{
+  position:relative;overflow:hidden;
+  background:var(--navy);color:#fff;padding:28px 22px;
+  margin:16px 0 28px;border:2px solid var(--gold);
+}
+.foil-sheen{
+  position:absolute;top:-40%;left:-60%;width:55%;height:180%;
+  background:linear-gradient(105deg,transparent 0%,rgba(230,211,163,.28) 50%,transparent 100%);
+  transform:rotate(12deg);pointer-events:none;will-change:transform;
+}
+.foil-num{font-size:58px;font-weight:900;color:var(--gold);line-height:1}
+.foil-lbl{font-size:20px;font-weight:800;margin-top:4px}
+.foil-sub{font-size:14px;color:rgba(247,244,236,.78);margin:4px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:2}
 .chip{
-  background:rgba(8,16,31,.66);backdrop-filter:blur(12px);
-  border:1px solid rgba(188,162,110,.45);border-radius:999px;
-  padding:8px 16px;font-size:14px;font-weight:700;color:#fff;
+  border:1px solid rgba(188,162,110,.45);color:#F7F4EC;
+  font-size:13.5px;font-weight:700;padding:6px 13px;border-radius:4px;
+  background:rgba(255,255,255,.04);
 }
 
-/* Contact */
-.c-list{display:grid;gap:12px;margin-top:18px}
+/* Interactive Smart Print Order Selector */
+.pick-grid{display:grid;gap:10px;margin:14px 0 18px}
+.pick-btn{
+  width:100%;text-align:right;cursor:pointer;font-family:inherit;
+  background:#fff;border:1.5px solid var(--line);border-right:4px solid rgba(12,23,43,.2);
+  padding:14px 16px;color:var(--navy);transition:border-color .2s,background .2s,transform .15s;
+}
+.pick-btn:active{transform:scale(.985)}
+.pick-btn.active{background:var(--ivory);border-color:var(--navy);border-right-color:var(--gold)}
+.pick-title{font-size:17px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.pick-title span{font-size:12px;color:var(--gold-dk);font-weight:900}
+.pick-desc{font-size:13.5px;color:#4B5563;margin-top:3px}
+
+.wa-preview{
+  background:var(--navy);color:#fff;padding:18px;border-radius:6px;
+  border-right:4px solid var(--gold);
+}
+.wa-preview small{display:block;font-size:12px;color:var(--gold);font-weight:800;margin-bottom:6px}
+.wa-msg{font-size:14.5px;color:#F3F4F6;margin-bottom:14px}
+.btn-main{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--gold);color:var(--navy);text-decoration:none;
+  font-weight:900;font-size:16px;padding:13px 16px;border-radius:5px;
+}
+
+/* Contacts */
 .c-row{
-  display:flex;align-items:center;justify-content:space-between;text-decoration:none;
-  background:rgba(8,16,31,.72);backdrop-filter:blur(16px);
-  border:1px solid rgba(188,162,110,.34);border-radius:16px;
-  padding:16px 20px;color:#fff;transition:transform .2s,border-color .2s;
+  display:flex;justify-content:space-between;align-items:center;text-decoration:none;
+  border:1px solid var(--line);background:#fff;padding:14px 16px;margin-top:10px;color:var(--navy);
 }
-.c-row:active{transform:scale(.97);border-color:var(--gold)}
-.c-lbl{font-size:12.5px;color:var(--gold);font-weight:800}
-.c-val{font-size:20px;font-weight:900;color:#fff}
-.c-tag{background:var(--gold);color:var(--navy);font-size:13px;font-weight:900;padding:7px 14px;border-radius:999px}
-footer{text-align:center;font-size:13px;color:rgba(247,244,236,.58);margin-top:26px}
+.c-lbl{font-size:12px;font-weight:800;color:var(--gold-dk)}
+.c-val{font-size:18px;font-weight:900}
+.c-tag{background:var(--navy);color:var(--gold);font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:4px}
 
-/* Bottom Glass Pill */
-.pill-bar{
-  position:fixed;bottom:14px;left:14px;right:14px;z-index:80;max-width:500px;margin:0 auto;
-  background:rgba(8,16,31,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border:1px solid rgba(188,162,110,.45);border-radius:999px;padding:7px;
-  display:grid;grid-template-columns:1.25fr 1fr;gap:8px;box-shadow:0 16px 40px rgba(0,0,0,.45);
+footer{text-align:center;font-size:12.5px;color:#6B7280;padding:18px 0 10px}
+
+/* Sticky Bottom Bar */
+.sticky{
+  position:fixed;bottom:0;left:0;right:0;z-index:80;
+  background:var(--navy);border-top:2px solid var(--gold);
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
 }
-.p-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:900;font-size:15px;padding:11px 14px;border-radius:999px}
-.p-gold{background:var(--gold);color:var(--navy)}
-.p-dark{background:rgba(255,255,255,.10);color:#fff}
+.sticky-in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.st-btn{
+  display:flex;align-items:center;justify-content:center;text-decoration:none;
+  font-weight:900;font-size:14.5px;padding:11px;border-radius:5px;
+}
+.st-g{background:var(--gold);color:var(--navy)}
+.st-o{border:1px solid rgba(247,244,236,.45);color:#fff}
 </style>
 </head>
 <body>
-<div id="prog"><i></i></div>
-<div id="gl-wrap"><canvas id="gl-canvas"></canvas></div>
-<div id="gl-vignette"></div>
 
-<main>
-  <!-- 1. Hero -->
-  <section class="ch ch-hero" id="s-hero">
-    <div>
-      <span class="eyebrow">RAQAM PRINT · 3D SHOWCASE</span>
-      <h1>مطبعة <span>رقم</span></h1>
-      <p class="lead">ربع قرنٍ من دقة الطباعة والتصميم — أُعيد إطلاقها في الخرطوم بحري عام <span class="ltr">2026</span>.</p>
-      <div class="hint">اسحب للأسفل لتحريك المجسم ثلاثي الأبعاد ↓</div>
-    </div>
-  </section>
-
-  <!-- 2. Story -->
-  <section class="ch" id="s-story">
-    <div class="g-panel rev">
-      <div class="kicker">المسيرة · منذ <span class="ltr">2001</span></div>
-      <h2>من السوق العربي إلى الخرطوم بحري</h2>
-      <p class="body">انطلقت المسيرة عام <strong><span class="ltr">2001</span></strong> باسم «طارق لخدمات الطباعة»، وتتواصل اليوم بهوية متجددة باسم <strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> لتلبية احتياجات الشركات والمؤسسات بجودة تنفيذ ومواعيد واضحة.</p>
-    </div>
-  </section>
-
-  <!-- 3. Services (3D Exploded View behind glass cards!) -->
-  <section class="ch" id="s-services">
-    <div class="g-panel rev" style="margin-bottom:14px">
-      <div class="kicker">الخدمات · <span class="ltr">01 — 05</span></div>
-      <h2 style="margin-bottom:4px">حلول متكاملة تحت سقف واحد</h2>
-    </div>
-    <div class="cards">
-      <div class="s-card rev"><div class="s-num ltr">01</div><h3>الطباعة التجارية والمؤسسية</h3><p>أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، وترويسات رسمية.</p></div>
-      <div class="s-card rev"><div class="s-num ltr">02</div><h3>التصميم الجرافيكي</h3><p>بروشورات وكتالوجات، بوسترات وبانرات، كروت عمل ودعوات وشهادات، استيكرات وملصقات.</p></div>
-      <div class="s-card rev"><div class="s-num ltr">03</div><h3>القص والتجليد والتغليف</h3><p>تشطيب احترافي، تجليد كتب ودفاتر، وتصنيع فولدرات ومستلزمات تغليف.</p></div>
-      <div class="s-card rev"><div class="s-num ltr">04</div><h3>طباعة التيشيرتات الرياضية</h3><p>طباعة وترقيم أطقم الفرق والفعاليات الرياضية والمجتمعية.</p></div>
-      <div class="s-card rev"><div class="s-num ltr">05</div><h3>تصميم وصناعة الأختام</h3><p>إعداد وصناعة الأختام الرسمية والتجارية وتوفير مستلزماتها.</p></div>
-    </div>
-  </section>
-
-  <!-- 4. Proof (+25 Reassembled 3D Sculpture!) -->
-  <section class="ch proof" id="s-proof">
-    <div class="rev">
-      <div class="mega ltr">+<span id="c-num">25</span></div>
-      <div class="mega-lbl">عميل مؤسسي</div>
-      <div class="mega-sub">عبر <span class="ltr">9</span> قطاعات رئيسية في السودان</div>
-      <div class="chips">
-        <span class="chip">حكومي</span><span class="chip">بنوك وتمويل</span><span class="chip">صحة وأدوية</span>
-        <span class="chip">تعليم</span><span class="chip">صناعة وتجارة</span><span class="chip">إنشاءات وعقارات</span>
-        <span class="chip">منظمات</span><span class="chip">ضيافة</span><span class="chip">رياضة ومجتمع</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. Contact -->
-  <section class="ch" id="s-contact">
-    <div class="g-panel rev">
-      <div class="kicker">التواصل والموقع</div>
-      <h2>ابدأ طلبك الآن</h2>
-      <div class="c-list">
-        <a class="c-row" href="https://wa.me/249912431693" target="_blank" rel="noopener">
-          <div><div class="c-lbl">واتساب واتصال</div><div class="c-val ltr">0912431693</div></div>
-          <span class="c-tag">مراسلة</span>
-        </a>
-        <a class="c-row" href="tel:+249121212414">
-          <div><div class="c-lbl">اتصال مباشر فقط</div><div class="c-val ltr">0121212414</div></div>
-          <span class="c-tag">اتصال</span>
-        </a>
-        <a class="c-row" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">
-          <div><div class="c-lbl">الموقع</div><div class="c-val" style="font-size:18px">الخرطوم بحري</div></div>
-          <span class="c-tag">الخريطة</span>
-        </a>
-      </div>
-      <footer><strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> · الخرطوم بحري</footer>
-    </div>
-  </section>
-</main>
-
-<div class="pill-bar">
-  <a class="p-btn p-gold" href="https://wa.me/249912431693" target="_blank" rel="noopener">واتساب الآن</a>
-  <a class="p-btn p-dark" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">الموقع</a>
+<div class="color-bar" aria-hidden="true">
+  <div class="cb-c"></div><div class="cb-m"></div><div class="cb-y"></div><div class="cb-k"></div><div class="cb-g"></div>
+</div>
+<div class="reg-strip">
+  <span>بروفة طباعة · الخرطوم بحري</span>
+  <span class="ok ltr" id="reg-readout">REG: ±4.0 mm</span>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<div class="wrap">
+  <!-- 1. CMYK Registration Proof Hero -->
+  <section class="sheet reg-hero">
+    <span class="cm cm-tl"></span><span class="cm cm-tr"></span><span class="cm cm-bl"></span><span class="cm cm-br"></span>
+
+    <div class="kufic-stack" aria-label="شعار مطبعة رقم">
+      <svg class="k-c" id="kc" viewBox="0 0 100 100"><path d="M74 34V78H26V52H56V64H38V68H62V34H74Z" fill="#00AEEF"/><rect x="26" y="34" width="28" height="11" fill="#00AEEF"/></svg>
+      <svg class="k-m" id="km" viewBox="0 0 100 100"><path d="M74 34V78H26V52H56V64H38V68H62V34H74Z" fill="#EC008C"/><rect x="26" y="34" width="28" height="11" fill="#EC008C"/></svg>
+      <svg class="k-y" id="ky" viewBox="0 0 100 100"><path d="M74 34V78H26V52H56V64H38V68H62V34H74Z" fill="#E6C200"/><rect x="26" y="34" width="28" height="11" fill="#E6C200"/></svg>
+      <svg viewBox="0 0 100 100" fill="none">
+        <rect x="2" y="2" width="96" height="96" rx="10" stroke="#0C172B" stroke-width="3"/>
+        <rect x="22" y="18" width="14" height="10" fill="#BCA26E"/>
+        <rect x="40" y="18" width="14" height="10" fill="#BCA26E"/>
+        <path d="M74 34V78H26V52H56V64H38V68H62V34H74Z" fill="#0C172B"/>
+        <rect x="26" y="34" width="28" height="11" fill="#0C172B"/>
+      </svg>
+    </div>
+
+    <div class="cmyk-title">
+      <div class="cmyk-ghost g-c" id="gc" aria-hidden="true">مطبعة رقم</div>
+      <div class="cmyk-ghost g-m" id="gm" aria-hidden="true">مطبعة رقم</div>
+      <h1>مطبعة رقم</h1>
+    </div>
+    <div class="en-sub ltr">RAQAM PRINT</div>
+    <p class="hero-lead">كل طباعة تبدأ بضبط الألوان بدقّة مليمترية. اسحب للأسفل لترى مطابقة الطبقات.</p>
+    <div class="reg-note"><span class="reg-dot"></span><span id="reg-status">اسحب لمطابقة ألوان الطباعة</span></div>
+  </section>
+
+  <!-- 2. Stamp Slam History -->
+  <section class="sheet stamp-sheet" id="stamp-sec">
+    <span class="cm cm-tl"></span><span class="cm cm-tr"></span><span class="cm cm-bl"></span><span class="cm cm-br"></span>
+    <div class="stamp-mark" aria-hidden="true">مُعتمد<br/>منذ<b class="ltr">2001</b></div>
+    <div class="sec-k">المسيرة</div>
+    <h2>خبرة تمتد لربع قرن</h2>
+    <div class="tl">
+      <div class="tl-row">
+        <div class="tl-yr ltr">2001</div>
+        <div>التأسيس في الخرطوم (السوق العربي) باسم «طارق لخدمات الطباعة».</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-yr ltr">2026</div>
+        <div>إعادة الإطلاق في <strong>الخرطوم بحري</strong> باسم <strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Gold Foil Proof Card -->
+  <section class="foil-card" id="foil-sec">
+    <div class="foil-sheen" id="foil-sheen"></div>
+    <div class="foil-num ltr">+25</div>
+    <div class="foil-lbl">عميل مؤسسي</div>
+    <div class="foil-sub">نخدم <span class="ltr">9</span> قطاعات رئيسية في السودان</div>
+    <div class="chips">
+      <span class="chip">حكومي</span><span class="chip">بنوك وتمويل</span><span class="chip">صحة وأدوية</span>
+      <span class="chip">تعليم</span><span class="chip">صناعة وتجارة</span><span class="chip">إنشاءات وعقارات</span>
+      <span class="chip">منظمات</span><span class="chip">ضيافة</span><span class="chip">رياضة ومجتمع</span>
+    </div>
+  </section>
+
+  <!-- 4. Smart Interactive Print Order Builder -->
+  <section class="sheet" id="order-sec">
+    <span class="cm cm-tl"></span><span class="cm cm-tr"></span><span class="cm cm-bl"></span><span class="cm cm-br"></span>
+    <div class="sec-k">مُحدِّد الطلب السريع</div>
+    <h2>اختر ما تريد طباعته</h2>
+    <div class="pick-grid" id="pick-grid">
+      <button class="pick-btn active" data-svc="الطباعة التجارية والمؤسسية (أوفست / ديجيتال / كتب / فواتير مرقّمة)">
+        <div class="pick-title">الطباعة التجارية والمؤسسية <span class="ltr">01</span></div>
+        <div class="pick-desc">أوفست وديجيتال، كتب ومجلات ودفاتر، فواتير وإيصالات مرقّمة، ترويسات رسمية.</div>
+      </button>
+      <button class="pick-btn" data-svc="التصميم الجرافيكي (بروشورات / بوسترات / كروت / دعوات / شهادات / استيكرات)">
+        <div class="pick-title">التصميم الجرافيكي <span class="ltr">02</span></div>
+        <div class="pick-desc">بروشورات وكتالوجات، بوسترات وبانرات، كروت عمل، دعوات، شهادات، استيكرات.</div>
+      </button>
+      <button class="pick-btn" data-svc="القص والتجليد والتغليف وتصنيع الفولدرات">
+        <div class="pick-title">القص والتجليد والتغليف <span class="ltr">03</span></div>
+        <div class="pick-desc">تشطيب احترافي، تجليد كتب ودفاتر، وتصنيع فولدرات ومستلزمات تغليف.</div>
+      </button>
+      <button class="pick-btn" data-svc="طباعة وترقيم التيشيرتات الرياضية">
+        <div class="pick-title">طباعة التيشيرتات الرياضية <span class="ltr">04</span></div>
+        <div class="pick-desc">طباعة وترقيم أطقم الفرق والفعاليات الرياضية والمجتمعية.</div>
+      </button>
+      <button class="pick-btn" data-svc="تصميم وصناعة الأختام ومستلزماتها">
+        <div class="pick-title">تصميم وصناعة الأختام <span class="ltr">05</span></div>
+        <div class="pick-desc">إعداد وصناعة الأختام الرسمية والتجارية وتوفير مستلزماتها.</div>
+      </button>
+    </div>
+
+    <div class="wa-preview">
+      <small>رسالتك الجاهزة إلى مطبعة رقم (<span class="ltr">0912431693</span>)</small>
+      <div class="wa-msg" id="wa-text">السلام عليكم مطبعة رقم، أود الاستفسار عن: الطباعة التجارية والمؤسسية (أوفست / ديجيتال / كتب / فواتير مرقّمة).</div>
+      <a class="btn-main" id="wa-link" href="https://wa.me/249912431693" target="_blank" rel="noopener">إرسال الطلب عبر واتساب</a>
+    </div>
+  </section>
+
+  <!-- 5. Direct Contacts -->
+  <section class="sheet">
+    <span class="cm cm-tl"></span><span class="cm cm-tr"></span><span class="cm cm-bl"></span><span class="cm cm-br"></span>
+    <div class="sec-k">التواصل والموقع</div>
+    <h2>مباشرة من الخرطوم بحري</h2>
+    <a class="c-row" href="https://wa.me/249912431693" target="_blank" rel="noopener">
+      <div><div class="c-lbl">واتساب واتصال</div><div class="c-val ltr">0912431693</div></div>
+      <span class="c-tag">مراسلة</span>
+    </a>
+    <a class="c-row" href="tel:+249121212414">
+      <div><div class="c-lbl">اتصال مباشر فقط</div><div class="c-val ltr">0121212414</div></div>
+      <span class="c-tag">اتصال</span>
+    </a>
+    <a class="c-row" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">
+      <div><div class="c-lbl">الموقع على الخريطة</div><div class="c-val" style="font-size:16.5px">الخرطوم بحري</div></div>
+      <span class="c-tag">Google Maps</span>
+    </a>
+  </section>
+
+  <footer><strong>مطبعة رقم / <span class="ltr">RAQAM PRINT</span></strong> · الخرطوم بحري</footer>
+</div>
+
+<div class="sticky">
+  <div class="sticky-in">
+    <a class="st-btn st-g" id="st-wa" href="https://wa.me/249912431693" target="_blank" rel="noopener">واتساب الآن</a>
+    <a class="st-btn st-o" href="https://maps.google.com/?q=15.627336,32.532690" target="_blank" rel="noopener">الموقع</a>
+  </div>
+</div>
+
 <script>
-// === REAL WEBGL 3D KUFIC SCULPTURE + FLOATING IVORY PRINT SHEETS ===
-(function init3D(){
-  const canvas = document.getElementById("gl-canvas");
-  if (!window.THREE || !canvas) return;
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  } catch (e) { return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+const kc = document.getElementById('kc');
+const km = document.getElementById('km');
+const ky = document.getElementById('ky');
+const gc = document.getElementById('gc');
+const gm = document.getElementById('gm');
+const readout = document.getElementById('reg-readout');
+const statusEl = document.getElementById('reg-status');
+const foil = document.getElementById('foil-sheen');
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(0, 0.3, 9.2);
+function updateRegistration() {
+  const y = window.scrollY || 0;
+  // Lock CMYK plates from 4px offset down to 0.0mm across first 220px of scroll
+  const t = Math.min(1, y / 220);
+  const off = (1 - t) * 7;
+  const mm = ((1 - t) * 4).toFixed(1);
 
-  // Studio Lighting
-  scene.add(new THREE.AmbientLight(0xF7F4EC, 0.55));
-  const key = new THREE.DirectionalLight(0xFFE7B8, 1.8);
-  key.position.set(6, 7, 8);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x6FA8FF, 0.9);
-  rim.position.set(-7, -3, -6);
-  scene.add(rim);
-  const brassPt = new THREE.PointLight(0xBCA26E, 1.4, 24);
-  brassPt.position.set(0, 2.5, 4);
-  scene.add(brassPt);
+  kc.style.transform = `translate(${-off}px, ${-off * 0.6}px)`;
+  km.style.transform = `translate(${off}px, ${off * 0.5}px)`;
+  ky.style.transform = `translate(${off * 0.4}px, ${-off * 0.8}px)`;
+  gc.style.transform = `translate(${-off * 0.9}px, ${-off * 0.3}px)`;
+  gm.style.transform = `translate(${off * 0.9}px, ${off * 0.3}px)`;
 
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xBCA26E, metalness: 0.86, roughness: 0.22 });
-  const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xF7F4EC, metalness: 0.18, roughness: 0.38 });
-  const navyMat  = new THREE.MeshStandardMaterial({ color: 0x162A4D, metalness: 0.55, roughness: 0.35 });
-
-  // Build 3D Square-Kufic Monogram Group
-  const sculpture = new THREE.Group();
-  sculpture.position.y = 1.05;
-  scene.add(sculpture);
-
-  const blocksSpec = [
-    // [w, h, d, x, y, z, mat]
-    [0.52, 2.40, 0.52,  1.25, -0.10, 0, brassMat],
-    [2.95, 0.52, 0.52,  0.00, -1.05, 0, brassMat],
-    [0.52, 1.45, 0.52, -1.22, -0.58, 0, brassMat],
-    [1.65, 0.50, 0.52, -0.62,  0.18, 0, brassMat],
-    [0.52, 0.72, 0.52, -0.02, -0.16, 0, ivoryMat],
-    [1.45, 0.50, 0.52, -0.68,  0.96, 0, ivoryMat],
-    // Two Kufic Top Dots (brass accent)
-    [0.56, 0.42, 0.56, -0.82,  1.78, 0.12, brassMat],
-    [0.56, 0.42, 0.56, -0.06,  1.78, 0.12, brassMat],
-    // Rear architectural frame bars
-    [3.80, 0.14, 0.18,  0,  2.35, -0.65, navyMat],
-    [3.80, 0.14, 0.18,  0, -1.75, -0.65, navyMat],
-  ];
-  const blocks = blocksSpec.map(([w,h,d,x,y,z,mat], idx) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
-    m.position.set(x,y,z);
-    m.userData.base = new THREE.Vector3(x,y,z);
-    m.userData.dir = new THREE.Vector3(
-      (idx % 2 === 0 ? 1 : -1) * (1.2 + (idx % 3) * 0.45),
-      (idx < 5 ? 0.6 : -0.6) * (0.9 + (idx % 2) * 0.5),
-      (idx % 3 - 1) * 1.35
-    );
-    sculpture.add(m);
-    return m;
-  });
-
-  // Floating 3D Print Paper Sheets
-  const sheets = [];
-  const sheetGeo = new THREE.PlaneGeometry(1.55, 2.15);
-  for (let i = 0; i < 6; i++) {
-    const sm = new THREE.Mesh(sheetGeo, new THREE.MeshStandardMaterial({
-      color: i % 2 === 0 ? 0xF7F4EC : 0xBCA26E,
-      side: THREE.DoubleSide, metalness: 0.15, roughness: 0.6,
-      transparent: true, opacity: i % 2 === 0 ? 0.30 : 0.22
-    }));
-    const ang = (i / 6) * Math.PI * 2;
-    sm.position.set(Math.cos(ang) * 4.4, (i - 2.5) * 0.9, -2.5 - (i % 3) * 1.1);
-    sm.rotation.set(0.3 * i, ang, 0.2 * (i % 2 ? 1 : -1));
-    sm.userData.baseY = sm.position.y;
-    sm.userData.speed = 0.4 + i * 0.12;
-    scene.add(sm);
-    sheets.push(sm);
+  if (t >= 0.95) {
+    readout.textContent = 'REG: ±0.0 mm ✓';
+    statusEl.textContent = 'الألوان متطابقة تماماً ✓';
+  } else {
+    readout.textContent = `REG: ±${mm} mm`;
+    statusEl.textContent = 'اسحب لمطابقة ألوان الطباعة';
   }
 
-  // Subtle brass dust particles
-  const pCount = 140;
-  const pPos = new Float32Array(pCount * 3);
-  for (let i = 0; i < pCount; i++) {
-    pPos[i*3] = (Math.random() - 0.5) * 18;
-    pPos[i*3+1] = (Math.random() - 0.5) * 16;
-    pPos[i*3+2] = (Math.random() - 0.5) * 10 - 2;
-  }
-  const pGeo = new THREE.BufferGeometry();
-  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-  const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xBCA26E, size: 0.055, transparent: true, opacity: 0.55 }));
-  scene.add(pts);
-
-  // Scroll state driven cleanly by scroll progress (0 -> 1)
-  const state = { scroll: 0, targetX: 0, targetY: 0, curX: 0, curY: 0 };
-  const updateScroll = () => {
-    const h = document.documentElement;
-    state.scroll = Math.max(0, Math.min(1, h.scrollTop / (h.scrollHeight - h.clientHeight || 1)));
-    document.querySelector("#prog i").style.transform = `scaleX(${state.scroll})`;
-  };
-  addEventListener("scroll", updateScroll, { passive: true });
-  addEventListener("pointermove", (e) => {
-    state.targetX = (e.clientX / window.innerWidth - 0.5) * 0.6;
-    state.targetY = (e.clientY / window.innerHeight - 0.5) * 0.4;
-  }, { passive: true });
-  addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Main render loop (smooth 60fps interpolated 3D motion)
-  let t0 = performance.now();
-  function animate(now) {
-    requestAnimationFrame(animate);
-    const t = (now - t0) * 0.001;
-    const p = state.scroll; // 0 -> 1 across entire page
-
-    state.curX += (state.targetX - state.curX) * 0.06;
-    state.curY += (state.targetY - state.curY) * 0.06;
-
-    // Explode blocks during middle Services chapter (peaks ~ p=0.48), reassemble for +25!
-    const explode = Math.max(0, Math.sin(Math.max(0, Math.min(1, (p - 0.16) / 0.58)) * Math.PI)) * 1.15;
-
-    blocks.forEach((b) => {
-      b.position.set(
-        b.userData.base.x + b.userData.dir.x * explode,
-        b.userData.base.y + b.userData.dir.y * explode,
-        b.userData.base.z + b.userData.dir.z * explode
-      );
-      b.rotation.x = explode * 0.45 * (b.userData.dir.y > 0 ? 1 : -1);
-      b.rotation.y = explode * 0.55;
-    });
-
-    // Camera orbit + push tied to finger scroll
-    sculpture.rotation.y = t * 0.22 + p * Math.PI * 1.6 + state.curX;
-    sculpture.rotation.x = Math.sin(t * 0.45) * 0.08 + p * 0.25 + state.curY;
-    sculpture.position.y = (1.05 * (1 - Math.min(1, p * 2.2))) + Math.sin(t * 0.8) * 0.10;
-    camera.position.z = 9.2 - Math.sin(p * Math.PI) * 2.2;
-    camera.position.x = Math.sin(p * Math.PI * 2) * 1.0;
-    camera.lookAt(0, sculpture.position.y * 0.5, 0);
-
-    sheets.forEach((s, i) => {
-      s.position.y = s.userData.baseY + Math.sin(t * s.userData.speed + i) * 0.28 + explode * (i % 2 ? 0.6 : -0.6);
-      s.rotation.z += 0.0016;
-    });
-    pts.rotation.y = t * 0.03 + p * 0.6;
-    renderer.render(scene, camera);
-  }
-  updateScroll();
-  requestAnimationFrame(animate);
-})();
-
-// === GSAP SCROLL REVEALS & +25 COUNTER ===
-if (window.gsap && window.ScrollTrigger) {
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.utils.toArray(".rev").forEach((el) => {
-    gsap.from(el, {
-      y: 38, opacity: 0, duration: 0.8, ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 86%", toggleActions: "play none none reverse" }
-    });
-  });
-  const o = { v: 1 };
-  gsap.to(o, {
-    v: 25, ease: "none",
-    onUpdate: () => { document.getElementById("c-num").textContent = Math.round(o.v); },
-    scrollTrigger: { trigger: "#s-proof", start: "top 82%", end: "center 55%", scrub: 0.6 }
-  });
+  // Gold foil sheen sweep across dark +25 card
+  const maxS = document.documentElement.scrollHeight - window.innerHeight || 1;
+  const pct = y / maxS;
+  foil.style.transform = `translateX(${(pct * 340) - 40}%) rotate(12deg)`;
 }
+addEventListener('scroll', updateRegistration, { passive: true });
+updateRegistration();
+
+// Rubber Stamp Slam when History section enters view
+const stampSec = document.getElementById('stamp-sec');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.isIntersecting) stampSec.classList.add('stamped');
+  });
+}, { threshold: 0.45 });
+io.observe(stampSec);
+
+// Smart WhatsApp Order Builder
+const waText = document.getElementById('wa-text');
+const waLink = document.getElementById('wa-link');
+const stWa = document.getElementById('st-wa');
+const btns = document.querySelectorAll('.pick-btn');
+
+function setService(svc) {
+  const msg = `السلام عليكم مطبعة رقم، أود الاستفسار عن: ${svc}.`;
+  waText.textContent = msg;
+  const href = `https://wa.me/249912431693?text=${encodeURIComponent(msg)}`;
+  waLink.href = href;
+  stWa.href = href;
+}
+btns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    btns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    setService(btn.dataset.svc);
+  });
+});
+setService(btns[0].dataset.svc);
 </script>
 </body>
 </html>
