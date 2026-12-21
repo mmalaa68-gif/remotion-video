@@ -1,0 +1,49 @@
+name: Render SGCRTVT Official Documentary (36s)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/sgcrtvt-official-docu/**"
+      - "scripts/build_sgcrtvt_docu.py"
+      - ".github/workflows/render-sgcrtvt-official-docu.yml"
+
+env:
+  HYPERFRAMES_NO_TELEMETRY: "1"
+
+jobs:
+  render-sgcrtvt-docu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & Python deps
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pillow numpy
+      - name: Fetch official SGCRTVT info/photos, build score & verify assets
+        run: |
+          python3 scripts/build_sgcrtvt_docu.py
+          ls -lh experiments/sgcrtvt-official-docu/assets/
+      - name: Render documentary via HyperFrames v0.10.56
+        run: |
+          mkdir -p out
+          npx --yes hyperframes@0.10.56 render experiments/sgcrtvt-official-docu --output out/sgcrtvt-official-docu-36s.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,duration -of default=noprint_wrappers=1 out/sgcrtvt-official-docu-36s.mp4
+      - name: Extract QA contact sheet
+        run: |
+          ffmpeg -y -i out/sgcrtvt-official-docu-36s.mp4 -vf "fps=1/5,scale=360:640,tile=4x2" -frames:v 1 out/sgcrtvt-official-docu-qa.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sgcrtvt-official-docu-36s
+          path: |
+            out/sgcrtvt-official-docu-36s.mp4
+            out/sgcrtvt-official-docu-qa.jpg
