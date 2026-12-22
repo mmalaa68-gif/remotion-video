@@ -4,7 +4,9 @@ import {
   Easing,
   interpolate,
   Sequence,
+  Img,
   spring,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -152,42 +154,52 @@ const GoogleFontsStyle: React.FC = () => (
 const BackgroundCanvas: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+
   const progressPct = interpolate(frame, [0, durationInFrames], [0, 100], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const orbShift = interpolate(frame, [0, durationInFrames], [-60, 120]);
+
+  // حركة كاميرا Ken Burns ناعمة + انجراف Parallax بطيء
+  const camProgress = interpolate(frame, [0, durationInFrames], [0, 1], {
+    easing: Easing.bezier(0.22, 1, 0.36, 1),
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const bgScale = interpolate(camProgress, [0, 1], [1.0, 1.14]);
+  const bgY = interpolate(camProgress, [0, 1], [0, -32]);
+  const bgX = interpolate(camProgress, [0, 1], [0, -14]);
 
   return (
     <AbsoluteFill
       style={{
-        background: 'radial-gradient(circle at 50% 22%, #173d47 0%, #0f2930 55%, #071418 100%)',
+        backgroundColor: '#071418',
         overflow: 'hidden',
       }}
     >
-      <div
+      {/* الخلفية السينمائية (الخريطة + القسطنطينية) بحركة كاميرا */}
+      <Img
+        src={staticFile('ottoman-bg.jpg')}
         style={{
           position: 'absolute',
-          top: orbShift,
-          left: -180,
-          width: 680,
-          height: 680,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(200,155,60,0.16) 0%, rgba(200,155,60,0) 70%)',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          transform: `scale(${bgScale}) translate3d(${bgX}px, ${bgY}px, 0)`,
+          transformOrigin: 'center center',
         }}
       />
-      <div
+
+      {/* تظليل ديناميكي يبرز القباب ويضمن وضوح الخط العربي 100% */}
+      <AbsoluteFill
         style={{
-          position: 'absolute',
-          bottom: -160,
-          right: -180,
-          width: 660,
-          height: 660,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(63,163,130,0.14) 0%, rgba(63,163,130,0) 70%)',
+          background:
+            'radial-gradient(circle at 50% 34%, rgba(15,41,48,0.28) 0%, rgba(7,20,24,0.68) 72%, rgba(5,14,17,0.86) 100%)',
         }}
       />
-      {/* شريط تقدم علوي خفيف */}
+
+      {/* شريط تقدم علوي ذهبي */}
       <div
         style={{
           position: 'absolute',
@@ -196,7 +208,7 @@ const BackgroundCanvas: React.FC = () => {
           right: 84,
           height: 8,
           borderRadius: 999,
-          backgroundColor: 'rgba(255,255,255,0.12)',
+          backgroundColor: 'rgba(255,255,255,0.14)',
           overflow: 'hidden',
         }}
       >
