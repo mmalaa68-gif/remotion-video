@@ -16,19 +16,18 @@ const clamp = {
 
 export const DepthParallaxTest: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
 
-  const t = frame / durationInFrames;
+  const t = frame / (durationInFrames - 1);
 
   const camera = interpolate(
     frame,
     [0, durationInFrames - 1],
-    [1.0, 1.19],
+    [1.04, 1.14],
     { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) }
   );
 
-  const x = interpolate(t, [0, 1], [1.2, -1.4]);
-  const y = interpolate(t, [0, 1], [0.8, -1.0]);
+  const bgX = interpolate(t, [0, 1], [1, -1]);
 
   const lightX = interpolate(
     frame,
@@ -37,40 +36,55 @@ export const DepthParallaxTest: React.FC = () => {
     { ...clamp, easing: Easing.inOut(Easing.cubic) }
   );
 
-  const fadeIn = interpolate(frame, [0, 24], [0, 1], clamp);
-  const fadeOut = interpolate(
-    frame,
-    [durationInFrames - 24, durationInFrames - 1],
-    [1, 0],
-    clamp
-  );
+  const fade = interpolate(frame, [0, 24], [0, 1], clamp) *
+    interpolate(
+      frame,
+      [durationInFrames - 24, durationInFrames - 1],
+      [1, 0],
+      clamp
+    );
 
-  const vignette = `radial-gradient(ellipse at center,
-    transparent 35%, rgba(0,0,0,0.22) 72%, rgba(0,0,0,0.78) 120%)`;
+  const source = staticFile("production-assets/depth-parallax-source.webp");
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#050706", overflow: "hidden" }}>
-      {/* Cinematic camera */}
-      <AbsoluteFill
-        style={{
-          perspective: 1100,
-          transformStyle: "preserve-3d",
-          opacity: fadeIn * fadeOut,
-        }}
-      >
+    <AbsoluteFill
+      style={{
+        backgroundColor: "#050706",
+        overflow: "hidden",
+      }}
+    >
+      {/* Full-screen cinematic background */}
+      <AbsoluteFill style={{ opacity: fade }}>
         <Img
-          src={staticFile("production-assets/depth-parallax-source.webp")}
+          src={source}
           style={{
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            objectPosition: "72% center",
+            transform: `scale(${camera}) translateX(${bgX}%)`,
+            filter: "blur(25px) brightness(0.38) saturate(0.75)",
+          }}
+        />
+      </AbsoluteFill>
+
+      {/* Original image - NEVER CROP */}
+      <AbsoluteFill
+        style={{
+          justifyContent: "center",
+          alignItems: "center",
+          opacity: fade,
+        }}
+      >
+        <Img
+          src={source}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
             objectPosition: "center",
-            transform: `
-              translate3d(${x}%, ${y}%, 0)
-              scale(${camera})
-              rotateY(${interpolate(t, [0, 1], [-1.2, 1.2])}deg)
-            `,
-            filter: "contrast(1.08) saturate(0.88) brightness(0.88)",
+            filter: "contrast(1.06) saturate(0.92) brightness(0.96)",
+            transform: "scale(1)",
           }}
         />
       </AbsoluteFill>
@@ -79,8 +93,8 @@ export const DepthParallaxTest: React.FC = () => {
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(145deg, rgba(5,18,16,0.34), transparent 45%, rgba(0,0,0,0.38))",
-          mixBlendMode: "multiply",
+            "linear-gradient(145deg, rgba(5,18,16,0.12), transparent 45%, rgba(0,0,0,0.25))",
+          pointerEvents: "none",
         }}
       />
 
@@ -88,7 +102,7 @@ export const DepthParallaxTest: React.FC = () => {
       <AbsoluteFill
         style={{
           overflow: "hidden",
-          opacity: 0.25,
+          opacity: 0.18,
           mixBlendMode: "screen",
         }}
       >
@@ -107,10 +121,10 @@ export const DepthParallaxTest: React.FC = () => {
         />
       </AbsoluteFill>
 
-      {/* Fine film texture */}
+      {/* Film texture */}
       <AbsoluteFill
         style={{
-          opacity: 0.11,
+          opacity: 0.09,
           backgroundImage:
             "repeating-radial-gradient(circle at 20% 30%, rgba(255,255,255,0.16) 0px, transparent 1px, transparent 3px)",
           backgroundSize: "7px 7px",
@@ -119,9 +133,14 @@ export const DepthParallaxTest: React.FC = () => {
       />
 
       {/* Vignette */}
-      <AbsoluteFill style={{ background: vignette }} />
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.25) 100%)",
+        }}
+      />
 
-      {/* Subtle cinematic frame */}
+      {/* Cinematic frame */}
       <AbsoluteFill
         style={{
           border: "1px solid rgba(220,195,135,0.32)",
