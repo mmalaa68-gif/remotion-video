@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p out
           npx remotion render \
-            src/depth-parallax-index.tsx \
+            src/depth-parallax-index.tsxx \
             DepthParallaxTest \
             out/depth-parallax-test.mp4 \
             --codec=h264 \
