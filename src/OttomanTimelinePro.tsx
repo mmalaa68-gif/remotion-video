@@ -20,9 +20,9 @@ const FONT_BODY = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-s
 const FONT_HERITAGE = "'Amiri', 'Noto Naskh Arabic', serif";
 
 const STAGE_THEME = {
-  foundation: { label: 'التأسيس والتمهيد', accent: '#c89b3c', light: '#edd082', bg: 'rgba(12, 32, 38, 0.72)', border: 'rgba(200, 155, 60, 0.65)' },
+  foundation: { label: 'التأسيس والتمهيد', accent: '#c89b3c', light: '#edd082', bg: 'rgba(6, 18, 21, 0.80)', border: 'rgba(200, 155, 60, 0.65)' },
   crisis: { label: 'أزمة وصمود', accent: '#e08b3e', light: '#f7c18c', bg: 'rgba(28, 22, 18, 0.74)', border: 'rgba(224, 139, 62, 0.65)' },
-  expansion: { label: 'التوسّع والذروة', accent: '#3fa382', light: '#86e3c2', bg: 'rgba(10, 34, 32, 0.72)', border: 'rgba(63, 163, 130, 0.65)' },
+  expansion: { label: 'التوسّع والذروة', accent: '#3fa382', light: '#86e3c2', bg: 'rgba(6, 22, 20, 0.80)', border: 'rgba(63, 163, 130, 0.65)' },
   decline: { label: 'الضعف والنهاية', accent: '#d96b52', light: '#ffab98', bg: 'rgba(32, 18, 18, 0.74)', border: 'rgba(217, 107, 82, 0.65)' },
 } as const;
 
@@ -94,6 +94,29 @@ const BackgroundCanvas: React.FC = () => {
             'linear-gradient(180deg, rgba(6,18,21,0.72) 0%, rgba(6,18,21,0.60) 48%, rgba(6,18,21,0.28) 76%, rgba(6,18,21,0.62) 100%)',
         }}
       />
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 58,
+          left: 72,
+          right: 72,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          direction: 'rtl',
+          padding: '18px 30px',
+          borderRadius: 999,
+          backgroundColor: 'rgba(6,18,21,0.72)',
+          border: '1.5px solid rgba(200,155,60,0.42)',
+          fontFamily: FONT_BODY,
+          fontSize: 28,
+          fontWeight: 700,
+          color: '#edd082',
+        }}
+      >
+        <span>دولة الخلافة العثمانية · تاريخ ثالث ثانوي</span>
+        <span style={{ color: '#cbd7d9', direction: 'ltr', fontSize: 24 }}>ottoman-review</span>
+      </div>
       <div
         style={{
           position: 'absolute',
@@ -196,7 +219,7 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
 
   return (
     <SceneFade durationInFrames={item.duration}>
-      <AbsoluteFill style={{ justifyContent: 'flex-start', paddingTop: 240, paddingInline: 88, direction: 'rtl' }}>
+      <AbsoluteFill style={{ justifyContent: 'flex-start', paddingTop: 175, paddingInline: 68, direction: 'rtl' }}>
         {/* عمود زمني رأسي */}
         <div style={{ position: 'absolute', right: 48, top: 250, bottom: 520, width: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)' }}>
           <div style={{ width: '100%', height: `${spinePct}%`, borderRadius: 999, backgroundColor: theme.accent }} />
@@ -238,7 +261,7 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
         <div
           style={{
             fontFamily: FONT_HEAD,
-            fontSize: item.year.length > 6 ? 86 : 116,
+            fontSize: item.year.length > 6 ? 92 : 126,
             fontWeight: 900,
             color: theme.light,
             lineHeight: 1.15,
@@ -254,7 +277,7 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
         <div
           style={{
             fontFamily: FONT_HEAD,
-            fontSize: 62,
+            fontSize: 70,
             fontWeight: 800,
             color: '#f6f2e9',
             lineHeight: 1.3,
@@ -273,7 +296,8 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
             border: `2px solid ${theme.border}`,
             borderRight: `12px solid ${theme.accent}`,
             borderRadius: 32,
-            padding: '40px 42px',
+            padding: '44px 40px',
+            backdropFilter: 'blur(8px)',
             opacity: cardP,
             transform: `translateX(${interpolate(cardP, [0, 1], [36, 0])}px)`,
           }}
@@ -282,7 +306,7 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
             style={{
               display: 'inline-block',
               fontFamily: FONT_HEAD,
-              fontSize: 32,
+              fontSize: 40,
               fontWeight: 800,
               color: '#091a1f',
               backgroundColor: theme.light,
@@ -293,7 +317,7 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
           >
             {item.highlight}
           </div>
-          <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 600, color: '#f6f2e9', lineHeight: 1.62 }}>
+          <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 700, color: '#f6f2e9', lineHeight: 1.56 }}>
             {item.desc}
           </div>
         </div>
