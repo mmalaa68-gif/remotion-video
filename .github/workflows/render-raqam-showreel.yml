@@ -1,0 +1,45 @@
+name: Render Raqam Press 120BPM Showreel (1920x1080)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/raqam-showreel/**"
+      - ".github/workflows/render-raqam-showreel.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ffmpeg & Arabic fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Enable Chromium user namespaces (Ubuntu 24.04 fix)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install Playwright Chromium
+        run: |
+          mkdir -p out
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Generate 120 BPM WAV soundtrack
+        run: python3 experiments/raqam-showreel/soundtrack.py
+
+      - name: Render 60fps x3 subframes + tmix motion blur + mux audio
+        run: node experiments/raqam-showreel/render.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raqam-showreel-mp4
+          path: |
+            out/raqam-showreel.mp4
+            out/beats-sheet.png
+          compression-level: 0
+          retention-days: 7
