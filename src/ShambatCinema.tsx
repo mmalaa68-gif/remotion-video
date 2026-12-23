@@ -4,13 +4,12 @@ import {
   Easing,
   interpolate,
   Sequence,
-  spring,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
 
-const EASE_CINE = Easing.bezier(0.16, 1, 0.3, 1);
-const EASE_OUT = Easing.bezier(0.65, 0, 0.35, 1);
+const EASE_SHARP = Easing.bezier(0.16, 1, 0.3, 1);
+const EASE_OUT = Easing.bezier(0.7, 0, 0.3, 1);
 
 const FONT_SERIF = "'Amiri', 'Noto Naskh Arabic', serif";
 const FONT_SANS = "'Alexandria', 'Noto Sans Arabic', system-ui, sans-serif";
@@ -19,12 +18,13 @@ const FONT_BODY = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-s
 const C = {
   bgDeep: '#070f1c',
   bgMid: '#0f1f36',
-  bgGlow: '#183254',
+  bgGlow: '#1a385f',
   bronze: '#c8965d',
-  goldSoft: '#f0cfa0',
-  pearl: '#f5f2eb',
-  slate: '#9db1c9',
-  line: 'rgba(240, 207, 160, 0.34)',
+  goldSoft: '#f2d39b',
+  pearl: '#faf6ef',
+  slate: '#b4c6dc',
+  line: 'rgba(242, 211, 155, 0.36)',
+  pillBg: 'rgba(18, 36, 62, 0.78)',
 };
 
 interface Branch {
@@ -43,14 +43,7 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوجة',
     spouse: 'المرحومة / الروضة عوض محمد نور (بنت عمه)',
     childrenLabel: 'الأبناء والبنات',
-    children: [
-      'أيمن عبد الوهاب',
-      'عمر عبد الوهاب',
-      'محمد عبد الوهاب',
-      'تهاني عبد الوهاب',
-      'أماني عبد الوهاب',
-      'شمائل عبد الوهاب',
-    ],
+    children: ['أيمن عبد الوهاب', 'عمر عبد الوهاب', 'محمد عبد الوهاب', 'تهاني عبد الوهاب', 'أماني عبد الوهاب', 'شمائل عبد الوهاب'],
   },
   {
     num: '02',
@@ -58,13 +51,7 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوجة',
     spouse: 'سعاد بشير عكاشة',
     childrenLabel: 'الأبناء والبنات',
-    children: [
-      'مجاهد الأمين',
-      'ماهر الأمين',
-      'علي الأمين',
-      'منهل الأمين',
-      'رماح الأمين',
-    ],
+    children: ['مجاهد الأمين', 'ماهر الأمين', 'علي الأمين', 'منهل الأمين', 'رماح الأمين'],
   },
   {
     num: '03',
@@ -80,17 +67,7 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوج',
     spouse: 'محمد علي فضل الله (ابن عمتها)',
     childrenLabel: 'الأبناء والبنات',
-    children: [
-      'الشيخ محمد علي',
-      'المرحوم أحمد محمد علي',
-      'المرحوم عادل محمد علي',
-      'هشام محمد علي',
-      'حاتم محمد علي',
-      'سلوى محمد علي',
-      'سلافة محمد علي',
-      'سهير محمد علي',
-      'منى محمد علي',
-    ],
+    children: ['الشيخ محمد علي', 'المرحوم أحمد محمد علي', 'المرحوم عادل محمد علي', 'هشام محمد علي', 'حاتم محمد علي', 'سلوى محمد علي', 'سلافة محمد علي', 'سهير محمد علي', 'منى محمد علي'],
   },
   {
     num: '05',
@@ -106,16 +83,7 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوج',
     spouse: 'سعد علي منصور',
     childrenLabel: 'الأبناء والبنات',
-    children: [
-      'المرحوم الطيب سعد',
-      'الصديق سعد',
-      'إخلاص سعد',
-      'وصال سعد',
-      'طيبة سعد',
-      'نعمات سعد',
-      'مها سعد',
-      'نهلة سعد',
-    ],
+    children: ['المرحوم الطيب سعد', 'الصديق سعد', 'إخلاص سعد', 'وصال سعد', 'طيبة سعد', 'نعمات سعد', 'مها سعد', 'نهلة سعد'],
   },
   {
     num: '07',
@@ -123,12 +91,7 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوج',
     spouse: 'المرحوم / شمس الدين عبدالله مالك',
     childrenLabel: 'البنات',
-    children: [
-      'المرحومة رشا شمس الدين',
-      'شذى شمس الدين',
-      'ندى شمس الدين',
-      'رندا شمس الدين',
-    ],
+    children: ['المرحومة رشا شمس الدين', 'شذى شمس الدين', 'ندى شمس الدين', 'رندا شمس الدين'],
   },
   {
     num: '08',
@@ -136,15 +99,7 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوج',
     spouse: 'محمد حماد عجوب',
     childrenLabel: 'الأبناء والبنات',
-    children: [
-      'مجدي محمد حماد',
-      'طارق محمد حماد',
-      'غادة محمد حماد',
-      'عبير محمد حماد',
-      'إشراقة محمد حماد',
-      'أمل محمد حماد',
-      'صفية محمد حماد',
-    ],
+    children: ['مجدي محمد حماد', 'طارق محمد حماد', 'غادة محمد حماد', 'عبير محمد حماد', 'إشراقة محمد حماد', 'أمل محمد حماد', 'صفية محمد حماد'],
   },
   {
     num: '09',
@@ -160,72 +115,155 @@ const BRANCHES: Branch[] = [
     spouseLabel: 'الزوج',
     spouse: 'عبدالله عوض محمد نور (ابن عمها)',
     childrenLabel: 'الأبناء والبنات',
-    children: [
-      'المرحوم مهند عبدالله عوض',
-      'المرحوم محمد عبدالله عوض',
-      'ميسون عبدالله عوض',
-      'ميساء عبدالله عوض',
-      'هدباء عبدالله عوض',
-    ],
+    children: ['المرحوم مهند عبدالله عوض', 'المرحوم محمد عبدالله عوض', 'ميسون عبدالله عوض', 'ميساء عبدالله عوض', 'هدباء عبدالله عوض'],
   },
 ];
 
-const INTRO_F = 210; // 7s
-const FOUNDERS_F = 210; // 7s
-const BRANCH_F = 210; // 7s لكل فرع
-const OUTRO_F = 240; // 8s
+const INTRO_F = 210;
+const FOUNDERS_F = 210;
+const BRANCH_F = 210;
+const OUTRO_F = 240;
 export const SHAMBAT_CINEMA_DURATION =
-  INTRO_F + FOUNDERS_F + BRANCHES.length * BRANCH_F + OUTRO_F; // 2760 فريم = 92 ثانية
+  INTRO_F + FOUNDERS_F + BRANCHES.length * BRANCH_F + OUTRO_F; // 92 ثانية
 
 const GoogleFonts: React.FC = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap');
   `}</style>
 );
+
+// كشف مقصوص من اليمين إلى اليسار (clip-path Mask Wipe)
+const MaskReveal: React.FC<{
+  children: React.ReactNode;
+  delay?: number;
+  duration?: number;
+  style?: React.CSSProperties;
+}> = ({ children, delay = 0, duration = 26, style }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [delay, delay + duration], [0, 1], {
+    easing: EASE_SHARP,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const clipLeft = (1 - p) * 100;
+  return (
+    <div
+      style={{
+        clipPath: `inset(0% 0% 0% ${clipLeft}%)`,
+        opacity: p > 0.01 ? 1 : 0,
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+// حركة طيّ ثلاثي الأبعاد كصفحة سجلّ عائلي (3D Perspective Unfold)
+const UnfoldScene: React.FC<{ children: React.ReactNode; duration: number }> = ({
+  children,
+  duration,
+}) => {
+  const frame = useCurrentFrame();
+  const inP = interpolate(frame, [0, 26], [0, 1], {
+    easing: EASE_SHARP,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const outP = interpolate(frame, [duration - 22, duration], [0, 1], {
+    easing: EASE_OUT,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  const rotX = interpolate(inP, [0, 1], [20, 0]) + interpolate(outP, [0, 1], [0, -14]);
+  const scale = interpolate(inP, [0, 1], [0.95, 1]) * interpolate(outP, [0, 1], [1, 0.96]);
+
+  return (
+    <AbsoluteFill
+      style={{
+        perspective: 1400,
+        opacity: inP * (1 - outP),
+      }}
+    >
+      <AbsoluteFill
+        style={{
+          transform: `rotateX(${rotX}deg) scale(${scale})`,
+          transformOrigin: '50% 45%',
+        }}
+      >
+        {children}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// وميض ضوء ذهبي يعبر العنوان (Gold Shimmer Sweep)
+const ShimmerBar: React.FC<{ delay?: number }> = ({ delay = 36 }) => {
+  const frame = useCurrentFrame();
+  const x = interpolate(frame, [delay, delay + 46], [-120, 120], {
+    easing: EASE_SHARP,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const visible = frame >= delay && frame <= delay + 48;
+  if (!visible) return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: `${x}%`,
+        width: '36%',
+        background:
+          'linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(242,211,155,0.28) 50%, rgba(255,255,255,0) 100%)',
+        pointerEvents: 'none',
+      }}
+    />
+  );
+};
 
 const CinemaBackdrop: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const drift = interpolate(frame, [0, durationInFrames], [-80, 120]);
+  const drift = interpolate(frame, [0, durationInFrames], [-80, 140]);
   const pct = (frame / durationInFrames) * 100;
 
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(circle at 50% 18%, ${C.bgGlow} 0%, ${C.bgMid} 42%, ${C.bgDeep} 100%)`,
+        background: `radial-gradient(circle at 50% 22%, ${C.bgGlow} 0%, ${C.bgMid} 44%, ${C.bgDeep} 100%)`,
         overflow: 'hidden',
       }}
     >
-      {/* خطوط شبكة معمارية شديدة الخفوت */}
       <AbsoluteFill
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(240,207,160,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(240,207,160,0.035) 1px, transparent 1px)',
-          backgroundSize: '96px 96px',
+            'linear-gradient(to right, rgba(242,211,155,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(242,211,155,0.04) 1px, transparent 1px)',
+          backgroundSize: '88px 88px',
         }}
       />
-      {/* هالة برونزية ناعمة متحركة */}
       <div
         style={{
           position: 'absolute',
           top: drift,
           left: '50%',
           transform: 'translateX(-50%)',
-          width: 820,
-          height: 820,
+          width: 880,
+          height: 880,
           borderRadius: '50%',
           background:
-            'radial-gradient(circle, rgba(200,150,93,0.16) 0%, rgba(200,150,93,0) 68%)',
+            'radial-gradient(circle, rgba(200,150,93,0.18) 0%, rgba(200,150,93,0) 68%)',
         }}
       />
-      {/* خط تقدم سفلي نحيف جداً بأسلوب الوثائقيات */}
       <div
         style={{
           position: 'absolute',
-          bottom: 58,
-          left: 82,
-          right: 82,
-          height: 4,
+          bottom: 54,
+          left: 72,
+          right: 72,
+          height: 6,
           backgroundColor: 'rgba(255,255,255,0.12)',
           borderRadius: 999,
           overflow: 'hidden',
@@ -243,352 +281,337 @@ const CinemaBackdrop: React.FC = () => {
   );
 };
 
-const CineTransition: React.FC<{ children: React.ReactNode; duration: number }> = ({
-  children,
-  duration,
-}) => {
-  const frame = useCurrentFrame();
-  const inP = interpolate(frame, [0, 26], [0, 1], { easing: EASE_CINE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const outP = interpolate(frame, [duration - 22, duration], [0, 1], { easing: EASE_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-
-  return (
+const IntroCinema: React.FC = () => (
+  <UnfoldScene duration={INTRO_F}>
     <AbsoluteFill
       style={{
-        opacity: inP * (1 - outP),
-        transform: `scale(${interpolate(inP, [0, 1], [1.03, 1]) * interpolate(outP, [0, 1], [1, 0.97])})`,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingInline: 74,
+        textAlign: 'center',
+        direction: 'rtl',
       }}
     >
-      {children}
-    </AbsoluteFill>
-  );
-};
-
-const IntroCinema: React.FC = () => {
-  const frame = useCurrentFrame();
-  const lineP = interpolate(frame, [18, 62], [0, 1], { easing: EASE_CINE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-
-  return (
-    <CineTransition duration={INTRO_F}>
-      <AbsoluteFill
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          paddingInline: 86,
-          textAlign: 'center',
-          direction: 'rtl',
-        }}
-      >
-        <div style={{ fontFamily: FONT_SANS, fontSize: 28, fontWeight: 700, color: C.goldSoft, letterSpacing: 2, marginBottom: 42 }}>
-          وثائقي توثيق الأنساب · شمبات العريقة
-        </div>
-
-        <div style={{ fontFamily: FONT_SERIF, fontSize: 52, color: C.slate, marginBottom: 14 }}>
-          شجرة عائلة
-        </div>
-
+      <MaskReveal delay={8} duration={28}>
         <div
           style={{
-            fontFamily: FONT_SERIF,
-            fontSize: 82,
+            fontFamily: FONT_SANS,
+            fontSize: 32,
             fontWeight: 700,
-            color: C.pearl,
-            lineHeight: 1.38,
-            textShadow: '0 8px 34px rgba(0,0,0,0.55)',
+            color: C.goldSoft,
+            marginBottom: 38,
+            padding: '12px 32px',
+            borderRadius: 999,
+            border: `2px solid ${C.line}`,
+            backgroundColor: 'rgba(200,150,93,0.12)',
           }}
         >
-          المرحوم / علي محمد نور
-          <br />
-          عبدالله إلياس
+          توثيق ديارات وأسر شمبات العريقة
         </div>
+      </MaskReveal>
 
+      <MaskReveal delay={20} duration={24}>
+        <div style={{ fontFamily: FONT_SERIF, fontSize: 58, color: C.slate, marginBottom: 14 }}>
+          شجرة عائلة
+        </div>
+      </MaskReveal>
+
+      <div style={{ position: 'relative', overflow: 'hidden', padding: '8px 16px' }}>
+        <MaskReveal delay={30} duration={34}>
+          <div
+            style={{
+              fontFamily: FONT_SERIF,
+              fontSize: 88,
+              fontWeight: 700,
+              color: C.pearl,
+              lineHeight: 1.38,
+              textShadow: '0 8px 34px rgba(0,0,0,0.55)',
+            }}
+          >
+            المرحوم / علي محمد نور
+            <br />
+            عبدالله إلياس
+          </div>
+        </MaskReveal>
+        <ShimmerBar delay={68} />
+      </div>
+
+      <MaskReveal delay={58} duration={30}>
         <div
           style={{
-            width: 380 * lineP,
-            height: 2,
-            background: `linear-gradient(90deg, transparent, ${C.goldSoft}, transparent)`,
-            margin: '44px 0',
+            marginTop: 52,
+            fontFamily: FONT_BODY,
+            fontSize: 40,
+            fontWeight: 600,
+            color: C.slate,
+            lineHeight: 1.8,
           }}
-        />
-
-        <div style={{ fontFamily: FONT_BODY, fontSize: 34, fontWeight: 600, color: C.slate, lineHeight: 1.8 }}>
-          سلسلة توثيق ديارات وأسر شمبات العريقة
-          <br />
+        >
           <span style={{ color: C.goldSoft }}>الجمعة · 31 يوليو 2026</span>
           <br />
           إعداد وتوثيق: محمد نورالله الكامل
         </div>
-      </AbsoluteFill>
-    </CineTransition>
-  );
-};
+      </MaskReveal>
+    </AbsoluteFill>
+  </UnfoldScene>
+);
 
-const FoundersCinema: React.FC = () => {
-  const frame = useCurrentFrame();
-  const stemP = interpolate(frame, [20, 65], [0, 1], { easing: EASE_CINE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-
-  return (
-    <CineTransition duration={FOUNDERS_F}>
-      <AbsoluteFill
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          paddingInline: 88,
-          textAlign: 'center',
-          direction: 'rtl',
-        }}
-      >
-        <div style={{ fontFamily: FONT_SANS, fontSize: 30, fontWeight: 700, color: C.goldSoft, marginBottom: 46 }}>
-          الجذور · المؤسسان للأسرة (الجيل الأول)
+const FoundersCinema: React.FC = () => (
+  <UnfoldScene duration={FOUNDERS_F}>
+    <AbsoluteFill
+      style={{
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingInline: 72,
+        textAlign: 'center',
+        direction: 'rtl',
+      }}
+    >
+      <MaskReveal delay={6} duration={24}>
+        <div style={{ fontFamily: FONT_SANS, fontSize: 36, fontWeight: 800, color: C.goldSoft, marginBottom: 44 }}>
+          المؤسسان للأسرة · الجيل الأول
         </div>
+      </MaskReveal>
 
-        <div style={{ fontFamily: FONT_BODY, fontSize: 28, color: C.slate, marginBottom: 8 }}>الوالد</div>
-        <div style={{ fontFamily: FONT_SERIF, fontSize: 66, fontWeight: 700, color: C.pearl, lineHeight: 1.38 }}>
+      <MaskReveal delay={18} duration={30}>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 34, color: C.slate, marginBottom: 10 }}>الوالد</div>
+        <div style={{ fontFamily: FONT_SERIF, fontSize: 74, fontWeight: 700, color: C.pearl, lineHeight: 1.36 }}>
           المرحوم / علي محمد نور
           <br />
           عبدالله إلياس
         </div>
+      </MaskReveal>
 
-        {/* رابط عمودي ضوئي يرمز لصلة القرابة وتأسيس الأسرة */}
-        <div
-          style={{
-            width: 3,
-            height: 92 * stemP,
-            background: `linear-gradient(180deg, ${C.goldSoft}, ${C.bronze})`,
-            margin: '28px 0',
-            borderRadius: 999,
-            boxShadow: `0 0 18px ${C.bronze}`,
-          }}
-        />
+      <div
+        style={{
+          width: 4,
+          height: 82,
+          background: `linear-gradient(180deg, ${C.goldSoft}, ${C.bronze})`,
+          margin: '32px 0',
+          borderRadius: 999,
+        }}
+      />
 
-        <div style={{ fontFamily: FONT_BODY, fontSize: 28, color: C.slate, marginBottom: 8 }}>الوالدة</div>
-        <div style={{ fontFamily: FONT_SERIF, fontSize: 62, fontWeight: 700, color: C.goldSoft, lineHeight: 1.38 }}>
+      <MaskReveal delay={40} duration={30}>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 34, color: C.slate, marginBottom: 10 }}>الوالدة</div>
+        <div style={{ fontFamily: FONT_SERIF, fontSize: 70, fontWeight: 700, color: C.goldSoft, lineHeight: 1.36 }}>
           وديدة طه عبدالله إلياس
         </div>
-        <div style={{ fontFamily: FONT_BODY, fontSize: 30, color: C.slate, marginTop: 8 }}>
-          (بنت عمه)
-        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 34, color: C.slate, marginTop: 10 }}>(بنت عمه)</div>
+      </MaskReveal>
 
-        <div
-          style={{
-            marginTop: 58,
-            paddingTop: 32,
-            borderTop: `1px solid ${C.line}`,
-            width: '80%',
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 64,
-          }}
-        >
+      <MaskReveal delay={68} duration={28}>
+        <div style={{ marginTop: 58, display: 'flex', justifyContent: 'center', gap: 72 }}>
           <div>
-            <div style={{ fontFamily: FONT_SANS, fontSize: 56, fontWeight: 800, color: C.goldSoft }}>10</div>
-            <div style={{ fontFamily: FONT_BODY, fontSize: 28, color: C.slate }}>فروع</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 66, fontWeight: 800, color: C.goldSoft }}>10</div>
+            <div style={{ fontFamily: FONT_BODY, fontSize: 32, color: C.slate }}>فروع</div>
           </div>
           <div>
-            <div style={{ fontFamily: FONT_SANS, fontSize: 56, fontWeight: 800, color: C.goldSoft }}>47</div>
-            <div style={{ fontFamily: FONT_BODY, fontSize: 28, color: C.slate }}>حفيداً وحفيدةً</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 66, fontWeight: 800, color: C.goldSoft }}>47</div>
+            <div style={{ fontFamily: FONT_BODY, fontSize: 32, color: C.slate }}>حفيداً وحفيدةً</div>
           </div>
         </div>
-      </AbsoluteFill>
-    </CineTransition>
-  );
-};
+      </MaskReveal>
+    </AbsoluteFill>
+  </UnfoldScene>
+);
 
-const BranchCinema: React.FC<{ branch: Branch; index: number }> = ({ branch, index }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  const nodePop = spring({ frame, fps, config: { damping: 14, stiffness: 140, mass: 0.8 } });
-  const stemP = interpolate(frame, [14, 52], [0, 1], { easing: EASE_CINE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const isDense = branch.children.length >= 6;
+const BranchCinema: React.FC<{ branch: Branch; index: number }> = ({ branch }) => {
+  const isTwoCol = branch.children.length >= 6;
+  const childFontSize = branch.children.length >= 8 ? 38 : branch.children.length >= 6 ? 42 : branch.children.length >= 4 ? 50 : 62;
 
   return (
-    <CineTransition duration={BRANCH_F}>
+    <UnfoldScene duration={BRANCH_F}>
       <AbsoluteFill
         style={{
-          padding: '108px 78px 110px',
+          justifyContent: 'center',
+          paddingInline: 60,
+          paddingTop: 90,
+          paddingBottom: 110,
           direction: 'rtl',
-          justifyContent: 'flex-start',
         }}
       >
-        {/* شريط علوي ثابت يربط كل فرع بالجيل الأول */}
+        {/* شريط الجذور العلوي */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingBottom: 24,
-            borderBottom: `1px solid ${C.line}`,
-            marginBottom: 46,
+            paddingBottom: 22,
+            borderBottom: `1.5px solid ${C.line}`,
+            marginBottom: 40,
           }}
         >
-          <span style={{ fontFamily: FONT_BODY, fontSize: 26, fontWeight: 600, color: C.slate }}>
+          <span style={{ fontFamily: FONT_BODY, fontSize: 28, fontWeight: 600, color: C.slate }}>
             علي محمد نور × وديدة طه
           </span>
-          <span style={{ fontFamily: FONT_SANS, fontSize: 28, fontWeight: 700, color: C.goldSoft, direction: 'ltr' }}>
+          <span style={{ fontFamily: FONT_SANS, fontSize: 34, fontWeight: 800, color: C.goldSoft, direction: 'ltr' }}>
             {branch.num} / {BRANCHES.length}
           </span>
         </div>
 
-        {/* عقدة الفرع الرئيسية */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 18 }}>
+        {/* رأس الفرع مع وميض ذهبي */}
+        <div style={{ position: 'relative', overflow: 'hidden', marginBottom: 20 }}>
+          <MaskReveal delay={8} duration={30}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 26 }}>
+              <div
+                style={{
+                  width: 96,
+                  height: 96,
+                  borderRadius: '50%',
+                  border: `3.5px solid ${C.goldSoft}`,
+                  backgroundColor: 'rgba(200,150,93,0.16)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: FONT_SANS,
+                  fontSize: 42,
+                  fontWeight: 800,
+                  color: C.goldSoft,
+                  flexShrink: 0,
+                }}
+              >
+                {branch.num}
+              </div>
+              <div
+                style={{
+                  fontFamily: FONT_SERIF,
+                  fontSize: branch.name.length > 26 ? 58 : 68,
+                  fontWeight: 700,
+                  color: C.pearl,
+                  lineHeight: 1.28,
+                }}
+              >
+                {branch.name}
+              </div>
+            </div>
+          </MaskReveal>
+          <ShimmerBar delay={34} />
+        </div>
+
+        {/* الزوج/الزوجة بخط أكبر وواضح */}
+        <MaskReveal delay={20} duration={28}>
           <div
             style={{
-              width: 92,
-              height: 92,
-              borderRadius: '50%',
-              border: `3px solid ${C.goldSoft}`,
-              backgroundColor: 'rgba(200,150,93,0.14)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              backgroundColor: 'rgba(200,150,93,0.12)',
+              border: `1.5px solid ${C.line}`,
+              borderRadius: 22,
+              padding: '22px 28px',
+              marginBottom: 40,
+              textAlign: 'center',
+              fontFamily: FONT_BODY,
+              fontSize: 36,
+              fontWeight: 700,
+              color: C.pearl,
+              lineHeight: 1.48,
+            }}
+          >
+            <span style={{ color: C.goldSoft }}>{branch.spouseLabel}: </span>
+            {branch.spouse}
+          </div>
+        </MaskReveal>
+
+        {/* عنوان الأبناء */}
+        <MaskReveal delay={28} duration={24}>
+          <div
+            style={{
               fontFamily: FONT_SANS,
-              fontSize: 38,
+              fontSize: 34,
               fontWeight: 800,
               color: C.goldSoft,
-              flexShrink: 0,
-              transform: `scale(${interpolate(nodePop, [0, 1], [0.75, 1])})`,
-              boxShadow: '0 0 28px rgba(240,207,160,0.22)',
+              textAlign: 'center',
+              marginBottom: 26,
             }}
           >
-            {branch.num}
+            {branch.childrenLabel} ({branch.children.length})
           </div>
-          <div style={{ fontFamily: FONT_SERIF, fontSize: branch.name.length > 26 ? 50 : 58, fontWeight: 700, color: C.pearl, lineHeight: 1.32 }}>
-            {branch.name}
-          </div>
-        </div>
+        </MaskReveal>
 
-        {/* الزوج/الزوجة */}
+        {/* شبكة الأسماء الكبيرة والمرتبة */}
         <div
           style={{
-            marginRight: 120,
-            marginBottom: 42,
-            fontFamily: FONT_BODY,
-            fontSize: 32,
-            color: C.slate,
-            lineHeight: 1.5,
+            display: 'grid',
+            gridTemplateColumns: isTwoCol ? '1fr 1fr' : '1fr',
+            gap: isTwoCol ? 20 : 24,
           }}
         >
-          <span style={{ color: C.goldSoft, fontWeight: 700 }}>{branch.spouseLabel}: </span>
-          {branch.spouse}
-        </div>
-
-        {/* خط شجري عمودي مضيء يتفرّع منه الأبناء */}
-        <div style={{ position: 'relative', marginRight: 44, paddingRight: 64 }}>
-          <div
-            style={{
-              position: 'absolute',
-              right: 0,
-              top: 0,
-              width: 3,
-              height: `${stemP * 100}%`,
-              background: `linear-gradient(180deg, ${C.goldSoft}, rgba(200,150,93,0.35))`,
-              borderRadius: 999,
-            }}
-          />
-
-          <div
-            style={{
-              fontFamily: FONT_SANS,
-              fontSize: 28,
-              fontWeight: 700,
-              color: C.goldSoft,
-              marginBottom: 28,
-            }}
-          >
-            {branch.childrenLabel} · {branch.children.length}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: isDense ? 22 : 34 }}>
-            {branch.children.map((child, idx) => {
-              const p = interpolate(frame, [20 + idx * 10, 44 + idx * 10], [0, 1], {
-                easing: EASE_CINE,
-                extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
-              });
-              return (
+          {branch.children.map((child, idx) => {
+            const isLastOdd = isTwoCol && branch.children.length % 2 === 1 && idx === branch.children.length - 1;
+            return (
+              <MaskReveal
+                key={child}
+                delay={34 + idx * 8}
+                duration={24}
+                style={{ gridColumn: isLastOdd ? '1 / -1' : undefined }}
+              >
                 <div
-                  key={child}
                   style={{
-                    position: 'relative',
-                    display: 'flex',
-                    alignItems: 'center',
-                    opacity: p,
-                    transform: `translateX(${interpolate(p, [0, 1], [32, 0])}px)`,
+                    backgroundColor: C.pillBg,
+                    border: `2px solid ${C.line}`,
+                    borderRight: `10px solid ${C.goldSoft}`,
+                    borderRadius: 22,
+                    padding: isTwoCol ? '26px 20px' : '32px 30px',
+                    textAlign: 'center',
+                    fontFamily: FONT_BODY,
+                    fontSize: childFontSize,
+                    fontWeight: 700,
+                    color: C.pearl,
+                    lineHeight: 1.35,
                   }}
                 >
-                  {/* وصلة أفقية دقيقة من العمود إلى الاسم */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: -64,
-                      top: '50%',
-                      width: 48,
-                      height: 2,
-                      backgroundColor: C.goldSoft,
-                      opacity: 0.7,
-                    }}
-                  />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: -18,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      width: 12,
-                      height: 12,
-                      borderRadius: '50%',
-                      backgroundColor: C.goldSoft,
-                      boxShadow: `0 0 14px ${C.bronze}`,
-                    }}
-                  />
-                  <div
-                    style={{
-                      fontFamily: FONT_BODY,
-                      fontSize: isDense ? 44 : 52,
-                      fontWeight: 700,
-                      color: C.pearl,
-                      lineHeight: 1.32,
-                      paddingRight: 16,
-                    }}
-                  >
-                    {child}
-                  </div>
+                  {child}
                 </div>
-              );
-            })}
-          </div>
+              </MaskReveal>
+            );
+          })}
         </div>
       </AbsoluteFill>
-    </CineTransition>
+    </UnfoldScene>
   );
 };
 
 const OutroCinema: React.FC = () => (
-  <CineTransition duration={OUTRO_F}>
+  <UnfoldScene duration={OUTRO_F}>
     <AbsoluteFill
       style={{
         justifyContent: 'center',
         alignItems: 'center',
-        paddingInline: 90,
+        paddingInline: 76,
         textAlign: 'center',
         direction: 'rtl',
       }}
     >
-      <div style={{ fontFamily: FONT_SERIF, fontSize: 68, fontWeight: 700, color: C.goldSoft, lineHeight: 1.55 }}>
-        رحم الله من رحل منهم
-        <br />
-        وبارك في عمر من بقي
+      <div style={{ position: 'relative', overflow: 'hidden', padding: 12 }}>
+        <MaskReveal delay={8} duration={34}>
+          <div style={{ fontFamily: FONT_SERIF, fontSize: 78, fontWeight: 700, color: C.goldSoft, lineHeight: 1.55 }}>
+            رحم الله من رحل منهم
+            <br />
+            وبارك في عمر من بقي
+          </div>
+        </MaskReveal>
+        <ShimmerBar delay={44} />
       </div>
-      <div style={{ width: 240, height: 2, background: `linear-gradient(90deg, transparent, ${C.goldSoft}, transparent)`, margin: '44px 0' }} />
-      <div style={{ fontFamily: FONT_BODY, fontSize: 34, fontWeight: 600, color: C.pearl, lineHeight: 1.8 }}>
-        شجرة عائلة المرحوم / علي محمد نور عبدالله إلياس
-        <br />
-        <span style={{ color: C.slate }}>سلسلة توثيق ديارات وأسر شمبات العريقة</span>
-        <br />
-        <span style={{ color: C.goldSoft }}>إعداد وتوثيق: محمد نورالله الكامل</span>
-      </div>
+
+      <MaskReveal delay={40} duration={30}>
+        <div
+          style={{
+            marginTop: 50,
+            fontFamily: FONT_BODY,
+            fontSize: 38,
+            fontWeight: 600,
+            color: C.pearl,
+            lineHeight: 1.85,
+          }}
+        >
+          شجرة عائلة المرحوم / علي محمد نور عبدالله إلياس
+          <br />
+          <span style={{ color: C.slate }}>سلسلة توثيق ديارات وأسر شمبات العريقة</span>
+          <br />
+          <span style={{ color: C.goldSoft }}>إعداد وتوثيق: محمد نورالله الكامل</span>
+        </div>
+      </MaskReveal>
     </AbsoluteFill>
-  </CineTransition>
+  </UnfoldScene>
 );
 
 export const ShambatCinema: React.FC = () => (
