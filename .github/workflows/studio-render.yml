@@ -7,8 +7,9 @@ on:
         description: "اختر الفيديو المطلوب"
         required: true
         type: choice
-        default: "ottoman-true-false"
+        default: "studio-demo-test"
         options:
+          - studio-demo-test
           - ottoman-true-false
           - lesson7-reform
           - ottoman-timeline-pro
@@ -68,6 +69,7 @@ jobs:
         id: target
         run: |
           case "${{ inputs.video }}" in
+            studio-demo-test)         ENTRY="src/studio-demo-entry.tsx";      COMP="StudioDemoTest" ;;
             ottoman-true-false)       ENTRY="src/ottoman-tf-entry.tsx";       COMP="OttomanTrueFalse" ;;
             lesson7-reform)           ENTRY="src/lesson7-reform-entry.tsx";   COMP="Lesson7Reform" ;;
             ottoman-timeline-pro)     ENTRY="src/ottoman-pro-entry.tsx";      COMP="OttomanTimelinePro" ;;
