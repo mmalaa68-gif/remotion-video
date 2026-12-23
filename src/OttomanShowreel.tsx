@@ -26,7 +26,7 @@ const C = {
   ivory: '#faf4e6',
 };
 
-export const OTTOMAN_SHOWREEL_DURATION = 450; // 15 ثانية بالضبط @ 30fps
+export const OTTOMAN_SHOWREEL_DURATION = 1080; // 36 ثانية مريحة للقراءة @ 30fps
 
 const GoogleFonts: React.FC = () => (
   <style>{`
@@ -40,13 +40,13 @@ const Beat1YearMorph: React.FC = () => {
   const { fps } = useVideoConfig();
 
   const years = ['1071م', '1299م', '1453م', '1517م', '1821م', '1924م'];
-  const idx = Math.min(years.length - 1, Math.floor(frame / 9));
-  const localF = frame % 9;
+  const idx = Math.min(years.length - 1, Math.floor(frame / 25));
+  const localF = frame % 25;
   const pop = spring({ frame: localF, fps, config: { damping: 12, stiffness: 280, mass: 0.45 } });
 
-  const isInvert = frame >= 48 && frame < 55;
-  const ring1 = interpolate(frame, [0, 50], [0.2, 2.4], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
-  const ring2 = interpolate(frame, [10, 62], [0.15, 2.1], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
+  const isInvert = frame >= 126 && frame < 138;
+  const ring1 = interpolate(frame, [0, 120], [0.2, 2.4], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
+  const ring2 = interpolate(frame, [20, 150], [0.15, 2.1], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
 
   return (
     <AbsoluteFill
@@ -89,7 +89,7 @@ const Beat1YearMorph: React.FC = () => {
           width: 1400,
           height: 2,
           backgroundColor: isInvert ? C.obsidian : 'rgba(212,166,72,0.35)',
-          transform: `rotate(${interpolate(frame, [0, 65], [-18, 8])}deg)`,
+          transform: `rotate(${interpolate(frame, [0, 165], [-18, 8])}deg)`,
         }}
       />
 
@@ -115,7 +115,7 @@ const Beat1YearMorph: React.FC = () => {
         style={{
           marginTop: 34,
           height: 8,
-          width: interpolate(frame, [0, 60], [60, 420], { easing: EASE_SNAP, extrapolateRight: 'clamp' }),
+          width: interpolate(frame, [0, 145], [60, 420], { easing: EASE_SNAP, extrapolateRight: 'clamp' }),
           borderRadius: 999,
           background: `linear-gradient(90deg, ${C.crimson}, ${C.goldLight}, ${C.emeraldBright})`,
         }}
@@ -129,12 +129,12 @@ const Beat2SplitVersus: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const topX = interpolate(frame, [0, 22], [110, 0], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const botX = interpolate(frame, [6, 28], [-110, 0], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const topX = interpolate(frame, [0, 32], [110, 0], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const botX = interpolate(frame, [10, 42], [-110, 0], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const badgePop = spring({ frame: Math.max(0, frame - 14), fps, config: { damping: 11, stiffness: 200, mass: 0.6 } });
   const rot = interpolate(frame, [14, 52], [-180, 0], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
-  const wipeOut = interpolate(frame, [62, 75], [0, 100], { easing: EASE_WHIP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const wipeOut = interpolate(frame, [175, 195], [0, 100], { easing: EASE_WHIP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden', direction: 'rtl', clipPath: `inset(0% ${wipeOut}% 0% 0%)` }}>
@@ -225,13 +225,13 @@ const Beat2SplitVersus: React.FC = () => {
 // ============ BEAT 3: Live SVG Bezier Constellation Path (140 -> 225f) ============
 const Beat3Constellation: React.FC = () => {
   const frame = useCurrentFrame();
-  const drawP = interpolate(frame, [0, 62], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const drawP = interpolate(frame, [0, 140], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   const nodes = [
-    { x: 240, y: 380, year: '1299م', label: 'تأسيس السلطنة', t: 8 },
-    { x: 820, y: 740, year: '1453م', label: 'فتح القسطنطينية', t: 22 },
-    { x: 250, y: 1140, year: '1517م', label: 'الريدانية والخلافة', t: 36 },
-    { x: 780, y: 1520, year: '1924م', label: 'إلغاء الخلافة', t: 50 },
+    { x: 240, y: 380, year: '1299م', label: 'تأسيس السلطنة', t: 18 },
+    { x: 820, y: 740, year: '1453م', label: 'فتح القسطنطينية', t: 52 },
+    { x: 250, y: 1140, year: '1517م', label: 'الريدانية والخلافة', t: 86 },
+    { x: 780, y: 1520, year: '1924م', label: 'إلغاء الخلافة', t: 120 },
   ];
 
   const pathLen = 2600;
@@ -307,9 +307,9 @@ const Beat3Constellation: React.FC = () => {
 // ============ BEAT 4: 3D Tilted Kinetic Marquee Ribbons (225 -> 305f) ============
 const Beat4MarqueeRibbons: React.FC = () => {
   const frame = useCurrentFrame();
-  const s1 = interpolate(frame, [0, 80], [180, -340]);
-  const s2 = interpolate(frame, [0, 80], [-360, 160]);
-  const s3 = interpolate(frame, [0, 80], [140, -300]);
+  const s1 = interpolate(frame, [0, 180], [160, -260]);
+  const s2 = interpolate(frame, [0, 180], [-280, 140]);
+  const s3 = interpolate(frame, [0, 180], [120, -240]);
 
   const Ribbon: React.FC<{ text: string; x: number; bg: string; fg: string; top: number; rot: number }> = ({
     text, x, bg, fg, top, rot,
@@ -372,10 +372,10 @@ const Beat5HudBurst: React.FC = () => {
   const { fps } = useVideoConfig();
 
   const count = Math.round(
-    interpolate(frame, [0, 38], [0, 625], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
+    interpolate(frame, [0, 78], [0, 625], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
   );
-  const rot1 = frame * 1.9;
-  const rot2 = -frame * 1.3;
+  const rot1 = frame * 0.95;
+  const rot2 = -frame * 0.65;
   const pop = spring({ frame, fps, config: { damping: 12, stiffness: 180, mass: 0.65 } });
 
   return (
@@ -412,9 +412,9 @@ const Beat5HudBurst: React.FC = () => {
 // ============ BEAT 6: Clean Luxury Lockup + Gold Shimmer (375 -> 450f) ============
 const Beat6Lockup: React.FC = () => {
   const frame = useCurrentFrame();
-  const drawP = interpolate(frame, [0, 32], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const shimmerX = interpolate(frame, [20, 62], [-120, 120], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const textP = interpolate(frame, [8, 30], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const drawP = interpolate(frame, [0, 52], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const shimmerX = interpolate(frame, [38, 110], [-120, 120], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const textP = interpolate(frame, [14, 48], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
     <AbsoluteFill
@@ -487,22 +487,22 @@ const Beat6Lockup: React.FC = () => {
 export const OttomanShowreel: React.FC = () => (
   <AbsoluteFill>
     <GoogleFonts />
-    <Sequence from={0} durationInFrames={65}>
+    <Sequence from={0} durationInFrames={165}>
       <Beat1YearMorph />
     </Sequence>
-    <Sequence from={65} durationInFrames={75}>
+    <Sequence from={165} durationInFrames={195}>
       <Beat2SplitVersus />
     </Sequence>
-    <Sequence from={140} durationInFrames={85}>
+    <Sequence from={360} durationInFrames={210}>
       <Beat3Constellation />
     </Sequence>
-    <Sequence from={225} durationInFrames={80}>
+    <Sequence from={570} durationInFrames={180}>
       <Beat4MarqueeRibbons />
     </Sequence>
-    <Sequence from={305} durationInFrames={70}>
+    <Sequence from={750} durationInFrames={165}>
       <Beat5HudBurst />
     </Sequence>
-    <Sequence from={375} durationInFrames={75}>
+    <Sequence from={915} durationInFrames={165}>
       <Beat6Lockup />
     </Sequence>
   </AbsoluteFill>
