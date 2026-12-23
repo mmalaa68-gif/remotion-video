@@ -1,0 +1,49 @@
+name: Render Ottoman True/False Exam Review (9:16 + Voice)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/OttomanTrueFalse.tsx"
+      - "src/ottoman-tf-entry.tsx"
+      - "src/ottoman-tf-config.ts"
+      - "public/ottoman_tf_vo.wav"
+      - ".github/workflows/render-ottoman-tf.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install ffmpeg & Arabic fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Enable Chromium user namespaces (Ubuntu 24.04 fix)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Pre-flight audio check
+        run: ffprobe -v error -show_entries format=duration -of default=nw=1 public/ottoman_tf_vo.wav
+
+      - name: Render & compress for WhatsApp
+        run: |
+          mkdir -p out
+          npx remotion render src/ottoman-tf-entry.tsx OttomanTrueFalse out/raw.mp4 --codec=h264
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -c:a aac -b:a 128k out/ottoman-true-false.mp4
+          rm -f out/raw.mp4
+          ls -lh out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ottoman-true-false-mp4
+          path: out/ottoman-true-false.mp4
+          compression-level: 0
+          retention-days: 7
