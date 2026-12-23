@@ -1,0 +1,106 @@
+name: Studio Render Hub (Pick Video + Still QA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "اختر الفيديو المطلوب"
+        required: true
+        type: choice
+        default: "lesson7-reform"
+        options:
+          - lesson7-reform
+          - ottoman-timeline-pro
+          - ottoman-challenge
+          - ottoman-showreel
+          - stick-history-ottoman
+          - sevres-vs-lausanne
+          - wedding-invite
+          - sudanese-garmasis-invite
+          - shambat-family-tree
+          - shambat-cinema
+      mode:
+        description: "وضع التشغيل: still (صورة معاينة سريعة) أو full (فيديو MP4 كامل)"
+        required: true
+        type: choice
+        default: "full"
+        options:
+          - full
+          - still
+      still_frame:
+        description: "رقم الفريم لوضع still (مثلاً 240 = الثانية 8)"
+        required: false
+        type: string
+        default: "240"
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install ffmpeg & Arabic fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Enable Chromium user namespaces (Ubuntu 24.04 fix)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Pre-flight audio check (ffprobe)
+        run: |
+          if [ -d public ]; then
+            for af in public/*.wav public/*.mp3 public/*.m4a; do
+              [ -f "$af" ] || continue
+              echo "Checking $af ..."
+              ffprobe -v error -show_entries format=duration,format_name -of default=nw=1 "$af"
+            done
+          fi
+
+      - name: Resolve target entry & composition
+        id: target
+        run: |
+          case "${{ inputs.video }}" in
+            lesson7-reform)           ENTRY="src/lesson7-reform-entry.tsx";   COMP="Lesson7Reform" ;;
+            ottoman-timeline-pro)     ENTRY="src/ottoman-pro-entry.tsx";      COMP="OttomanTimelinePro" ;;
+            ottoman-challenge)        ENTRY="src/ottoman-challenge-entry.tsx";COMP="OttomanChallenge" ;;
+            ottoman-showreel)         ENTRY="src/ottoman-showreel-entry.tsx"; COMP="OttomanShowreel" ;;
+            stick-history-ottoman)    ENTRY="src/stick-history-entry.tsx";    COMP="StickHistoryOttoman" ;;
+            sevres-vs-lausanne)       ENTRY="src/ottoman-entry.tsx";          COMP="SevresVsLausanne" ;;
+            wedding-invite)           ENTRY="src/wedding-invite-entry.tsx";   COMP="WeddingInvite" ;;
+            sudanese-garmasis-invite) ENTRY="src/garmasis-invite-entry.tsx";  COMP="SudaneseGarmasisInvite" ;;
+            shambat-family-tree)      ENTRY="src/shambat-tree-entry.tsx";     COMP="ShambatFamilyTree" ;;
+            shambat-cinema)           ENTRY="src/shambat-cinema-entry.tsx";   COMP="ShambatCinema" ;;
+          esac
+          echo "entry=$ENTRY" >> "$GITHUB_OUTPUT"
+          echo "comp=$COMP" >> "$GITHUB_OUTPUT"
+          echo "Target: $ENTRY -> $COMP"
+
+      - name: Render Still QA frame
+        if: ${{ inputs.mode == 'still' }}
+        run: |
+          mkdir -p out
+          npx remotion still "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" "out/${{ inputs.video }}-preview.png" --frame="${{ inputs.still_frame }}"
+          ls -lh out/
+
+      - name: Render Full MP4 & compress for WhatsApp
+        if: ${{ inputs.mode == 'full' }}
+        run: |
+          mkdir -p out
+          npx remotion render "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" out/raw.mp4 --codec=h264
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -c:a aac -b:a 128k "out/${{ inputs.video }}.mp4"
+          rm -f out/raw.mp4
+          ls -lh out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.video }}-${{ inputs.mode }}
+          path: out/*
+          compression-level: 0
+          retention-days: 7
