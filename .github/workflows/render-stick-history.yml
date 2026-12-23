@@ -1,0 +1,44 @@
+name: Render Stick Q&A History (9:16 MP4)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/StickHistoryOttoman.tsx"
+      - "src/stick-history-entry.tsx"
+      - ".github/workflows/render-stick-history.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install ffmpeg & Arabic fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Enable Chromium user namespaces (Ubuntu 24.04 fix)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Render & compress for WhatsApp
+        run: |
+          mkdir -p out
+          npx remotion render src/stick-history-entry.tsx StickHistoryOttoman out/raw.mp4 --codec=h264
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart out/stick-history-ottoman.mp4
+          rm -f out/raw.mp4
+          ls -lh out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stick-history-ottoman-mp4
+          path: out/stick-history-ottoman.mp4
+          compression-level: 0
+          retention-days: 7
