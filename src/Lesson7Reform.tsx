@@ -1,36 +1,125 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Audio,
   Easing,
   interpolate,
   Sequence,
+  spring,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import { HAS_L7_VO } from './lesson7-config';
 
-const EASE_ED = Easing.bezier(0.16, 1, 0.3, 1);
-const EASE_EXIT = Easing.bezier(0.7, 0, 0.3, 1);
+const EASE_KEYNOTE = Easing.bezier(0.16, 1, 0.3, 1);
+const EASE_OUT = Easing.bezier(0.7, 0, 0.3, 1);
 
 const FONT_HEAD = "'Alexandria', 'Noto Sans Arabic', system-ui, sans-serif";
 const FONT_BODY = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif";
 
-const C = {
-  paper: '#f5f0e6',
-  paperDeep: '#e8e0d0',
-  ink: '#11181e',
-  muted: '#4b5660',
-  emerald: '#125648',
-  red: '#c9432d',
-  gold: '#b88b2d',
-  white: '#ffffff',
-};
+interface Chapter {
+  num: string;
+  idx: number;
+  tag: string;
+  title: string;
+  heroStat: string;
+  lines: string[];
+  bg: string;
+  accent: string;
+  from: number;
+  duration: number;
+}
 
-const INTRO_F = 150;   // 5.0s
-const MOVE_F = 240;    // 8.0s لكل حركة
-const COMP_F = 180;    // 6.0s للمقارنة
-const OUTRO_F = 150;   // 5.0s
-export const LESSON7_REFORM_DURATION =
-  INTRO_F + MOVE_F * 5 + COMP_F + OUTRO_F; // 1680 فريم = 56 ثانية
+const INTRO_F = 150;
+const CHAPTERS: Chapter[] = [
+  {
+    num: '01',
+    idx: 0,
+    tag: 'الدعوة الإصلاحية السلفية',
+    title: 'الحركة الوهابية',
+    heroStat: '1179هـ ← 1906م',
+    lines: [
+      'الشيخ محمد بن عبد الوهاب في عهد عبد العزيز بن محمد بن سعود',
+      'حملة إبراهيم باشا العثمانية وهدم الدرعية',
+      'استعاد الأمير عبد العزيز آل سعود نجد ثم مكة والمدينة',
+    ],
+    bg: '#082921',
+    accent: '#4ade80',
+    from: 150,
+    duration: 588,
+  },
+  {
+    num: '02',
+    idx: 1,
+    tag: 'ليبيا وشمال أفريقيا',
+    title: 'الحركة السنوسية',
+    heroStat: '1787م ← 1912م',
+    lines: [
+      'محمد بن علي السنوسي · مراكز الجغبوب والكفرة',
+      'نهج سلمي وتسامح دون مهاجمة الخلافة العثمانية',
+      'جهاد باسل ضد الاحتلال الإيطالي لليبيا عام 1912م',
+    ],
+    bg: '#2b1e0e',
+    accent: '#f6c453',
+    from: 738,
+    duration: 636,
+  },
+  {
+    num: '03',
+    idx: 2,
+    tag: 'مصر والتدخل الأجنبي',
+    title: 'الثورة العرابية',
+    heroStat: 'سبتمبر 1882م',
+    lines: [
+      'الأزمة المالية · صندوق الدين · المحاكم والوزارة المختلطة',
+      'مطالب أحمد عرابي الوطنية ووزارة محمود سامي البارودي',
+      'دخول الإنجليز عبر قناة السويس واحتلال القاهرة',
+    ],
+    bg: '#0d1c36',
+    accent: '#60a5fa',
+    from: 1374,
+    duration: 651,
+  },
+  {
+    num: '04',
+    idx: 3,
+    tag: 'الجامعة الإسلامية',
+    title: 'جمال الدين الأفغاني',
+    heroStat: '1871م ← 1879م',
+    lines: [
+      'تلاميذه في القاهرة: محمد عبده · النديم · البارودي',
+      'الاستبداد السياسي أصل الداء والبعث الروحي أساس النهضة',
+      'فترت علاقته بالسلطان عبد الحميد لرفضه أن يكون أداة سياسية',
+    ],
+    bg: '#2d0d16',
+    accent: '#fb7185',
+    from: 2025,
+    duration: 672,
+  },
+  {
+    num: '05',
+    idx: 4,
+    tag: 'مقاومة الاستبداد والجمود',
+    title: 'عبد الرحمن الكواكبي',
+    heroStat: 'الاجتهاد بالدليل',
+    lines: [
+      'تلميذ الأفغاني وصدامه مع استبداد الحكام وفساد الدولة',
+      'تحرير المسلمين من الجمود والخرافة',
+      'العودة إلى بساطة الإسلام الأولى والعدل والنزاهة',
+    ],
+    bg: '#161b22',
+    accent: '#fbbf24',
+    from: 2697,
+    duration: 498,
+  },
+];
+
+const COMP_FROM = 3195;
+const COMP_F = 354;
+const OUTRO_FROM = 3549;
+const OUTRO_F = 246;
+export const LESSON7_REFORM_DURATION = OUTRO_FROM + OUTRO_F; // 3795 فريم = 126.5 ثانية
 
 const GoogleFonts: React.FC = () => (
   <style>{`
@@ -38,367 +127,331 @@ const GoogleFonts: React.FC = () => (
   `}</style>
 );
 
-const EditorialBg: React.FC<{ dark?: boolean }> = ({ dark = false }) => {
-  const line = dark ? 'rgba(255,255,255,0.06)' : 'rgba(17,24,30,0.06)';
+// كبسولة تتبّع سفلية بأسلوب Apple Dynamic Island
+const IslandNav: React.FC<{ activeIdx: number; accent: string }> = ({ activeIdx, accent }) => (
+  <div
+    style={{
+      position: 'absolute',
+      bottom: 66,
+      left: '50%',
+      transform: 'translateX(-50%)',
+      backgroundColor: 'rgba(255,255,255,0.1)',
+      border: '1.5px solid rgba(255,255,255,0.2)',
+      backdropFilter: 'blur(12px)',
+      borderRadius: 999,
+      padding: '16px 32px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 18,
+      direction: 'ltr',
+    }}
+  >
+    {[0, 1, 2, 3, 4].map((i) => {
+      const isAct = i === activeIdx;
+      return (
+        <div
+          key={i}
+          style={{
+            height: 14,
+            width: isAct ? 58 : 14,
+            borderRadius: 999,
+            backgroundColor: isAct ? accent : 'rgba(255,255,255,0.32)',
+          }}
+        />
+      );
+    })}
+  </div>
+);
+
+const KeynoteIntro: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame, fps, config: { damping: 14, stiffness: 150, mass: 0.8 } });
+  const exitP = interpolate(frame, [INTRO_F - 18, INTRO_F], [0, 1], { easing: EASE_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: dark ? C.ink : C.paper,
-        backgroundImage: `linear-gradient(to right, ${line} 1px, transparent 1px), linear-gradient(to bottom, ${line} 1px, transparent 1px)`,
-        backgroundSize: '90px 90px',
+        backgroundColor: '#07090d',
+        justifyContent: 'center',
+        alignItems: 'center',
+        textAlign: 'center',
+        paddingInline: 76,
+        direction: 'rtl',
+        opacity: 1 - exitP,
       }}
-    />
-  );
-};
-
-const Unfold: React.FC<{ children: React.ReactNode; duration: number }> = ({ children, duration }) => {
-  const frame = useCurrentFrame();
-  const inP = interpolate(frame, [0, 22], [0, 1], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const outP = interpolate(frame, [duration - 18, duration], [0, 1], { easing: EASE_EXIT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const rotX = interpolate(inP, [0, 1], [14, 0]) + interpolate(outP, [0, 1], [0, -10]);
-  return (
-    <AbsoluteFill style={{ perspective: 1400, opacity: inP * (1 - outP) }}>
-      <AbsoluteFill style={{ transform: `rotateX(${rotX}deg)`, transformOrigin: '50% 42%' }}>
-        {children}
-      </AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
-
-const MaskWipe: React.FC<{ children: React.ReactNode; delay?: number; duration?: number }> = ({
-  children, delay = 0, duration = 24,
-}) => {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [delay, delay + duration], [0, 1], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  return (
-    <div style={{ clipPath: `inset(0% 0% 0% ${(1 - p) * 100}%)`, opacity: p > 0.01 ? 1 : 0 }}>
-      {children}
-    </div>
-  );
-};
-
-const TopBar: React.FC<{ step: string; dark?: boolean; accent: string }> = ({ step, dark = false, accent }) => {
-  const { durationInFrames } = useVideoConfig();
-  const frame = useCurrentFrame();
-  return (
-    <div style={{ position: 'absolute', top: 64, left: 68, right: 68, direction: 'rtl' }}>
+    >
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 700, color: '#94a3b8', letterSpacing: 1, marginBottom: 34 }}>
+        الوحدة الثالثة · الدرس السابع
+      </div>
       <div
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
           fontFamily: FONT_HEAD,
-          fontSize: 27,
-          fontWeight: 700,
-          color: dark ? '#cbd5e1' : C.muted,
-          paddingBottom: 18,
-          borderBottom: `2px solid ${dark ? 'rgba(255,255,255,0.16)' : 'rgba(17,24,30,0.15)'}`,
+          fontSize: 94,
+          fontWeight: 900,
+          color: '#ffffff',
+          lineHeight: 1.24,
+          transform: `scale(${interpolate(s, [0, 1], [1.15, 1])})`,
         }}
       >
-        <span>الوحدة الثالثة · الدرس السابع</span>
-        <span style={{ color: accent, direction: 'ltr' }}>{step}</span>
+        حركات الإصلاح
+        <br />
+        <span style={{ color: '#f6c453' }}>في العالم الإسلامي</span>
       </div>
-      <div style={{ width: '100%', height: 5, backgroundColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(17,24,30,0.1)', marginTop: 10 }}>
-        <div style={{ width: `${Math.min(100, (frame / durationInFrames) * 100)}%`, height: '100%', backgroundColor: accent }} />
+      <div style={{ fontFamily: FONT_BODY, fontSize: 38, fontWeight: 600, color: '#cbd5e1', marginTop: 40 }}>
+        5 حركات فارقة · ص 157–183
       </div>
-    </div>
+    </AbsoluteFill>
   );
 };
 
-interface MovementSpec {
-  step: string;
-  num: string;
-  tag: string;
-  title: string;
-  figure: string;
-  accent: string;
-  dark: boolean;
-  points: { label: string; text: string }[];
-  bottomNote: string;
-}
-
-const MOVEMENTS: MovementSpec[] = [
-  {
-    step: '01 / 05',
-    num: '01',
-    tag: 'الدعوة الإصلاحية السلفية',
-    title: 'الحركة الوهابية',
-    figure: 'الشيخ محمد بن عبد الوهاب',
-    accent: C.emerald,
-    dark: false,
-    points: [
-      { label: 'التأسيس والانتشار', text: 'سرت في عهد عبد العزيز بن محمد بن سعود (1179–1218هـ).' },
-      { label: 'الموقف العثماني', text: 'حملة إبراهيم باشا وهدم الدرعية لإنهاء الدولة السعودية الأولى.' },
-      { label: 'التجدّد والعودة', text: 'استردّ الأمير عبد العزيز آل سعود نجد (1906م) ثم ضم مكة والمدينة.' },
-    ],
-    bottomNote: 'وُصفت في الكتاب ببذرة وعي وإصلاح في الجزيرة العربية',
-  },
-  {
-    step: '02 / 05',
-    num: '02',
-    tag: 'شمال أفريقيا وليبيا',
-    title: 'الحركة السنوسية',
-    figure: 'محمد بن علي السنوسي (1787–1859م)',
-    accent: C.gold,
-    dark: true,
-    points: [
-      { label: 'المبادئ والمراكز', text: 'دراسة القرآن والحديث وإصلاح المجتمع عبر مراكز الجغبوب والكفرة.' },
-      { label: 'المنهج السلمي', text: 'التزام السلم والتسامح وعدم مهاجمة الخلافة العثمانية رغم الخلافات.' },
-      { label: 'الجهاد الوطني', text: 'مقاومة باسلة ضد الاحتلال الإيطالي لليبيا عام 1912م.' },
-    ],
-    bottomNote: '1202–1276هـ · نموذج الإصلاح الهادئ والجهاد الدفاعي',
-  },
-  {
-    step: '03 / 05',
-    num: '03',
-    tag: 'مصر والتدخل الأجنبي',
-    title: 'الثورة العرابية',
-    figure: 'أحمد عرابي · محمود سامي البارودي',
-    accent: C.red,
-    dark: false,
-    points: [
-      { label: 'مظاهر التدخل', text: 'الأزمة المالية، صندوق الدين، المحاكم المختلطة، والوزارة المختلطة (نوبار باشا).' },
-      { label: 'المطالب الوطنية', text: 'وقف التدخل الأجنبي وإعادة حجم الجيش المصري وتشكيل وزارة البارودي.' },
-      { label: 'الاحتلال البريطاني', text: 'الهجوم عبر قناة السويس واحتلال القاهرة في سبتمبر 1882م.' },
-    ],
-    bottomNote: 'مواجهة مباشرة مع الأطماع الاستعمارية البريطانية في مصر',
-  },
-  {
-    step: '04 / 05',
-    num: '04',
-    tag: 'الجامعة الإسلامية',
-    title: 'جمال الدين الأفغاني',
-    figure: 'القاهرة (1871–1879م)',
-    accent: C.emerald,
-    dark: true,
-    points: [
-      { label: 'أبرز تلاميذه', text: 'الشيخ محمد عبده، عبد الله النديم، ومحمود سامي البارودي.' },
-      { label: 'تشخيص الداء', text: 'يرى أن سبب الضعف هو الاستبداد السياسي، والبعث الروحي أساس النهضة.' },
-      { label: 'علاقته بالآستانة', text: 'رحل للآستانة وفترت علاقته بالسلطان عبد الحميد لرفضه أن يكون أداة سياسية.' },
-    ],
-    bottomNote: 'دعا لتحرير المسلمين من الاستبداد وترقية شؤونهم الداخلية',
-  },
-  {
-    step: '05 / 05',
-    num: '05',
-    tag: 'محاربة الاستبداد والجمود',
-    title: 'عبد الرحمن الكواكبي',
-    figure: 'تلميذ الأفغاني',
-    accent: C.red,
-    dark: false,
-    points: [
-      { label: 'صدامه مع الفساد', text: 'عارض استبداد الحكام وفساد رجال الدولة ودعا للعدل والنزاهة.' },
-      { label: 'رؤيته للإصلاح', text: 'تحرير المسلمين من الجمود والخرافة والعودة لبساطة الإسلام الأولى.' },
-      { label: 'منهجه الفكري', text: 'الاعتماد على الاجتهاد بالرأي والإقناع بالدليل والبرهان.' },
-    ],
-    bottomNote: 'صاحب مشروع إصلاحي جريء في فترة تدهور الدولة العثمانية',
-  },
-];
-
-const IntroScene: React.FC = () => (
-  <Unfold duration={INTRO_F}>
-    <AbsoluteFill style={{ direction: 'rtl' }}>
-      <EditorialBg dark />
-      <TopBar step="00 / 05" dark accent={C.gold} />
-      <div style={{ position: 'absolute', top: 210, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <MaskWipe delay={4}>
-          <div style={{ display: 'inline-block', fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 800, color: C.ink, backgroundColor: C.gold, padding: '12px 30px', borderRadius: 10, marginBottom: 40 }}>
-            إغلاق الوحدة الثالثة · ص 157–183
-          </div>
-        </MaskWipe>
-        <MaskWipe delay={12} duration={30}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 88, fontWeight: 900, color: C.white, lineHeight: 1.24 }}>
-            حركات الإصلاح
-            <br />
-            في <span style={{ color: C.gold }}>العالم الإسلامي</span>
-          </div>
-        </MaskWipe>
-        <div style={{ height: 6, width: 220, backgroundColor: C.red, margin: '44px 0' }} />
-        <MaskWipe delay={28} duration={26}>
-          <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 600, color: '#cbd5e1', lineHeight: 1.68 }}>
-            الوهابية · السنوسية · الثورة العرابية
-            <br />
-            الأفغاني · الكواكبي
-          </div>
-        </MaskWipe>
-      </div>
-    </AbsoluteFill>
-  </Unfold>
-);
-
-const MovementScene: React.FC<{ data: MovementSpec }> = ({ data }) => {
+const KeynoteChapter: React.FC<{ ch: Chapter }> = ({ ch }) => {
   const frame = useCurrentFrame();
-  const fg = data.dark ? C.white : C.ink;
-  const cardBg = data.dark ? 'rgba(255,255,255,0.06)' : C.white;
-  const cardBorder = data.dark ? 'rgba(255,255,255,0.16)' : C.ink;
+  const enterP = interpolate(frame, [0, 26], [0, 1], { easing: EASE_KEYNOTE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const exitP = interpolate(frame, [ch.duration - 20, ch.duration], [0, 1], { easing: EASE_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const watermarkY = interpolate(frame, [0, ch.duration], [40, -60]);
+  const barPct = Math.min(100, (frame / ch.duration) * 100);
 
   return (
-    <Unfold duration={MOVE_F}>
-      <AbsoluteFill style={{ direction: 'rtl' }}>
-        <EditorialBg dark={data.dark} />
-        <TopBar step={data.step} dark={data.dark} accent={data.accent} />
+    <AbsoluteFill
+      style={{
+        backgroundColor: ch.bg,
+        overflow: 'hidden',
+        direction: 'rtl',
+        opacity: enterP * (1 - exitP),
+      }}
+    >
+      {/* رقم معماري ضخم في الخلفية (Depth Watermark) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 120,
+          left: -40,
+          fontFamily: FONT_HEAD,
+          fontSize: 440,
+          fontWeight: 900,
+          color: 'rgba(255,255,255,0.055)',
+          lineHeight: 0.9,
+          transform: `translateY(${watermarkY}px)`,
+          pointerEvents: 'none',
+        }}
+      >
+        {ch.num}
+      </div>
 
-        <div style={{ position: 'absolute', top: 175, left: 68, right: 68, bottom: 96, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          {/* الرأس */}
-          <div>
-            <MaskWipe delay={4}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 20 }}>
-                <span style={{ fontFamily: FONT_HEAD, fontSize: 38, fontWeight: 900, color: C.white, backgroundColor: data.accent, padding: '8px 24px', borderRadius: 12 }}>
-                  {data.num}
-                </span>
-                <span style={{ fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 700, color: data.accent }}>
-                  {data.tag}
-                </span>
-              </div>
-            </MaskWipe>
-            <MaskWipe delay={10} duration={26}>
-              <div style={{ fontFamily: FONT_HEAD, fontSize: 78, fontWeight: 900, color: fg, lineHeight: 1.22 }}>
-                {data.title}
-              </div>
-            </MaskWipe>
-            <MaskWipe delay={18} duration={24}>
-              <div style={{ fontFamily: FONT_BODY, fontSize: 36, fontWeight: 700, color: data.dark ? '#cbd5e1' : C.muted, marginTop: 10 }}>
-                {data.figure}
-              </div>
-            </MaskWipe>
+      {/* شريط تقدم علوي رقيق */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 10, backgroundColor: 'rgba(255,255,255,0.08)' }}>
+        <div style={{ width: `${barPct}%`, height: '100%', backgroundColor: ch.accent }} />
+      </div>
+
+      {/* المحتوى الحر المباشر على المسرح — صفر صناديق */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 170,
+          left: 78,
+          right: 78,
+          bottom: 180,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 700, color: ch.accent, marginBottom: 20 }}>
+            {ch.num} · {ch.tag}
           </div>
-
-          {/* 3 نقاط رئيسية واضحة وكبيرة */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-            {data.points.map((pt, i) => {
-              const p = interpolate(frame, [20 + i * 20, 48 + i * 20], [0, 1], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-              return (
-                <div
-                  key={pt.label}
-                  style={{
-                    backgroundColor: cardBg,
-                    border: `2.5px solid ${cardBorder}`,
-                    borderRight: `12px solid ${data.accent}`,
-                    borderRadius: 22,
-                    padding: '34px 36px',
-                    opacity: p,
-                    transform: `translateX(${interpolate(p, [0, 1], [42, 0])}px)`,
-                  }}
-                >
-                  <div style={{ fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 800, color: data.accent, marginBottom: 12 }}>
-                    {pt.label}
-                  </div>
-                  <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 700, color: fg, lineHeight: 1.54 }}>
-                    {pt.text}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* شريط خلاصة سفلي */}
           <div
             style={{
-              backgroundColor: data.accent,
-              color: data.accent === C.gold ? C.ink : C.white,
-              borderRadius: 16,
-              padding: '22px 30px',
-              textAlign: 'center',
               fontFamily: FONT_HEAD,
-              fontSize: 30,
-              fontWeight: 700,
+              fontSize: 88,
+              fontWeight: 900,
+              color: '#ffffff',
+              lineHeight: 1.2,
+              transform: `translateY(${interpolate(enterP, [0, 1], [36, 0])}px)`,
             }}
           >
-            {data.bottomNote}
+            {ch.title}
+          </div>
+          <div
+            style={{
+              fontFamily: FONT_HEAD,
+              fontSize: 44,
+              fontWeight: 800,
+              color: ch.accent,
+              marginTop: 24,
+              direction: 'rtl',
+            }}
+          >
+            {ch.heroStat}
           </div>
         </div>
-      </AbsoluteFill>
-    </Unfold>
+
+        {/* الأسطر الثلاثة بدون بطاقات — فقط تايبوغرافي قوي متدرّج */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 46 }}>
+          {ch.lines.map((line, i) => {
+            const delay = 22 + i * Math.floor((ch.duration - 110) / 3);
+            const lp = interpolate(frame, [delay, delay + 34], [0, 1], {
+              easing: EASE_KEYNOTE,
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            });
+            return (
+              <div
+                key={line}
+                style={{
+                  borderRight: `6px solid ${ch.accent}`,
+                  paddingRight: 30,
+                  fontFamily: FONT_BODY,
+                  fontSize: 52,
+                  fontWeight: 700,
+                  color: '#f8fafc',
+                  lineHeight: 1.48,
+                  opacity: lp,
+                  transform: `translateY(${interpolate(lp, [0, 1], [30, 0])}px)`,
+                }}
+              >
+                {line}
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ height: 10 }} />
+      </div>
+
+      <IslandNav activeIdx={ch.idx} accent={ch.accent} />
+    </AbsoluteFill>
   );
 };
 
-const CompareScene: React.FC = () => (
-  <Unfold duration={COMP_F}>
-    <AbsoluteFill style={{ direction: 'rtl' }}>
-      <EditorialBg dark />
-      <TopBar step="مقارنة" dark accent={C.gold} />
-      <div style={{ position: 'absolute', top: 185, left: 68, right: 68, bottom: 110, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <MaskWipe delay={6}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 72, fontWeight: 900, color: C.white, lineHeight: 1.25 }}>
-            الأفغاني <span style={{ color: C.gold }}>×</span> الكواكبي
-          </div>
-        </MaskWipe>
+const SplitCompare: React.FC = () => {
+  const frame = useCurrentFrame();
+  const inP = interpolate(frame, [0, 26], [0, 1], { easing: EASE_KEYNOTE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const exitP = interpolate(frame, [COMP_F - 20, COMP_F], [0, 1], { easing: EASE_OUT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 30 }}>
-          <MaskWipe delay={16} duration={26}>
-            <div style={{ backgroundColor: 'rgba(18,86,72,0.34)', border: `2.5px solid ${C.emerald}`, borderRight: `12px solid ${C.emerald}`, borderRadius: 24, padding: '42px 38px' }}>
-              <div style={{ fontFamily: FONT_HEAD, fontSize: 40, fontWeight: 800, color: '#6ee7b7', marginBottom: 16 }}>
-                جمال الدين الأفغاني (الأستاذ)
-              </div>
-              <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 700, color: C.white, lineHeight: 1.56 }}>
-                ركّز على <span style={{ color: C.gold }}>الجامعة الإسلامية</span> ومقاومة التدخل الأجنبي والبعث الروحي.
-              </div>
-            </div>
-          </MaskWipe>
-
-          <MaskWipe delay={34} duration={26}>
-            <div style={{ backgroundColor: 'rgba(201,67,45,0.28)', border: `2.5px solid ${C.red}`, borderRight: `12px solid ${C.red}`, borderRadius: 24, padding: '42px 38px' }}>
-              <div style={{ fontFamily: FONT_HEAD, fontSize: 40, fontWeight: 800, color: '#fca5a5', marginBottom: 16 }}>
-                عبد الرحمن الكواكبي (التلميذ)
-              </div>
-              <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 700, color: C.white, lineHeight: 1.56 }}>
-                ركّز على محاربة <span style={{ color: C.gold }}>الاستبداد والفساد</span> والتحرّر من الجمود والخرافة بالاجتهاد.
-              </div>
-            </div>
-          </MaskWipe>
+  return (
+    <AbsoluteFill style={{ direction: 'rtl', opacity: inP * (1 - exitP) }}>
+      {/* النصف العلوي: الأفغاني */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '50%',
+          backgroundColor: '#2d0d16',
+          padding: '120px 80px 60px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+        }}
+      >
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 700, color: '#fb7185', marginBottom: 14 }}>
+          الأستاذ
         </div>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 74, fontWeight: 900, color: '#ffffff', marginBottom: 24 }}>
+          جمال الدين الأفغاني
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 48, fontWeight: 700, color: '#ffe4e6', lineHeight: 1.5 }}>
+          ركّز على <span style={{ color: '#f6c453' }}>الجامعة الإسلامية</span> ومواجهة التدخل الأجنبي
+        </div>
+      </div>
 
-        <div style={{ borderTop: '2px solid rgba(255,255,255,0.18)', paddingTop: 28, textAlign: 'center', fontFamily: FONT_BODY, fontSize: 34, fontWeight: 700, color: '#cbd5e1' }}>
-          القاسم المشترك: إصلاح الأمة في فترة تدهور الدولة العثمانية والتدخل الأجنبي
+      {/* النصف السفلي: الكواكبي */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: '50%',
+          backgroundColor: '#161b22',
+          padding: '60px 80px 120px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          borderTop: '4px solid #f6c453',
+        }}
+      >
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 700, color: '#fbbf24', marginBottom: 14 }}>
+          التلميذ
+        </div>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 74, fontWeight: 900, color: '#ffffff', marginBottom: 24 }}>
+          عبد الرحمن الكواكبي
+        </div>
+        <div style={{ fontFamily: FONT_BODY, fontSize: 48, fontWeight: 700, color: '#f3f4f6', lineHeight: 1.5 }}>
+          ركّز على محاربة <span style={{ color: '#fbbf24' }}>الاستبداد والجمود</span> والخرافة
         </div>
       </div>
     </AbsoluteFill>
-  </Unfold>
-);
+  );
+};
 
-const OutroScene: React.FC = () => (
-  <Unfold duration={OUTRO_F}>
-    <AbsoluteFill style={{ direction: 'rtl' }}>
-      <EditorialBg />
-      <TopBar step="تم ✓" accent={C.emerald} />
-      <div style={{ position: 'absolute', top: 200, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-        <MaskWipe delay={6}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 36, fontWeight: 800, color: C.emerald, marginBottom: 24 }}>
-            اكتملت الوحدة الثالثة بالكامل
-          </div>
-        </MaskWipe>
-        <MaskWipe delay={14} duration={26}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 78, fontWeight: 900, color: C.ink, lineHeight: 1.3 }}>
-            الدروس 1 إلى 7
-            <br />
-            <span style={{ color: C.red }}>جاهزة للامتحان</span>
-          </div>
-        </MaskWipe>
-        <div style={{ width: 280, height: 6, backgroundColor: C.gold, margin: '44px 0' }} />
-        <MaskWipe delay={28}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 31, fontWeight: 700, color: C.white, backgroundColor: C.ink, borderRadius: 16, padding: '22px 40px', direction: 'ltr' }}>
-            mmalaa68-gif.github.io/ottoman-review
-          </div>
-        </MaskWipe>
+const KeynoteOutro: React.FC = () => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [0, 26], [0, 1], { easing: EASE_KEYNOTE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#07090d',
+        justifyContent: 'center',
+        alignItems: 'center',
+        textAlign: 'center',
+        paddingInline: 80,
+        direction: 'rtl',
+        opacity: p,
+      }}
+    >
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 36, fontWeight: 700, color: '#4ade80', marginBottom: 24 }}>
+        تم بحمد الله
+      </div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 82, fontWeight: 900, color: '#ffffff', lineHeight: 1.3 }}>
+        اكتملت الوحدة الثالثة
+        <br />
+        <span style={{ color: '#f6c453' }}>الدروس 1 — 7</span>
+      </div>
+      <div
+        style={{
+          marginTop: 64,
+          fontFamily: FONT_HEAD,
+          fontSize: 32,
+          fontWeight: 700,
+          color: '#07090d',
+          backgroundColor: '#f6c453',
+          borderRadius: 999,
+          padding: '22px 44px',
+          direction: 'ltr',
+        }}
+      >
+        mmalaa68-gif.github.io/ottoman-review
       </div>
     </AbsoluteFill>
-  </Unfold>
-);
+  );
+};
 
 export const Lesson7Reform: React.FC = () => (
   <AbsoluteFill>
     <GoogleFonts />
-    <Sequence from={0} durationInFrames={INTRO_F}><IntroScene /></Sequence>
-    {MOVEMENTS.map((m, idx) => (
-      <Sequence key={m.num} from={INTRO_F + idx * MOVE_F} durationInFrames={MOVE_F}>
-        <MovementScene data={m} />
+    {HAS_L7_VO && <Audio src={staticFile('lesson7_vo.wav')} volume={1} />}
+
+    <Sequence from={0} durationInFrames={INTRO_F}>
+      <KeynoteIntro />
+    </Sequence>
+
+    {CHAPTERS.map((ch) => (
+      <Sequence key={ch.num} from={ch.from} durationInFrames={ch.duration}>
+        <KeynoteChapter ch={ch} />
       </Sequence>
     ))}
-    <Sequence from={INTRO_F + MOVEMENTS.length * MOVE_F} durationInFrames={COMP_F}>
-      <CompareScene />
+
+    <Sequence from={COMP_FROM} durationInFrames={COMP_F}>
+      <SplitCompare />
     </Sequence>
-    <Sequence from={INTRO_F + MOVEMENTS.length * MOVE_F + COMP_F} durationInFrames={OUTRO_F}>
-      <OutroScene />
+
+    <Sequence from={OUTRO_FROM} durationInFrames={OUTRO_F}>
+      <KeynoteOutro />
     </Sequence>
   </AbsoluteFill>
 );
