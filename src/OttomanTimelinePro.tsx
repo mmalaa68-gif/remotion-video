@@ -11,7 +11,6 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import { BGM_FILE, HAS_BGM, HAS_VO } from './ottoman-pro-config';
 
 const EASE_GLIDE = Easing.bezier(0.22, 1, 0.36, 1);
 const EASE_EXIT = Easing.bezier(0.65, 0, 0.35, 1);
@@ -21,34 +20,10 @@ const FONT_BODY = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-s
 const FONT_HERITAGE = "'Amiri', 'Noto Naskh Arabic', serif";
 
 const STAGE_THEME = {
-  foundation: {
-    label: 'التأسيس والتمهيد',
-    accent: '#c89b3c',
-    light: '#edd082',
-    bg: 'rgba(200, 155, 60, 0.16)',
-    border: 'rgba(200, 155, 60, 0.56)',
-  },
-  crisis: {
-    label: 'أزمة وصمود',
-    accent: '#e08b3e',
-    light: '#f7c18c',
-    bg: 'rgba(224, 139, 62, 0.16)',
-    border: 'rgba(224, 139, 62, 0.56)',
-  },
-  expansion: {
-    label: 'التوسّع والذروة',
-    accent: '#3fa382',
-    light: '#86e3c2',
-    bg: 'rgba(63, 163, 130, 0.17)',
-    border: 'rgba(63, 163, 130, 0.58)',
-  },
-  decline: {
-    label: 'الضعف والنهاية',
-    accent: '#d96b52',
-    light: '#ffab98',
-    bg: 'rgba(217, 107, 82, 0.17)',
-    border: 'rgba(217, 107, 82, 0.58)',
-  },
+  foundation: { label: 'التأسيس والتمهيد', accent: '#c89b3c', light: '#edd082', bg: 'rgba(12, 32, 38, 0.72)', border: 'rgba(200, 155, 60, 0.65)' },
+  crisis: { label: 'أزمة وصمود', accent: '#e08b3e', light: '#f7c18c', bg: 'rgba(28, 22, 18, 0.74)', border: 'rgba(224, 139, 62, 0.65)' },
+  expansion: { label: 'التوسّع والذروة', accent: '#3fa382', light: '#86e3c2', bg: 'rgba(10, 34, 32, 0.72)', border: 'rgba(63, 163, 130, 0.65)' },
+  decline: { label: 'الضعف والنهاية', accent: '#d96b52', light: '#ffab98', bg: 'rgba(32, 18, 18, 0.74)', border: 'rgba(217, 107, 82, 0.65)' },
 } as const;
 
 type StageKey = keyof typeof STAGE_THEME;
@@ -59,27 +34,29 @@ interface Milestone {
   highlight: string;
   desc: string;
   stage: StageKey;
+  from: number;
+  duration: number;
 }
 
+// التوقيتات مطابقة 100% لوقفات التسجيل الصوتي الفعلي (30fps)
+const INTRO_DURATION = 160; // 0.00s -> 5.35s
 const MILESTONES: Milestone[] = [
-  { year: '1071م', title: 'موقعة ملاذكرد', highlight: 'السلاجقة', desc: 'انتصار الأتراك على البيزنطيين واحتلال معظم آسيا الصغرى.', stage: 'foundation' },
-  { year: '1299م', title: 'تأسيس السلطنة العثمانية', highlight: 'عثمان الأول', desc: 'سقوط دولة السلاجقة وإعلان الاستقلال التام وتأسيس الدولة.', stage: 'foundation' },
-  { year: '1326م', title: 'فتح بورصة', highlight: 'الانكشارية', desc: 'اتخذها أورخان عاصمةً وأسّس فيها نظام الفرق العسكرية الجديدة.', stage: 'foundation' },
-  { year: '1402م', title: 'موقعة أنقرة', highlight: 'الانهيار الأول', desc: 'هزيمة بايزيد الأول أمام تيمورلنك وأسره، ثم صمود ونهوض جديد.', stage: 'crisis' },
-  { year: '1453م', title: 'فتح القسطنطينية', highlight: 'محمد الفاتح', desc: 'تحويل أيا صوفيا إلى جامع واتخاذ المدينة عاصمة للسلطنة.', stage: 'expansion' },
-  { year: '1514م', title: 'معركة تشالديران', highlight: 'سليم الأول', desc: 'انتصار على الشاه إسماعيل الصفوي وضم ديار بكر وكردستان.', stage: 'expansion' },
-  { year: '1516م', title: 'معركة مرج دابق', highlight: 'خضوع الشام', desc: 'انتصار على قنصوة الغوري شمال حلب ودخول بلاد الشام.', stage: 'expansion' },
-  { year: '1517م', title: 'معركة الريدانية', highlight: 'انتقال الخلافة', desc: 'دخول القاهرة وانتقال الإشراف على الحرمين والخلافة للعثمانيين.', stage: 'expansion' },
-  { year: '1529م', title: 'الوصول لأسوار فيينا', highlight: 'ذروة الفتوحات', desc: 'بلوغ الجيوش العثمانية أقصى تمدّد لها أمام عاصمة النمسا.', stage: 'expansion' },
-  { year: '1821م', title: 'فتح السودان', highlight: 'محمد علي باشا', desc: 'في عهد والي مصر بموافقة السلطان محمود الثاني باسم السلطان.', stage: 'expansion' },
-  { year: '1923–1924م', title: 'لوزان وإلغاء الخلافة', highlight: '3 مارس 1924م', desc: 'توقيع معاهدة لوزان ثم إلغاء الخلافة الإسلامية رسمياً.', stage: 'decline' },
+  { year: '1071م', title: 'موقعة ملاذكرد', highlight: 'السلاجقة', desc: 'انتصر الأتراك السلاجقة على البيزنطيين واحتلوا معظم آسيا الصغرى.', stage: 'foundation', from: 160, duration: 402 },
+  { year: '1299م', title: 'تأسيس السلطنة العثمانية', highlight: 'عثمان الأول', desc: 'أعلن عثمان الأول استقلاله التام بعد سقوط دولة السلاجقة.', stage: 'foundation', from: 562, duration: 374 },
+  { year: '1326م', title: 'فتح بورصة', highlight: 'الانكشارية', desc: 'اتخذها أورخان عاصمةً وأسّس فيها نظام الانكشارية.', stage: 'foundation', from: 936, duration: 353 },
+  { year: '1402م', title: 'موقعة أنقرة', highlight: 'الانهيار الأول', desc: 'هُزم بايزيد الأول أمام تيمورلنك وأُسر، لكن الدولة صمدت ونهضت من جديد.', stage: 'crisis', from: 1289, duration: 449 },
+  { year: '1453م', title: 'فتح القسطنطينية', highlight: 'محمد الفاتح', desc: 'فتحها محمد الفاتح واتخذها عاصمة وحوّل أيا صوفيا إلى جامع.', stage: 'expansion', from: 1738, duration: 412 },
+  { year: '1514م', title: 'معركة تشالديران', highlight: 'سليم الأول', desc: 'انتصر سليم الأول على الشاه إسماعيل الصفوي وضم ديار بكر وكردستان.', stage: 'expansion', from: 2150, duration: 390 },
+  { year: '1516م', title: 'معركة مرج دابق', highlight: 'بلاد الشام', desc: 'انتصر العثمانيون شمال حلب وخضعت بلاد الشام لهم.', stage: 'expansion', from: 2540, duration: 327 },
+  { year: '1517م', title: 'معركة الريدانية', highlight: 'انتقال الخلافة', desc: 'دخل العثمانيون القاهرة وانتقل الإشراف على الحرمين والخلافة إليهم.', stage: 'expansion', from: 2867, duration: 393 },
+  { year: '1529م', title: 'أسوار فيينا', highlight: 'ذروة الفتوحات', desc: 'بلغت الفتوحات العثمانية ذروتها أمام عاصمة النمسا.', stage: 'expansion', from: 3260, duration: 383 },
+  { year: '1821م', title: 'فتح السودان', highlight: 'محمد علي باشا', desc: 'تم في عهد والي مصر بموافقة السلطان محمود الثاني باسم السلطان.', stage: 'expansion', from: 3643, duration: 492 },
+  { year: '1923–1924م', title: 'لوزان وإلغاء الخلافة', highlight: '3 مارس 1924م', desc: 'معاهدة لوزان عام 1923م ثم إلغاء الخلافة الإسلامية رسمياً.', stage: 'decline', from: 4135, duration: 488 },
 ];
 
-const INTRO_FRAMES = 180; // 6 ثوانٍ
-const SLIDE_FRAMES = 215; // ~7.17 ثانية لكل محطة
-const OUTRO_FRAMES = 245; // ~8.17 ثانية
-export const OTTOMAN_PRO_DURATION =
-  INTRO_FRAMES + MILESTONES.length * SLIDE_FRAMES + OUTRO_FRAMES; // 2790 فريم = 93 ثانية
+const OUTRO_FROM = 4623;
+const OUTRO_DURATION = 252; // 154.10s -> 162.50s
+export const OTTOMAN_PRO_DURATION = OUTRO_FROM + OUTRO_DURATION; // 4875 فريم
 
 const GoogleFontsStyle: React.FC = () => (
   <style>{`
@@ -91,22 +68,13 @@ const BackgroundCanvas: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
-  const progressPct = interpolate(frame, [0, durationInFrames], [0, 100], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const camP = interpolate(frame, [0, durationInFrames], [0, 1], {
-    easing: EASE_GLIDE,
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  const bgScale = interpolate(camP, [0, 1], [1.0, 1.15]);
-  const bgY = interpolate(camP, [0, 1], [0, -34]);
-  const bgX = interpolate(camP, [0, 1], [0, -16]);
+  const progressPct = interpolate(frame, [0, durationInFrames], [0, 100], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const camP = interpolate(frame, [0, durationInFrames], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const bgScale = interpolate(camP, [0, 1], [1.0, 1.12]);
+  const bgY = interpolate(camP, [0, 1], [0, -24]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#071418', overflow: 'hidden' }}>
+    <AbsoluteFill style={{ backgroundColor: '#061215', overflow: 'hidden' }}>
       <Img
         src={staticFile('ottoman-bg.jpg')}
         style={{
@@ -115,17 +83,17 @@ const BackgroundCanvas: React.FC = () => {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          transform: `scale(${bgScale}) translate3d(${bgX}px, ${bgY}px, 0)`,
-          transformOrigin: 'center center',
+          transform: `scale(${bgScale}) translate3d(0, ${bgY}px, 0)`,
+          transformOrigin: 'center bottom',
         }}
       />
+      {/* تدرج خفيف في الأعلى والوسط لوضوح الخط العربي مع بقاء الجامع والبسفور مضيئين في الأسفل */}
       <AbsoluteFill
         style={{
           background:
-            'radial-gradient(circle at 50% 34%, rgba(15,41,48,0.28) 0%, rgba(7,20,24,0.68) 72%, rgba(5,14,17,0.88) 100%)',
+            'linear-gradient(180deg, rgba(6,18,21,0.72) 0%, rgba(6,18,21,0.60) 48%, rgba(6,18,21,0.28) 76%, rgba(6,18,21,0.62) 100%)',
         }}
       />
-      {/* شريط التقدم العلوي الذهبي */}
       <div
         style={{
           position: 'absolute',
@@ -134,7 +102,7 @@ const BackgroundCanvas: React.FC = () => {
           right: 84,
           height: 8,
           borderRadius: 999,
-          backgroundColor: 'rgba(255,255,255,0.14)',
+          backgroundColor: 'rgba(255,255,255,0.16)',
           overflow: 'hidden',
         }}
       >
@@ -151,12 +119,9 @@ const BackgroundCanvas: React.FC = () => {
   );
 };
 
-const SceneFade: React.FC<{
-  children: React.ReactNode;
-  durationInFrames: number;
-}> = ({ children, durationInFrames }) => {
+const SceneFade: React.FC<{ children: React.ReactNode; durationInFrames: number }> = ({ children, durationInFrames }) => {
   const frame = useCurrentFrame();
-  const exitP = interpolate(frame, [durationInFrames - 18, durationInFrames], [0, 1], {
+  const exitP = interpolate(frame, [durationInFrames - 20, durationInFrames], [0, 1], {
     easing: EASE_EXIT,
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
@@ -165,7 +130,7 @@ const SceneFade: React.FC<{
     <AbsoluteFill
       style={{
         opacity: interpolate(exitP, [0, 1], [1, 0]),
-        transform: `translate3d(0, ${interpolate(exitP, [0, 1], [0, -28])}px, 0)`,
+        transform: `translate3d(0, ${interpolate(exitP, [0, 1], [0, -24])}px, 0)`,
       }}
     >
       {children}
@@ -176,31 +141,13 @@ const SceneFade: React.FC<{
 const HookIntro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-
-  const pop = spring({ frame, fps, config: { damping: 14, stiffness: 170, mass: 0.7 } });
-  const subP = interpolate(frame, [26, 56], [0, 1], {
-    easing: EASE_GLIDE,
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const lineW = interpolate(frame, [34, 72], [0, 380], {
-    easing: EASE_GLIDE,
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const pop = spring({ frame, fps, config: { damping: 14, stiffness: 150, mass: 0.8 } });
+  const subP = interpolate(frame, [20, 52], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
-    <SceneFade durationInFrames={INTRO_FRAMES}>
-      <AbsoluteFill
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '0 84px',
-          textAlign: 'center',
-          direction: 'rtl',
-        }}
-      >
-        <div style={{ fontFamily: FONT_HERITAGE, fontSize: 48, color: '#edd082', marginBottom: 24 }}>
+    <SceneFade durationInFrames={INTRO_DURATION}>
+      <AbsoluteFill style={{ justifyContent: 'flex-start', alignItems: 'center', paddingTop: 340, paddingInline: 84, textAlign: 'center', direction: 'rtl' }}>
+        <div style={{ fontFamily: FONT_HERITAGE, fontSize: 50, color: '#edd082', marginBottom: 22 }}>
           تاريخ ثالث ثانوي · السودان
         </div>
         <div
@@ -209,8 +156,9 @@ const HookIntro: React.FC = () => {
             fontWeight: 900,
             fontSize: 80,
             color: '#f6f2e9',
-            lineHeight: 1.28,
-            transform: `scale(${interpolate(pop, [0, 1], [1.2, 1])})`,
+            lineHeight: 1.3,
+            textShadow: '0 6px 28px rgba(0,0,0,0.65)',
+            transform: `scale(${interpolate(pop, [0, 1], [1.16, 1])})`,
           }}
         >
           الخط الزمني
@@ -219,93 +167,39 @@ const HookIntro: React.FC = () => {
         </div>
         <div
           style={{
-            width: lineW,
-            height: 6,
-            borderRadius: 999,
-            background: 'linear-gradient(90deg, #c89b3c, #86e3c2)',
-            margin: '44px 0',
-          }}
-        />
-        <div
-          style={{
             fontFamily: FONT_HEAD,
-            fontSize: 50,
+            fontSize: 48,
             fontWeight: 800,
             color: '#86e3c2',
+            marginTop: 36,
             opacity: subP,
-            transform: `translateY(${interpolate(subP, [0, 1], [26, 0])}px)`,
             direction: 'ltr',
+            textShadow: '0 4px 20px rgba(0,0,0,0.6)',
           }}
         >
           1071 — 1924
-        </div>
-        <div
-          style={{
-            fontFamily: FONT_BODY,
-            fontSize: 38,
-            fontWeight: 600,
-            color: '#d8e3e5',
-            marginTop: 18,
-            opacity: subP,
-          }}
-        >
-          ١١ محطة امتحانية · بالصوت والموشن
         </div>
       </AbsoluteFill>
     </SceneFade>
   );
 };
 
-const MilestoneSlide: React.FC<{
-  item: Milestone;
-  index: number;
-  total: number;
-}> = ({ item, index, total }) => {
+const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }> = ({ item, index, total }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const theme = STAGE_THEME[item.stage];
 
-  const yearPop = spring({ frame, fps, config: { damping: 13, stiffness: 165, mass: 0.75 } });
-  const titleP = interpolate(frame, [10, 36], [0, 1], {
-    easing: EASE_GLIDE,
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const cardP = interpolate(frame, [24, 54], [0, 1], {
-    easing: EASE_GLIDE,
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const yearPop = spring({ frame, fps, config: { damping: 14, stiffness: 150, mass: 0.85 } });
+  const titleP = interpolate(frame, [10, 42], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cardP = interpolate(frame, [28, 66], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const spinePct = ((index + 1) / total) * 100;
 
   return (
-    <SceneFade durationInFrames={SLIDE_FRAMES}>
-      <AbsoluteFill
-        style={{
-          justifyContent: 'center',
-          padding: '0 84px',
-          direction: 'rtl',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            right: 52,
-            top: 320,
-            bottom: 320,
-            width: 6,
-            borderRadius: 999,
-            backgroundColor: 'rgba(255,255,255,0.12)',
-          }}
-        >
-          <div
-            style={{
-              width: '100%',
-              height: `${spinePct}%`,
-              borderRadius: 999,
-              backgroundColor: theme.accent,
-            }}
-          />
+    <SceneFade durationInFrames={item.duration}>
+      <AbsoluteFill style={{ justifyContent: 'flex-start', paddingTop: 240, paddingInline: 88, direction: 'rtl' }}>
+        {/* عمود زمني رأسي */}
+        <div style={{ position: 'absolute', right: 48, top: 250, bottom: 520, width: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)' }}>
+          <div style={{ width: '100%', height: `${spinePct}%`, borderRadius: 999, backgroundColor: theme.accent }} />
           <div
             style={{
               position: 'absolute',
@@ -315,28 +209,20 @@ const MilestoneSlide: React.FC<{
               height: 24,
               borderRadius: '50%',
               backgroundColor: theme.light,
-              boxShadow: `0 0 24px ${theme.accent}`,
+              boxShadow: `0 0 22px ${theme.accent}`,
               transform: 'translateY(-50%)',
             }}
           />
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 28,
-            opacity: titleP,
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, opacity: titleP }}>
           <span
             style={{
               fontFamily: FONT_BODY,
               fontSize: 30,
               fontWeight: 700,
               color: theme.light,
-              backgroundColor: theme.bg,
+              backgroundColor: 'rgba(6,18,21,0.72)',
               border: `2px solid ${theme.border}`,
               padding: '10px 28px',
               borderRadius: 999,
@@ -344,7 +230,7 @@ const MilestoneSlide: React.FC<{
           >
             {theme.label}
           </span>
-          <span style={{ fontFamily: FONT_HEAD, fontSize: 28, fontWeight: 700, color: '#b4c6c9', direction: 'ltr' }}>
+          <span style={{ fontFamily: FONT_HEAD, fontSize: 28, fontWeight: 700, color: '#dce6e8', direction: 'ltr' }}>
             {String(index + 1).padStart(2, '0')} / {total}
           </span>
         </div>
@@ -352,12 +238,13 @@ const MilestoneSlide: React.FC<{
         <div
           style={{
             fontFamily: FONT_HEAD,
-            fontSize: item.year.length > 6 ? 88 : 118,
+            fontSize: item.year.length > 6 ? 86 : 116,
             fontWeight: 900,
             color: theme.light,
             lineHeight: 1.15,
-            marginBottom: 18,
-            transform: `scale(${interpolate(yearPop, [0, 1], [0.84, 1])})`,
+            marginBottom: 14,
+            textShadow: '0 6px 26px rgba(0,0,0,0.7)',
+            transform: `scale(${interpolate(yearPop, [0, 1], [0.88, 1])})`,
             transformOrigin: 'right center',
           }}
         >
@@ -367,13 +254,14 @@ const MilestoneSlide: React.FC<{
         <div
           style={{
             fontFamily: FONT_HEAD,
-            fontSize: 64,
+            fontSize: 62,
             fontWeight: 800,
             color: '#f6f2e9',
             lineHeight: 1.3,
-            marginBottom: 38,
+            marginBottom: 34,
+            textShadow: '0 4px 20px rgba(0,0,0,0.72)',
             opacity: titleP,
-            transform: `translateY(${interpolate(titleP, [0, 1], [28, 0])}px)`,
+            transform: `translateY(${interpolate(titleP, [0, 1], [24, 0])}px)`,
           }}
         >
           {item.title}
@@ -384,11 +272,10 @@ const MilestoneSlide: React.FC<{
             backgroundColor: theme.bg,
             border: `2px solid ${theme.border}`,
             borderRight: `12px solid ${theme.accent}`,
-            borderRadius: 34,
-            padding: '44px 44px',
-            backdropFilter: 'blur(6px)',
+            borderRadius: 32,
+            padding: '40px 42px',
             opacity: cardP,
-            transform: `translateX(${interpolate(cardP, [0, 1], [48, 0])}px)`,
+            transform: `translateX(${interpolate(cardP, [0, 1], [36, 0])}px)`,
           }}
         >
           <div
@@ -401,7 +288,7 @@ const MilestoneSlide: React.FC<{
               backgroundColor: theme.light,
               padding: '8px 26px',
               borderRadius: 16,
-              marginBottom: 24,
+              marginBottom: 22,
             }}
           >
             {item.highlight}
@@ -417,21 +304,13 @@ const MilestoneSlide: React.FC<{
 
 const OutroCTA: React.FC = () => {
   const frame = useCurrentFrame();
-  const p = interpolate(frame, [10, 38], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const p2 = interpolate(frame, [32, 60], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const p = interpolate(frame, [10, 42], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const p2 = interpolate(frame, [30, 62], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
-    <SceneFade durationInFrames={OUTRO_FRAMES}>
-      <AbsoluteFill
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '0 84px',
-          textAlign: 'center',
-          direction: 'rtl',
-        }}
-      >
-        <div style={{ fontFamily: FONT_HERITAGE, fontSize: 48, color: '#edd082', marginBottom: 24, opacity: p }}>
+    <SceneFade durationInFrames={OUTRO_DURATION}>
+      <AbsoluteFill style={{ justifyContent: 'flex-start', alignItems: 'center', paddingTop: 320, paddingInline: 84, textAlign: 'center', direction: 'rtl' }}>
+        <div style={{ fontFamily: FONT_HERITAGE, fontSize: 50, color: '#edd082', marginBottom: 24, opacity: p }}>
           ثبّت التواريخ باختبار تفاعلي
         </div>
         <div
@@ -441,9 +320,9 @@ const OutroCTA: React.FC = () => {
             fontWeight: 800,
             color: '#f6f2e9',
             lineHeight: 1.4,
-            marginBottom: 46,
+            marginBottom: 44,
+            textShadow: '0 4px 20px rgba(0,0,0,0.7)',
             opacity: p,
-            transform: `translateY(${interpolate(p, [0, 1], [28, 0])}px)`,
           }}
         >
           بطاقات حفظ · مقالي · اختبارات
@@ -456,13 +335,12 @@ const OutroCTA: React.FC = () => {
             fontSize: 33,
             fontWeight: 700,
             color: '#edd082',
-            backgroundColor: 'rgba(200,155,60,0.18)',
+            backgroundColor: 'rgba(6,18,21,0.78)',
             border: '2.5px solid #c89b3c',
             borderRadius: 26,
             padding: '26px 40px',
             direction: 'ltr',
             opacity: p2,
-            transform: `translateY(${interpolate(p2, [0, 1], [24, 0])}px)`,
           }}
         >
           mmalaa68-gif.github.io/ottoman-review
@@ -472,45 +350,25 @@ const OutroCTA: React.FC = () => {
   );
 };
 
-export const OttomanTimelinePro: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+export const OttomanTimelinePro: React.FC = () => (
+  <AbsoluteFill>
+    <GoogleFontsStyle />
+    <BackgroundCanvas />
+    {/* صوت واحد نقي فقط بدون موسيقى أو أصوات خلفية */}
+    <Audio src={staticFile('vo.wav')} volume={1} />
 
-  const bgmVolume = interpolate(
-    frame,
-    [0, 45, durationInFrames - 90, durationInFrames],
-    [0, 0.14, 0.14, 0],
-    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' },
-  );
+    <Sequence from={0} durationInFrames={INTRO_DURATION}>
+      <HookIntro />
+    </Sequence>
 
-  return (
-    <AbsoluteFill>
-      <GoogleFontsStyle />
-      <BackgroundCanvas />
-
-      {HAS_VO && <Audio src={staticFile('vo.wav')} volume={1} />}
-      {HAS_BGM && BGM_FILE && <Audio src={staticFile(BGM_FILE)} volume={bgmVolume} />}
-
-      <Sequence from={0} durationInFrames={INTRO_FRAMES}>
-        <HookIntro />
+    {MILESTONES.map((item, idx) => (
+      <Sequence key={item.year} from={item.from} durationInFrames={item.duration}>
+        <MilestoneSlide item={item} index={idx} total={MILESTONES.length} />
       </Sequence>
+    ))}
 
-      {MILESTONES.map((item, idx) => (
-        <Sequence
-          key={item.year}
-          from={INTRO_FRAMES + idx * SLIDE_FRAMES}
-          durationInFrames={SLIDE_FRAMES}
-        >
-          <MilestoneSlide item={item} index={idx} total={MILESTONES.length} />
-        </Sequence>
-      ))}
-
-      <Sequence
-        from={INTRO_FRAMES + MILESTONES.length * SLIDE_FRAMES}
-        durationInFrames={OUTRO_FRAMES}
-      >
-        <OutroCTA />
-      </Sequence>
-    </AbsoluteFill>
-  );
-};
+    <Sequence from={OUTRO_FROM} durationInFrames={OUTRO_DURATION}>
+      <OutroCTA />
+    </Sequence>
+  </AbsoluteFill>
+);

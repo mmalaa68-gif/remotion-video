@@ -1,3 +1,3 @@
 export const HAS_VO = true;
-export const HAS_BGM = true;
-export const BGM_FILE = "bgm.mp3";
+export const HAS_BGM = false;
+export const BGM_FILE = "";

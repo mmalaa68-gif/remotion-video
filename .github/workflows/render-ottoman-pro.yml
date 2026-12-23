@@ -13,7 +13,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,13 +30,16 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      - name: Render 9:16 PRO MP4
+      - name: Render & compress for WhatsApp
         run: |
           mkdir -p out
-          npx remotion render src/ottoman-pro-entry.tsx OttomanTimelinePro out/ottoman-timeline-pro.mp4 --codec=h264
+          npx remotion render src/ottoman-pro-entry.tsx OttomanTimelinePro out/raw.mp4 --codec=h264
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 26 -preset fast -movflags +faststart -c:a aac -b:a 96k out/ottoman-timeline-pro.mp4
+          rm -f out/raw.mp4
           ls -lh out/
 
       - uses: actions/upload-artifact@v4
         with:
           name: ottoman-timeline-pro-mp4
           path: out/ottoman-timeline-pro.mp4
+          compression-level: 0
