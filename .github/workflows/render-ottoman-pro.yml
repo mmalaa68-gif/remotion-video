@@ -7,7 +7,8 @@ on:
       - "src/OttomanTimelinePro.tsx"
       - "src/ottoman-pro-entry.tsx"
       - "src/ottoman-pro-config.ts"
-      - "public/**"
+      - "public/ottoman-bg.jpg"
+      - "public/vo.wav"
       - ".github/workflows/render-ottoman-pro.yml"
 
 jobs:
