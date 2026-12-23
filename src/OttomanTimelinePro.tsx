@@ -214,59 +214,79 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
 
   const yearPop = spring({ frame, fps, config: { damping: 14, stiffness: 150, mass: 0.85 } });
   const titleP = interpolate(frame, [10, 42], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const cardP = interpolate(frame, [28, 66], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cardP = interpolate(frame, [26, 62], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const spinePct = ((index + 1) / total) * 100;
 
   return (
     <SceneFade durationInFrames={item.duration}>
-      <AbsoluteFill style={{ justifyContent: 'flex-start', paddingTop: 175, paddingInline: 68, direction: 'rtl' }}>
-        {/* عمود زمني رأسي */}
-        <div style={{ position: 'absolute', right: 48, top: 250, bottom: 520, width: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)' }}>
+      <AbsoluteFill
+        style={{
+          justifyContent: 'center',
+          paddingTop: 120,
+          paddingBottom: 170,
+          paddingInline: 70,
+          direction: 'rtl',
+        }}
+      >
+        {/* عمود زمني رأسي يمتد بطول الشاشة */}
+        <div
+          style={{
+            position: 'absolute',
+            right: 40,
+            top: 190,
+            bottom: 190,
+            width: 7,
+            borderRadius: 999,
+            backgroundColor: 'rgba(255,255,255,0.18)',
+          }}
+        >
           <div style={{ width: '100%', height: `${spinePct}%`, borderRadius: 999, backgroundColor: theme.accent }} />
           <div
             style={{
               position: 'absolute',
               top: `${spinePct}%`,
-              right: -9,
-              width: 24,
-              height: 24,
+              right: -10,
+              width: 26,
+              height: 26,
               borderRadius: '50%',
               backgroundColor: theme.light,
-              boxShadow: `0 0 22px ${theme.accent}`,
+              boxShadow: `0 0 24px ${theme.accent}`,
               transform: 'translateY(-50%)',
             }}
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, opacity: titleP }}>
+        {/* شارة المرحلة + العداد */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 34, opacity: titleP }}>
           <span
             style={{
               fontFamily: FONT_BODY,
-              fontSize: 30,
+              fontSize: 34,
               fontWeight: 700,
               color: theme.light,
-              backgroundColor: 'rgba(6,18,21,0.72)',
+              backgroundColor: 'rgba(6,18,21,0.82)',
               border: `2px solid ${theme.border}`,
-              padding: '10px 28px',
+              padding: '12px 32px',
               borderRadius: 999,
             }}
           >
             {theme.label}
           </span>
-          <span style={{ fontFamily: FONT_HEAD, fontSize: 28, fontWeight: 700, color: '#dce6e8', direction: 'ltr' }}>
+          <span style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, color: '#f6f2e9', direction: 'ltr' }}>
             {String(index + 1).padStart(2, '0')} / {total}
           </span>
         </div>
 
+        {/* السنة بحجم كبير */}
         <div
           style={{
             fontFamily: FONT_HEAD,
-            fontSize: item.year.length > 6 ? 92 : 126,
+            fontSize: item.year.length > 6 ? 100 : 142,
             fontWeight: 900,
             color: theme.light,
-            lineHeight: 1.15,
-            marginBottom: 14,
-            textShadow: '0 6px 26px rgba(0,0,0,0.7)',
+            lineHeight: 1.12,
+            marginBottom: 22,
+            textShadow: '0 8px 30px rgba(0,0,0,0.8)',
             transform: `scale(${interpolate(yearPop, [0, 1], [0.88, 1])})`,
             transformOrigin: 'right center',
           }}
@@ -274,50 +294,61 @@ const MilestoneSlide: React.FC<{ item: Milestone; index: number; total: number }
           {item.year}
         </div>
 
+        {/* العنوان الرئيسي */}
         <div
           style={{
             fontFamily: FONT_HEAD,
-            fontSize: 70,
+            fontSize: 78,
             fontWeight: 800,
             color: '#f6f2e9',
-            lineHeight: 1.3,
-            marginBottom: 34,
-            textShadow: '0 4px 20px rgba(0,0,0,0.72)',
+            lineHeight: 1.28,
+            marginBottom: 46,
+            textShadow: '0 6px 26px rgba(0,0,0,0.82)',
             opacity: titleP,
-            transform: `translateY(${interpolate(titleP, [0, 1], [24, 0])}px)`,
+            transform: `translateY(${interpolate(titleP, [0, 1], [26, 0])}px)`,
           }}
         >
           {item.title}
         </div>
 
+        {/* بطاقة الشرح الكبيرة تملأ الشاشة بوضوح مريح جداً للعين */}
         <div
           style={{
-            backgroundColor: theme.bg,
-            border: `2px solid ${theme.border}`,
-            borderRight: `12px solid ${theme.accent}`,
-            borderRadius: 32,
-            padding: '44px 40px',
+            backgroundColor: 'rgba(6, 18, 21, 0.72)',
+            border: `3px solid ${theme.border}`,
+            borderRight: `14px solid ${theme.accent}`,
+            borderRadius: 40,
+            padding: '58px 50px',
             backdropFilter: 'blur(8px)',
             opacity: cardP,
-            transform: `translateX(${interpolate(cardP, [0, 1], [36, 0])}px)`,
+            transform: `translateY(${interpolate(cardP, [0, 1], [36, 0])}px)`,
           }}
         >
           <div
             style={{
               display: 'inline-block',
               fontFamily: FONT_HEAD,
-              fontSize: 40,
+              fontSize: 44,
               fontWeight: 800,
               color: '#091a1f',
               backgroundColor: theme.light,
-              padding: '8px 26px',
-              borderRadius: 16,
-              marginBottom: 22,
+              padding: '12px 34px',
+              borderRadius: 20,
+              marginBottom: 34,
             }}
           >
             {item.highlight}
           </div>
-          <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 700, color: '#f6f2e9', lineHeight: 1.56 }}>
+          <div
+            style={{
+              fontFamily: FONT_BODY,
+              fontSize: 68,
+              fontWeight: 800,
+              color: '#f6f2e9',
+              lineHeight: 1.56,
+              textShadow: '0 3px 16px rgba(0,0,0,0.65)',
+            }}
+          >
             {item.desc}
           </div>
         </div>
