@@ -9,304 +9,456 @@ import {
   useVideoConfig,
 } from 'remotion';
 
-const EASE_SNAP = Easing.bezier(0.2, 1, 0.3, 1);
+const EASE_ED = Easing.bezier(0.16, 1, 0.3, 1);
 const FONT_HEAD = "'Alexandria', 'Noto Sans Arabic', system-ui, sans-serif";
 const FONT_BODY = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif";
 
 const C = {
-  slate: '#2b4157',
-  slateDeep: '#1d2d3d',
-  ink: '#0d141c',
-  white: '#f8fafc',
-  turq: '#34d4d0',
-  gold: '#f1c254',
-  crimson: '#d9534f',
-  emerald: '#2da882',
-  cream: '#f3e7ce',
+  paper: '#f4efe4',
+  paperDeep: '#e7dfd0',
+  ink: '#11161b',
+  muted: '#4d5861',
+  red: '#d1402e',
+  emerald: '#125648',
+  gold: '#c49533',
+  white: '#ffffff',
 };
 
 const CUT = 120; // 4 ثوانٍ لكل لقطة @ 30fps
-export const STICK_HISTORY_DURATION = CUT * 6; // 24 ثانية = 720 فريم
+export const STICK_HISTORY_DURATION = CUT * 6; // 24 ثانية
 
 const GoogleFonts: React.FC = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap');
   `}</style>
 );
 
-// شخصية هندسية بسيطة بأسلوب History Matters
-const StickFigure: React.FC<{
-  x: number;
-  y: number;
-  coat: string;
-  hat?: string;
-  hatColor?: string;
-  eyeShift?: number;
-  scale?: number;
-}> = ({ x, y, coat, hat = 'fez', hatColor = C.crimson, eyeShift = 0, scale = 1 }) => (
-  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    {/* الجسم */}
-    <rect x={-46} y={70} width={92} height={150} rx={22} fill={coat} stroke={C.ink} strokeWidth={8} />
-    {/* الرأس المستطيل المميز للأسلوب */}
-    <rect x={-44} y={-28} width={88} height={96} rx={18} fill={C.cream} stroke={C.ink} strokeWidth={8} />
-    {/* العينان */}
-    <circle cx={-16 + eyeShift} cy={14} r={7} fill={C.ink} />
-    <circle cx={16 + eyeShift} cy={14} r={7} fill={C.ink} />
-    {/* الفم البسيط */}
-    <line x1={-12} y1={42} x2={12} y2={42} stroke={C.ink} strokeWidth={6} strokeLinecap="round" />
-    {/* الطربوش / القبعة */}
-    {hat === 'fez' && (
-      <path d="M-32 -28 L-24 -72 L24 -72 L32 -28 Z" fill={hatColor} stroke={C.ink} strokeWidth={8} strokeLinejoin="round" />
-    )}
-    {hat === 'cap' && (
-      <path d="M-46 -26 Q0 -76 46 -26 Z" fill={hatColor} stroke={C.ink} strokeWidth={8} />
-    )}
-  </g>
-);
+// خلفية تحريرية بخطوط شبكة خفيفة (بدون فراغ ميت)
+const EditorialGrid: React.FC<{ dark?: boolean }> = ({ dark = false }) => {
+  const line = dark ? 'rgba(255,255,255,0.06)' : 'rgba(17,22,27,0.06)';
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: dark ? C.ink : C.paper,
+        backgroundImage: `linear-gradient(to right, ${line} 1px, transparent 1px), linear-gradient(to bottom, ${line} 1px, transparent 1px)`,
+        backgroundSize: '90px 90px',
+      }}
+    />
+  );
+};
 
-// عنوان علوي أبيض محدّد بحبر داكن (توقيع القالب)
-const QuestionTitle: React.FC<{ text: string; sub?: string; color?: string }> = ({
-  text,
-  sub,
-  color = C.white,
-}) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const pop = spring({ frame, fps, config: { damping: 14, stiffness: 200, mass: 0.65 } });
-
+// شريط علوي ثابت بأسلوب المجلات والوثائقيات
+const TopMeta: React.FC<{ step: string; dark?: boolean }> = ({ step, dark = false }) => {
+  const fg = dark ? '#cbd5e1' : C.muted;
+  const accent = dark ? C.gold : C.red;
   return (
     <div
       style={{
         position: 'absolute',
-        top: 150,
-        left: 60,
-        right: 60,
-        textAlign: 'center',
+        top: 68,
+        left: 72,
+        right: 72,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderBottom: `2px solid ${dark ? 'rgba(255,255,255,0.16)' : 'rgba(17,22,27,0.16)'}`,
+        paddingBottom: 20,
         direction: 'rtl',
-        transform: `scale(${interpolate(pop, [0, 1], [1.14, 1])})`,
+        fontFamily: FONT_HEAD,
+        fontSize: 28,
+        fontWeight: 700,
+        color: fg,
       }}
     >
-      <div
-        style={{
-          fontFamily: FONT_HEAD,
-          fontSize: 64,
-          fontWeight: 900,
-          color,
-          lineHeight: 1.32,
-          textShadow: `0 6px 0 ${C.ink}, 0 -3px 0 ${C.ink}, 4px 0 0 ${C.ink}, -4px 0 0 ${C.ink}`,
-        }}
-      >
-        {text}
-      </div>
-      {sub && (
-        <div
-          style={{
-            marginTop: 22,
-            display: 'inline-block',
-            fontFamily: FONT_BODY,
-            fontSize: 36,
-            fontWeight: 700,
-            color: C.ink,
-            backgroundColor: C.gold,
-            border: `5px solid ${C.ink}`,
-            borderRadius: 18,
-            padding: '10px 28px',
-          }}
-        >
-          {sub}
-        </div>
-      )}
+      <span>دولة الخلافة العثمانية · تاريخ ثالث ثانوي</span>
+      <span style={{ color: accent, direction: 'ltr' }}>{step} / 06</span>
     </div>
   );
 };
 
-// ============ CUT 1 (0–4s): HOOK ============
+const MaskLine: React.FC<{ children: React.ReactNode; delay?: number; duration?: number }> = ({
+  children,
+  delay = 0,
+  duration = 24,
+}) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [delay, delay + duration], [0, 1], {
+    easing: EASE_ED,
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  return (
+    <div style={{ clipPath: `inset(0% 0% 0% ${(1 - p) * 100}%)`, opacity: p > 0.01 ? 1 : 0 }}>
+      {children}
+    </div>
+  );
+};
+
+// ============ CUT 1: HOOK (625 years vs 4 years) ============
 const Cut1Hook: React.FC = () => {
   const frame = useCurrentFrame();
-  const crack = interpolate(frame, [45, 78], [0, 1], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const { fps } = useVideoConfig();
+  const bar625 = interpolate(frame, [8, 52], [0, 100], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const bar4 = interpolate(frame, [38, 72], [0, 100], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const numPop = spring({ frame, fps, config: { damping: 16, stiffness: 180, mass: 0.7 } });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.slate }}>
-      <QuestionTitle text="كيف سقطت خلافة عمرها 625 عاماً…" sub="في 4 سنوات فقط؟" color={C.turq} />
-      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
-        {/* عمود زمني يتشقق */}
-        <rect x={160} y={980} width={760} height={240} rx={28} fill={C.crimson} stroke={C.ink} strokeWidth={10} />
-        <text x={540} y={1085} textAnchor="middle" fill={C.white} fontSize={86} fontWeight={900} fontFamily={FONT_HEAD}>
-          1299 → 1924
-        </text>
-        <text x={540} y={1165} textAnchor="middle" fill={C.gold} fontSize={44} fontWeight={800} fontFamily={FONT_BODY}>
-          625 عاماً
-        </text>
-        {/* خط شرخ حاد */}
-        <path
-          d="M540 940 L515 1040 L565 1090 L520 1165 L548 1260"
-          fill="none"
-          stroke={C.ink}
-          strokeWidth={14}
-          strokeLinecap="round"
-          strokeDasharray={400}
-          strokeDashoffset={400 * (1 - crack)}
-        />
-        <StickFigure x={540} y={1450} coat={C.emerald} eyeShift={frame > 48 ? 6 : 0} scale={1.15} />
-      </svg>
+    <AbsoluteFill style={{ direction: 'rtl' }}>
+      <EditorialGrid />
+      <TopMeta step="01" />
+
+      <div style={{ position: 'absolute', top: 190, left: 72, right: 72, bottom: 120, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <MaskLine delay={4}>
+            <div style={{ display: 'inline-block', fontFamily: FONT_HEAD, fontSize: 30, fontWeight: 800, color: C.white, backgroundColor: C.red, padding: '10px 26px', borderRadius: 8, marginBottom: 34 }}>
+              ملخّص تحريري · 24 ثانية
+            </div>
+          </MaskLine>
+          <MaskLine delay={10} duration={28}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 78, fontWeight: 900, color: C.ink, lineHeight: 1.24 }}>
+              كيف سقطت خلافة
+              <br />
+              استمرت <span style={{ color: C.emerald }}>625 عاماً</span>
+              <br />
+              في <span style={{ color: C.red }}>4 سنوات</span> فقط؟
+            </div>
+          </MaskLine>
+        </div>
+
+        {/* مقارنة بصرية بمقياس زمني نظيف داخل HTML */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 36, backgroundColor: C.white, border: `3px solid ${C.ink}`, padding: '48px 44px', borderRadius: 20 }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, marginBottom: 16, color: C.ink }}>
+              <span>عمر الدولة العثمانية</span>
+              <span style={{ color: C.emerald }}>625 عاماً</span>
+            </div>
+            <div style={{ width: '100%', height: 54, backgroundColor: C.paperDeep, borderRadius: 10, overflow: 'hidden' }}>
+              <div style={{ width: `${bar625}%`, height: '100%', backgroundColor: C.emerald }} />
+            </div>
+            <div style={{ fontFamily: FONT_BODY, fontSize: 28, fontWeight: 600, color: C.muted, marginTop: 10, direction: 'ltr', textAlign: 'right' }}>
+              1299 — 1924
+            </div>
+          </div>
+
+          <div style={{ borderTop: '2px solid rgba(17,22,27,0.1)', paddingTop: 32 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, marginBottom: 16, color: C.ink }}>
+              <span>مرحلة السقوط الحاسم</span>
+              <span style={{ color: C.red }}>4 سنوات</span>
+            </div>
+            <div style={{ width: '100%', height: 54, backgroundColor: C.paperDeep, borderRadius: 10, overflow: 'hidden' }}>
+              <div style={{ width: `${bar4 * 0.16}%`, minWidth: frame > 42 ? 22 : 0, height: '100%', backgroundColor: C.red }} />
+            </div>
+            <div style={{ fontFamily: FONT_BODY, fontSize: 28, fontWeight: 600, color: C.muted, marginTop: 10, direction: 'ltr', textAlign: 'right' }}>
+              1920 — 1924
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: FONT_HEAD, fontSize: 30, fontWeight: 700, color: C.ink, transform: `scale(${interpolate(numPop, [0, 1], [0.96, 1])})` }}>
+          <span>التاريخ: ثالث ثانوي</span>
+          <span style={{ color: C.red }}>◄ 1920 — 1924</span>
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// ============ CUT 2 (4–8s): WWI & Central Powers ============
+// ============ CUT 2: WWI & Central Powers ============
 const Cut2WWI: React.FC = () => {
   const frame = useCurrentFrame();
-  const flash = frame > 40 && frame < 52 ? 0.25 : 0;
-  const slide = interpolate(frame, [0, 26], [-180, 0], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
+  const powers = [
+    { name: 'ألمانيا', role: 'دول الوسط', bg: C.white, fg: C.ink },
+    { name: 'النمسا', role: 'دول الوسط', bg: C.white, fg: C.ink },
+    { name: 'الدولة العثمانية', role: 'انضمت إلى المحور', bg: C.red, fg: C.white },
+  ];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.slateDeep }}>
-      <AbsoluteFill style={{ backgroundColor: C.turq, opacity: flash }} />
-      <QuestionTitle text="السبب الأول: الحرب العالمية الأولى" sub="الوقوف بجانب دول الوسط" />
-      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
-        {/* مثلث التحالف */}
-        <line x1={260} y1={1040} x2={820} y2={1040} stroke={C.turq} strokeWidth={10} />
-        <line x1={260} y1={1040} x2={540} y2={1390} stroke={C.turq} strokeWidth={10} />
-        <line x1={820} y1={1040} x2={540} y2={1390} stroke={C.turq} strokeWidth={10} />
+    <AbsoluteFill style={{ direction: 'rtl' }}>
+      <EditorialGrid dark />
+      <TopMeta step="02" dark />
 
-        {/* العقد الثلاث */}
-        <g transform={`translate(${slide}, 0)`}>
-          <rect x={120} y={960} width={280} height={120} rx={22} fill={C.white} stroke={C.ink} strokeWidth={8} />
-          <text x={260} y={1035} textAnchor="middle" fill={C.ink} fontSize={44} fontWeight={800} fontFamily={FONT_HEAD}>ألمانيا</text>
-        </g>
-        <g transform={`translate(${-slide}, 0)`}>
-          <rect x={680} y={960} width={280} height={120} rx={22} fill={C.white} stroke={C.ink} strokeWidth={8} />
-          <text x={820} y={1035} textAnchor="middle" fill={C.ink} fontSize={44} fontWeight={800} fontFamily={FONT_HEAD}>النمسا</text>
-        </g>
-        <rect x={350} y={1330} width={380} height={130} rx={22} fill={C.crimson} stroke={C.ink} strokeWidth={8} />
-        <text x={540} y={1410} textAnchor="middle" fill={C.white} fontSize={44} fontWeight={800} fontFamily={FONT_HEAD}>الدولة العثمانية</text>
+      <div style={{ position: 'absolute', top: 190, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <MaskLine delay={4}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, color: C.gold, marginBottom: 18 }}>
+              السبب الأول · 1914–1918م
+            </div>
+          </MaskLine>
+          <MaskLine delay={10} duration={28}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 76, fontWeight: 900, color: C.white, lineHeight: 1.28 }}>
+              دخول الحرب العالمية الأولى
+              <br />
+              بجانب <span style={{ color: C.red }}>دول الوسط</span>
+            </div>
+          </MaskLine>
+        </div>
 
-        {/* صاعقة تركوازية */}
-        <path
-          d="M575 740 L490 910 L560 910 L470 1120"
-          fill="none"
-          stroke={C.turq}
-          strokeWidth={18}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </svg>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+          {powers.map((pw, idx) => {
+            const p = interpolate(frame, [16 + idx * 14, 42 + idx * 14], [0, 1], {
+              easing: EASE_ED,
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            });
+            return (
+              <div
+                key={pw.name}
+                style={{
+                  backgroundColor: pw.bg,
+                  color: pw.fg,
+                  borderRadius: 20,
+                  padding: '38px 42px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  border: `3px solid ${pw.bg === C.red ? C.gold : 'rgba(255,255,255,0.2)'}`,
+                  opacity: p,
+                  transform: `translateX(${interpolate(p, [0, 1], [60, 0])}px)`,
+                }}
+              >
+                <span style={{ fontFamily: FONT_HEAD, fontSize: 52, fontWeight: 900 }}>{pw.name}</span>
+                <span style={{ fontFamily: FONT_BODY, fontSize: 32, fontWeight: 700, opacity: 0.85 }}>{pw.role}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <MaskLine delay={56}>
+          <div style={{ backgroundColor: 'rgba(209,64,46,0.2)', borderRight: `10px solid ${C.red}`, padding: '30px 36px', borderRadius: 16 }}>
+            <div style={{ fontFamily: FONT_BODY, fontSize: 40, fontWeight: 700, color: C.white, lineHeight: 1.5 }}>
+              النتيجة: هزيمة دول الوسط فتحت الباب أمام الحلفاء للعمل على إنهاء دولة الخلافة على مرحلتين.
+            </div>
+          </div>
+        </MaskLine>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// ============ CUT 3 (8–12s): Treaty of Sèvres ============
+// ============ CUT 3: Treaty of Sèvres (August 1920) ============
 const Cut3Sevres: React.FC = () => {
   const frame = useCurrentFrame();
-  const split = interpolate(frame, [20, 62], [0, 72], { easing: EASE_SNAP, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const split = interpolate(frame, [16, 56], [0, 20], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cards = [
+    { title: 'أدرنة وأزمير', desc: 'إعطاؤهما لليونان وتقسيم الباقي مناطق نفوذ', bg: C.red, fg: C.white },
+    { title: 'مضيق البسفور والدردنيل', desc: 'إشراف دول الحلفاء ونزع السلاح منهما', bg: C.ink, fg: C.white },
+    { title: 'البلاد العربية', desc: 'استقلال الحجاز ودعم الحماية البريطانية على مصر', bg: C.gold, fg: C.ink },
+    { title: 'الهدف الحقيقي', desc: 'المرحلة الأولى لتمزيق دولة الخلافة العثمانية', bg: C.emerald, fg: C.white },
+  ];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.slate }}>
-      <QuestionTitle text="أغسطس 1920م: معاهدة سيفرز" sub="تمزيق الدولة ونزع سلاح المضائق" />
-      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
-        {/* ألواح تنقسم وتبتعد */}
-        <rect x={160 - split} y={940} width={370} height={320} rx={24} fill={C.crimson} stroke={C.ink} strokeWidth={9} />
-        <rect x={550 + split} y={940} width={370} height={320} rx={24} fill={C.gold} stroke={C.ink} strokeWidth={9} />
-        <rect x={160 - split * 0.6} y={1290 + split * 0.4} width={370} height={240} rx={24} fill={C.turq} stroke={C.ink} strokeWidth={9} />
-        <rect x={550 + split * 0.6} y={1290 + split * 0.4} width={370} height={240} rx={24} fill={C.emerald} stroke={C.ink} strokeWidth={9} />
+    <AbsoluteFill style={{ direction: 'rtl' }}>
+      <EditorialGrid />
+      <TopMeta step="03" />
 
-        <text x={345 - split} y={1115} textAnchor="middle" fill={C.white} fontSize={46} fontWeight={900} fontFamily={FONT_HEAD}>مناطق نفوذ</text>
-        <text x={735 + split} y={1115} textAnchor="middle" fill={C.ink} fontSize={46} fontWeight={900} fontFamily={FONT_HEAD}>أدرنة وأزمير</text>
-        <text x={345 - split * 0.6} y={1425 + split * 0.4} textAnchor="middle" fill={C.ink} fontSize={42} fontWeight={900} fontFamily={FONT_HEAD}>المضائق</text>
-        <text x={735 + split * 0.6} y={1425 + split * 0.4} textAnchor="middle" fill={C.white} fontSize={42} fontWeight={900} fontFamily={FONT_HEAD}>البلاد العربية</text>
-      </svg>
+      <div style={{ position: 'absolute', top: 190, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <MaskLine delay={4}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, color: C.red, marginBottom: 14 }}>
+              المرحلة الأولى · أغسطس 1920م
+            </div>
+          </MaskLine>
+          <MaskLine delay={10} duration={28}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 82, fontWeight: 900, color: C.ink, lineHeight: 1.2 }}>
+              معاهدة سيفرز
+            </div>
+          </MaskLine>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 + split * 0.7 }}>
+          {cards.map((card, i) => {
+            const p = interpolate(frame, [14 + i * 10, 38 + i * 10], [0, 1], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+            return (
+              <div
+                key={card.title}
+                style={{
+                  backgroundColor: card.bg,
+                  color: card.fg,
+                  borderRadius: 22,
+                  padding: '44px 32px',
+                  minHeight: 330,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  opacity: p,
+                  transform: `translateY(${interpolate(p, [0, 1], [28, 0])}px)`,
+                }}
+              >
+                <div style={{ fontFamily: FONT_HEAD, fontSize: 38, fontWeight: 900, lineHeight: 1.3 }}>{card.title}</div>
+                <div style={{ fontFamily: FONT_BODY, fontSize: 31, fontWeight: 600, lineHeight: 1.55, opacity: 0.94 }}>{card.desc}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ fontFamily: FONT_BODY, fontSize: 32, fontWeight: 700, color: C.muted, textAlign: 'center' }}>
+          عُقدت في فرنسا بعد هزيمة تركيا في الحرب العالمية الأولى
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// ============ CUT 4 (12–16s): Rise of Ataturk ============
+// ============ CUT 4: Rise of Mustafa Kemal Ataturk ============
 const Cut4Ataturk: React.FC = () => {
   const frame = useCurrentFrame();
-  const enter = interpolate(frame, [0, 32], [-220, 0], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
-  const wave = Math.sin(frame * 0.25) * 14;
+  const barP = interpolate(frame, [16, 62], [0, 100], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+  const steps = [
+    { year: '1881م', text: 'وُلد مصطفى كمال أتاتورك في سالونيك' },
+    { year: '1908–1909م', text: 'انقلاب الاتحاد والترقي وعزل عبد الحميد الثاني' },
+    { year: '1920–1923م', text: 'حروبه ضد اليونان وبروزه بديلاً سياسياً' },
+  ];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.slateDeep }}>
-      <QuestionTitle text="صعود مصطفى كمال أتاتورك" sub="بعد حروبه ضد اليونان" color={C.gold} />
-      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
-        {/* علم متموج بسيط */}
-        <line x1={300 + enter} y1={940} x2={300 + enter} y2={1560} stroke={C.white} strokeWidth={12} strokeLinecap="round" />
-        <path
-          d={`M${300 + enter} 960 Q${440 + enter} ${940 + wave} ${580 + enter} 960 L${580 + enter} 1120 Q${440 + enter} ${1100 + wave} ${300 + enter} 1120 Z`}
-          fill={C.crimson}
-          stroke={C.ink}
-          strokeWidth={8}
-        />
-        <circle cx={420 + enter} cy={1040 + wave * 0.35} r={34} fill={C.white} />
-        <circle cx={434 + enter} cy={1040 + wave * 0.35} r={27} fill={C.crimson} />
+    <AbsoluteFill style={{ direction: 'rtl' }}>
+      <EditorialGrid dark />
+      <TopMeta step="04" dark />
 
-        {/* الشخصية */}
-        <g transform={`translate(${enter}, 0)`}>
-          <StickFigure x={640} y={1320} coat="#374151" hat="cap" hatColor="#1f2937" eyeShift={-5} scale={1.25} />
-        </g>
-      </svg>
+      <div style={{ position: 'absolute', top: 190, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <MaskLine delay={4}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, color: C.gold, marginBottom: 14 }}>
+              نقطة التحوّل
+            </div>
+          </MaskLine>
+          <MaskLine delay={10} duration={28}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 78, fontWeight: 900, color: C.white, lineHeight: 1.24 }}>
+              صعود <span style={{ color: C.gold }}>مصطفى كمال</span>
+              <br />
+              أتاتورك
+            </div>
+          </MaskLine>
+        </div>
+
+        <div style={{ position: 'relative', paddingRight: 44, display: 'flex', flexDirection: 'column', gap: 42 }}>
+          <div style={{ position: 'absolute', right: 0, top: 8, width: 6, height: `${barP}%`, backgroundColor: C.gold, borderRadius: 999 }} />
+          {steps.map((st, idx) => {
+            const p = interpolate(frame, [16 + idx * 16, 42 + idx * 16], [0, 1], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+            return (
+              <div key={st.year} style={{ opacity: p, transform: `translateX(${interpolate(p, [0, 1], [36, 0])}px)` }}>
+                <div style={{ fontFamily: FONT_HEAD, fontSize: 44, fontWeight: 900, color: C.gold, marginBottom: 10 }}>{st.year}</div>
+                <div style={{ fontFamily: FONT_BODY, fontSize: 42, fontWeight: 700, color: C.white, lineHeight: 1.48 }}>{st.text}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ backgroundColor: C.emerald, borderRadius: 18, padding: '30px 36px', fontFamily: FONT_BODY, fontSize: 36, fontWeight: 700, color: C.white }}>
+          أصبحت الساحة مهيأة لعقد معاهدة بديلة لسيفرز تُرفع فيها مكانته.
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// ============ CUT 5 (16–20s): Treaty of Lausanne 1923 ============
+// ============ CUT 5: Treaty of Lausanne (1923) ============
 const Cut5Lausanne: React.FC = () => {
   const frame = useCurrentFrame();
-  const stamp = spring({ frame: Math.max(0, frame - 26), fps: 30, config: { damping: 12, stiffness: 220, mass: 0.6 } });
+  const rows = [
+    { label: 'الأراضي التركية', sevres: 'تقسيم ومنح أدرنة وأزمير', lausanne: 'الاحتفاظ بالأناضول وأزمير' },
+    { label: 'المضايق البحرية', sevres: 'إشراف دولي ونزع سلاح', lausanne: 'حيدة المضايق وحرية المرور' },
+    { label: 'البلاد العربية', sevres: 'استقلال الحجاز ومصر', lausanne: 'تنازل عن الشام والعراق ومصر والسودان' },
+  ];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.slate }}>
-      <QuestionTitle text="1923م: معاهدة لوزان" sub="بديلة لسيفرز وتنازل عن البلاد العربية" />
-      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
-        {/* دبلوماسيان على طاولة المفاوضات */}
-        <StickFigure x={290} y={1180} coat="#1f3b4d" hat="cap" hatColor={C.ink} eyeShift={6} />
-        <StickFigure x={790} y={1180} coat={C.emerald} hat="fez" hatColor={C.crimson} eyeShift={-6} />
-        {/* الطاولة */}
-        <rect x={160} y={1360} width={760} height={54} rx={16} fill={C.gold} stroke={C.ink} strokeWidth={9} />
-        {/* وثيقة المعاهدة */}
-        <rect x={420} y={1290} width={240} height={100} rx={12} fill={C.white} stroke={C.ink} strokeWidth={7} />
-        {/* ختم لوزان */}
-        <g transform={`translate(540, 1020) scale(${stamp})`}>
-          <circle cx={0} cy={0} r={112} fill={C.emerald} stroke={C.ink} strokeWidth={10} />
-          <text x={0} y={-8} textAnchor="middle" fill={C.white} fontSize={44} fontWeight={900} fontFamily={FONT_HEAD}>لوزان</text>
-          <text x={0} y={48} textAnchor="middle" fill={C.gold} fontSize={38} fontWeight={800} fontFamily={FONT_HEAD}>1923م</text>
-        </g>
-      </svg>
+    <AbsoluteFill style={{ direction: 'rtl' }}>
+      <EditorialGrid />
+      <TopMeta step="05" />
+
+      <div style={{ position: 'absolute', top: 190, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <MaskLine delay={4}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 800, color: C.emerald, marginBottom: 14 }}>
+              المعاهدة البديلة · 1923م
+            </div>
+          </MaskLine>
+          <MaskLine delay={10} duration={28}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 80, fontWeight: 900, color: C.ink, lineHeight: 1.2 }}>
+              معاهدة لوزان
+            </div>
+          </MaskLine>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+          {rows.map((r, i) => {
+            const p = interpolate(frame, [14 + i * 14, 38 + i * 14], [0, 1], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+            return (
+              <div key={r.label} style={{ backgroundColor: C.white, border: `3px solid ${C.ink}`, borderRadius: 20, padding: '30px 34px', opacity: p, transform: `translateY(${interpolate(p, [0, 1], [24, 0])}px)` }}>
+                <div style={{ fontFamily: FONT_HEAD, fontSize: 34, fontWeight: 900, color: C.ink, marginBottom: 18 }}>{r.label}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
+                  <div style={{ backgroundColor: 'rgba(209,64,46,0.12)', padding: '16px 20px', borderRadius: 12, fontFamily: FONT_BODY, fontSize: 28, fontWeight: 700, color: '#8f2216' }}>
+                    سيفرز: {r.sevres}
+                  </div>
+                  <div style={{ backgroundColor: 'rgba(18,86,72,0.12)', padding: '16px 20px', borderRadius: 12, fontFamily: FONT_BODY, fontSize: 28, fontWeight: 700, color: C.emerald }}>
+                    لوزان: {r.lausanne}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ fontFamily: FONT_BODY, fontSize: 30, fontWeight: 700, color: C.muted, textAlign: 'center' }}>
+          التمهيد المباشر لإلغاء الخلافة في العام التالي
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// ============ CUT 6 (20–24s): End of Caliphate 1924 ============
+// ============ CUT 6: Abolition of the Caliphate (3 March 1924) ============
 const Cut6End: React.FC = () => {
   const frame = useCurrentFrame();
-  const barW = interpolate(frame, [0, 35], [0, 740], { easing: EASE_SNAP, extrapolateRight: 'clamp' });
+  const lineW = interpolate(frame, [10, 44], [0, 100], { easing: EASE_ED, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.ink, justifyContent: 'center', alignItems: 'center', direction: 'rtl', paddingInline: 72, textAlign: 'center' }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 120, fontWeight: 900, color: C.turq, lineHeight: 1.1 }}>
-        3 مارس 1924م
-      </div>
-      <div style={{ width: barW, height: 10, backgroundColor: C.gold, borderRadius: 999, margin: '34px 0' }} />
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 64, fontWeight: 900, color: C.white, lineHeight: 1.38 }}>
-        إلغاء الخلافة الإسلامية رسمياً
-      </div>
-      <div style={{ fontFamily: FONT_BODY, fontSize: 38, fontWeight: 700, color: C.gold, marginTop: 22 }}>
-        ثم قانون الدولة اللا دينية (1928م)
-      </div>
-      <div
-        style={{
-          marginTop: 68,
-          fontFamily: FONT_HEAD,
-          fontSize: 30,
-          fontWeight: 700,
-          color: C.white,
-          border: `3px solid ${C.turq}`,
-          borderRadius: 999,
-          padding: '16px 36px',
-          direction: 'ltr',
-        }}
-      >
-        mmalaa68-gif.github.io/ottoman-review
+    <AbsoluteFill style={{ direction: 'rtl' }}>
+      <EditorialGrid dark />
+      <TopMeta step="06" dark />
+
+      <div style={{ position: 'absolute', top: 200, left: 72, right: 72, bottom: 130, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+        <MaskLine delay={4}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 36, fontWeight: 700, color: C.red, marginBottom: 22 }}>
+            نهاية دولة الخلافة العثمانية
+          </div>
+        </MaskLine>
+        <MaskLine delay={10} duration={28}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 108, fontWeight: 900, color: C.gold, lineHeight: 1.15 }}>
+            3 مارس 1924م
+          </div>
+        </MaskLine>
+
+        <div style={{ width: `${lineW}%`, maxWidth: 680, height: 6, backgroundColor: C.red, margin: '44px 0' }} />
+
+        <MaskLine delay={22} duration={28}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 64, fontWeight: 900, color: C.white, lineHeight: 1.38 }}>
+            إلغاء الخلافة الإسلامية رسمياً
+          </div>
+        </MaskLine>
+        <MaskLine delay={34} duration={28}>
+          <div style={{ fontFamily: FONT_BODY, fontSize: 40, fontWeight: 600, color: '#cbd5e1', marginTop: 26 }}>
+            ثم قانون الدولة اللا دينية (1928م)
+          </div>
+        </MaskLine>
+
+        <MaskLine delay={48}>
+          <div
+            style={{
+              marginTop: 90,
+              fontFamily: FONT_HEAD,
+              fontSize: 32,
+              fontWeight: 700,
+              color: C.ink,
+              backgroundColor: C.gold,
+              borderRadius: 14,
+              padding: '22px 42px',
+              direction: 'ltr',
+            }}
+          >
+            mmalaa68-gif.github.io/ottoman-review
+          </div>
+        </MaskLine>
       </div>
     </AbsoluteFill>
   );
