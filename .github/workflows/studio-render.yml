@@ -7,8 +7,9 @@ on:
         description: "اختر الفيديو المطلوب"
         required: true
         type: choice
-        default: "lesson7-reform"
+        default: "ottoman-true-false"
         options:
+          - ottoman-true-false
           - lesson7-reform
           - ottoman-timeline-pro
           - ottoman-challenge
@@ -67,6 +68,7 @@ jobs:
         id: target
         run: |
           case "${{ inputs.video }}" in
+            ottoman-true-false)       ENTRY="src/ottoman-tf-entry.tsx";       COMP="OttomanTrueFalse" ;;
             lesson7-reform)           ENTRY="src/lesson7-reform-entry.tsx";   COMP="Lesson7Reform" ;;
             ottoman-timeline-pro)     ENTRY="src/ottoman-pro-entry.tsx";      COMP="OttomanTimelinePro" ;;
             ottoman-challenge)        ENTRY="src/ottoman-challenge-entry.tsx";COMP="OttomanChallenge" ;;
@@ -94,7 +96,7 @@ jobs:
         run: |
           mkdir -p out
           npx remotion render "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" out/raw.mp4 --codec=h264
-          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -c:a aac -b:a 128k "out/${{ inputs.video }}.mp4"
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 128k "out/${{ inputs.video }}.mp4"
           rm -f out/raw.mp4
           ls -lh out/
 
