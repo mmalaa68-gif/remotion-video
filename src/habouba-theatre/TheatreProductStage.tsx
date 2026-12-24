@@ -45,7 +45,22 @@ export const TheatreProductStage: React.FC = () => {
 
   // Bind deterministic @theatre/core project & sheet (Apache-2.0 only, no AGPL Studio)
   const theatreSheet = useMemo(() => {
-    const project = getProject("BinHaboubaPremiumStage");
+    const THEATRE_STATE = {
+      sheetsById: {
+        ProductRig: {
+          staticOverrides: { byObject: {} },
+          sequence: {
+            subUnitsPerUnit: 30,
+            length: 8,
+            type: "PositionalSequence",
+            tracksByObject: {},
+          },
+        },
+      },
+      definitionVersion: "0.4.0",
+      revisionHistory: ["habouba-premium-v1"],
+    };
+    const project = getProject("BinHaboubaPremiumStage", { state: THEATRE_STATE });
     const sheet = project.sheet("ProductRig");
     sheet.object("CameraRig", {
       x: types.number(0),
