@@ -1,0 +1,41 @@
+name: Render Ottoman Masterclass
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Build procedural historical soundtrack
+        run: python3 scripts/build_ottoman_audio.py
+      - name: Render Ottoman Masterclass (1080x1920 @ 30fps)
+        run: |
+          mkdir -p out/qa-ottoman
+          npx remotion render src/ottoman-masterclass-index.tsx OttomanMasterclass out/ottoman-masterclass.mp4 --concurrency=2
+      - name: Remotion QA Check & Keyframe Extraction
+        run: |
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of json out/ottoman-masterclass.mp4 > out/qa-ottoman/ffprobe.json
+          cat out/qa-ottoman/ffprobe.json
+          for t in 3 12 24 36 48 60 72 84; do
+            ffmpeg -y -ss $t -i out/ottoman-masterclass.mp4 -frames:v 1 "out/qa-ottoman/frame_${t}s.png"
+          done
+      - name: Upload Video & QA Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ottoman-masterclass-output
+          path: |
+            out/ottoman-masterclass.mp4
+            out/qa-ottoman/
