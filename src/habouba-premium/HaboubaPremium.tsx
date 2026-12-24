@@ -17,7 +17,7 @@ import { loadFont as loadAmiri } from "@remotion/google-fonts/Amiri";
 import { CupSteamCanvas } from "../habouba-v4/CupSteamCanvas";
 
 const { fontFamily: cairo } = loadCairo("normal", {
-  weights: ["400", "600", "700", "900"],
+  weights: ["400", "600", "700", "800", "900"],
   subsets: ["arabic", "latin"],
 });
 const { fontFamily: amiri } = loadAmiri("normal", {
@@ -25,7 +25,7 @@ const { fontFamily: amiri } = loadAmiri("normal", {
   subsets: ["arabic", "latin"],
 });
 
-export const PREMIUM_DURATION = 660; // 22.0s @ 30fps
+export const PREMIUM_DURATION = 678; // 22.6s @ 30fps
 
 const C = {
   espresso: "#180C06",
@@ -43,27 +43,29 @@ const goldText: React.CSSProperties = {
   color: C.cream,
 };
 
-// Off-axis refined editorial micro-label (NOT a giant bottom flyer block)
-const MicroCue: React.FC<{
+const strongShadow = "0 6px 26px rgba(10,4,1,0.95), 0 2px 10px rgba(0,0,0,0.9)";
+
+const BigCoffeeLine: React.FC<{
   text: string;
-  align: "right" | "left";
+  size: number;
+  align: "right" | "left" | "center";
   top?: number;
   bottom?: number;
   delay?: number;
   dur: number;
-}> = ({ text, align, top, bottom, delay = 8, dur }) => {
+}> = ({ text, size, align, top, bottom, delay = 6, dur }) => {
   const frame = useCurrentFrame();
-  const inO = interpolate(frame, [delay, delay + 16], [0, 1], {
+  const inO = interpolate(frame, [delay, delay + 14], [0, 1], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const outO = interpolate(frame, [dur - 12, dur], [1, 0], {
+  const outO = interpolate(frame, [dur - 11, dur], [1, 0], {
     easing: Easing.in(Easing.cubic),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const shift = interpolate(frame, [delay, delay + 18], [align === "right" ? 26 : -26, 0], {
+  const shift = interpolate(frame, [delay, delay + 16], [28, 0], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -75,31 +77,22 @@ const MicroCue: React.FC<{
         position: "absolute",
         top,
         bottom,
-        right: align === "right" ? 68 : undefined,
-        left: align === "left" ? 68 : undefined,
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
+        left: 44,
+        right: 44,
+        textAlign: align,
         direction: "rtl",
         opacity: Math.min(inO, outO),
-        transform: `translateX(${shift}px)`,
+        transform: `translateY(${shift}px)`,
       }}
     >
-      <div
-        style={{
-          width: 34,
-          height: 1.5,
-          background: C.copper,
-          boxShadow: "0 2px 8px rgba(0,0,0,0.6)",
-        }}
-      />
       <span
         style={{
           fontFamily: amiri,
-          fontSize: 42,
+          fontSize: size,
           fontWeight: 700,
+          lineHeight: 1.18,
           color: C.latte,
-          textShadow: "0 6px 20px rgba(14,6,2,0.88)",
+          textShadow: strongShadow,
         }}
       >
         {text}
@@ -136,7 +129,6 @@ const Shot1CurtainHero: React.FC = () => {
           filter: "brightness(1.03) contrast(1.08) saturate(1.12)",
         }}
       />
-      {/* Delicate metallic foil sheen across packaging */}
       <AbsoluteFill style={{ mixBlendMode: "screen", opacity: 0.2, pointerEvents: "none" }}>
         <div
           style={{
@@ -151,14 +143,13 @@ const Shot1CurtainHero: React.FC = () => {
           }}
         />
       </AbsoluteFill>
-      {/* Opening cinema matte curtains */}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: barH, background: C.espresso }} />
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: barH, background: C.espresso }} />
     </AbsoluteFill>
   );
 };
 
-// 2) HARD-CUT LIVE FOOTAGE — Energetic clip_01 with quiet off-axis cue (2.6s - 4.7s)
+// 2) HARD-CUT LIVE FOOTAGE — BIG 78px coffee hook (2.6s - 4.7s)
 const Shot2LiveCut: React.FC = () => {
   const frame = useCurrentFrame();
   const scale = interpolate(frame, [0, 63], [1.02, 1.08], {
@@ -175,10 +166,10 @@ const Shot2LiveCut: React.FC = () => {
           height: "100%",
           objectFit: "cover",
           transform: `scale(${scale})`,
-          filter: "brightness(1.04) contrast(1.09) saturate(1.12)",
+          filter: "brightness(1.03) contrast(1.09) saturate(1.12)",
         }}
       />
-      <MicroCue text="تحميص طازج" align="right" top={190} dur={63} delay={6} />
+      <BigCoffeeLine text="رائحة تصنع صباحك" size={78} align="right" top={185} dur={63} delay={5} />
     </AbsoluteFill>
   );
 };
@@ -215,7 +206,7 @@ const Shot3PunchA: React.FC = () => {
   );
 };
 
-// 4) UPWARD PUSH MATCH-CUT — wa_03 with crisp off-axis label (6.2s - 7.8s)
+// 4) UPWARD PUSH MATCH-CUT — wa_03 with BIG 76px line (6.2s - 7.8s)
 const Shot4PunchB: React.FC = () => {
   const frame = useCurrentFrame();
   const slideY = interpolate(frame, [0, 12], [90, 0], {
@@ -243,12 +234,12 @@ const Shot4PunchB: React.FC = () => {
           filter: "brightness(1.03) contrast(1.09) saturate(1.14)",
         }}
       />
-      <MicroCue text="تغليف يحفظ العبق" align="left" bottom={275} dur={48} delay={6} />
+      <BigCoffeeLine text="نكهة تبقى في الذاكرة" size={76} align="center" bottom={255} dur={48} delay={5} />
     </AbsoluteFill>
   );
 };
 
-// 5) THE HERO BREATH — wa_04 cup + realistic GLSL steam rising cleanly (7.8s - 11.4s)
+// 5) THE HERO BREATH — wa_04 cup + GLSL steam + BIG 84px line (7.8s - 11.4s)
 const Shot5CupBreath: React.FC = () => {
   const frame = useCurrentFrame();
   const inO = interpolate(frame, [0, 12], [0, 1], {
@@ -270,13 +261,13 @@ const Shot5CupBreath: React.FC = () => {
           filter: "brightness(1.02) contrast(1.08) saturate(1.14)",
         }}
       />
-      <CupSteamCanvas centerX={0.5} baseY={0.33} spread={0.13} intensity={0.76} />
-      <MicroCue text="دفء الفنجان" align="right" top={215} dur={108} delay={14} />
+      <CupSteamCanvas centerX={0.5} baseY={0.33} spread={0.13} intensity={0.78} />
+      <BigCoffeeLine text="دفءٌ يسكن كل فنجان" size={84} align="center" top={195} dur={108} delay={10} />
     </AbsoluteFill>
   );
 };
 
-// 6) ARCHITECTURAL VERTICAL WIPE — wa_01_sq shop interior glide (11.4s - 14.0s)
+// 6) ARCHITECTURAL VERTICAL WIPE — wa_01_sq shop interior + BIG 74px line (11.4s - 14.0s)
 const Shot6RoasteryGlide: React.FC = () => {
   const frame = useCurrentFrame();
   const clipLeft = interpolate(frame, [0, 14], [100, 0], {
@@ -304,12 +295,12 @@ const Shot6RoasteryGlide: React.FC = () => {
           filter: "brightness(1.02) contrast(1.07) saturate(1.1)",
         }}
       />
-      <MicroCue text="أصالة المكان" align="right" bottom={265} dur={78} delay={10} />
+      <BigCoffeeLine text="أصالة القهوة.. وحفاوة المكان" size={74} align="center" bottom={250} dur={78} delay={8} />
     </AbsoluteFill>
   );
 };
 
-// 7) LOCATION FOOTAGE — clip_02.mp4 clean & luminous + floating address (14.0s - 17.6s)
+// 7) LOCATION FOOTAGE — clip_02.mp4 + BOLD address (14.0s - 17.6s)
 const Shot7LocationClear: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -336,20 +327,19 @@ const Shot7LocationClear: React.FC = () => {
           filter: "brightness(1.02) contrast(1.07) saturate(1.08)",
         }}
       />
-      {/* Gentle bottom fade only for crisp address legibility */}
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(180deg, transparent 58%, rgba(24,12,6,0.72) 86%, rgba(24,12,6,0.88) 100%)",
+            "linear-gradient(180deg, transparent 54%, rgba(24,12,6,0.74) 84%, rgba(24,12,6,0.92) 100%)",
           pointerEvents: "none",
         }}
       />
       <div
         style={{
           position: "absolute",
-          left: 60,
-          right: 60,
-          bottom: 245,
+          left: 40,
+          right: 40,
+          bottom: 240,
           textAlign: "center",
           direction: "rtl",
           opacity: p,
@@ -359,23 +349,23 @@ const Shot7LocationClear: React.FC = () => {
         <div
           style={{
             fontFamily: cairo,
-            fontSize: 22,
+            fontSize: 38,
             fontWeight: 700,
             color: C.copper,
-            letterSpacing: 1,
-            marginBottom: 8,
-            textShadow: "0 4px 12px rgba(0,0,0,0.8)",
+            marginBottom: 10,
+            textShadow: strongShadow,
           }}
         >
-          تفضلوا بزيارتنا
+          زورونا الآن
         </div>
         <div
           style={{
             fontFamily: cairo,
-            fontSize: 38,
-            fontWeight: 800,
+            fontSize: 56,
+            fontWeight: 900,
+            lineHeight: 1.25,
             color: C.latte,
-            textShadow: "0 6px 22px rgba(0,0,0,0.92)",
+            textShadow: strongShadow,
           }}
         >
           شرق محطة وقود ماثيو – شمبات
@@ -385,7 +375,7 @@ const Shot7LocationClear: React.FC = () => {
   );
 };
 
-// 8) SIGNATURE LUXURY END-CARD — Dedicated velvet espresso canvas (17.6s - 22.0s)
+// 8) SIGNATURE LUXURY END-CARD — HUGE 102px brand + readable spaced phones (17.6s - 22.6s)
 const Shot8SignatureEndCard: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -393,17 +383,17 @@ const Shot8SignatureEndCard: React.FC = () => {
     easing: Easing.out(Easing.cubic),
     extrapolateRight: "clamp",
   });
-  const outO = interpolate(frame, [114, 132], [1, 0], {
+  const outO = interpolate(frame, [132, 150], [1, 0], {
     easing: Easing.in(Easing.cubic),
     extrapolateLeft: "clamp",
   });
   const titleP = spring({ frame: frame - 8, fps, config: { damping: 20, stiffness: 80 } });
-  const ruleP = interpolate(frame, [16, 48], [0, 1], {
+  const ruleP = interpolate(frame, [14, 46], [0, 1], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const contactO = interpolate(frame, [26, 46], [0, 1], {
+  const contactO = interpolate(frame, [24, 44], [0, 1], {
     easing: Easing.out(Easing.cubic),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -418,14 +408,13 @@ const Shot8SignatureEndCard: React.FC = () => {
         alignItems: "center",
       }}
     >
-      {/* Subtle warm halo behind the wordmark */}
       <div
         style={{
           position: "absolute",
-          width: 720,
-          height: 720,
+          width: 780,
+          height: 780,
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(212,136,78,0.18) 0%, transparent 66%)",
+          background: "radial-gradient(circle, rgba(212,136,78,0.2) 0%, transparent 66%)",
         }}
       />
 
@@ -433,26 +422,25 @@ const Shot8SignatureEndCard: React.FC = () => {
         style={{
           textAlign: "center",
           direction: "rtl",
-          padding: "0 64px",
+          padding: "0 36px",
           opacity: titleP,
           transform: `translateY(${(1 - titleP) * 26}px)`,
         }}
       >
-        {/* Minimal Sudanese pouch-inspired 3-diamond crest */}
-        <svg width={88} height={22} viewBox="0 0 88 22" style={{ marginBottom: 22 }}>
-          <polygon points="22,4 29,11 22,18 15,11" fill="none" stroke={C.copper} strokeWidth={1.5} />
+        <svg width={96} height={24} viewBox="0 0 88 22" style={{ marginBottom: 24 }}>
+          <polygon points="22,4 29,11 22,18 15,11" fill="none" stroke={C.copper} strokeWidth={1.6} />
           <polygon points="44,2 53,11 44,20 35,11" fill={C.cream} />
-          <polygon points="66,4 73,11 66,18 59,11" fill="none" stroke={C.copper} strokeWidth={1.5} />
+          <polygon points="66,4 73,11 66,18 59,11" fill="none" stroke={C.copper} strokeWidth={1.6} />
         </svg>
 
         <div
           style={{
             ...goldText,
             fontFamily: cairo,
-            fontSize: 74,
+            fontSize: 102,
             fontWeight: 900,
-            lineHeight: 1.16,
-            filter: "drop-shadow(0 14px 36px rgba(0,0,0,0.65))",
+            lineHeight: 1.14,
+            filter: "drop-shadow(0 14px 36px rgba(0,0,0,0.72))",
           }}
         >
           محمصة بن حبوبة
@@ -461,11 +449,11 @@ const Shot8SignatureEndCard: React.FC = () => {
         <div
           style={{
             fontFamily: cairo,
-            fontSize: 23,
+            fontSize: 32,
             fontWeight: 700,
             color: C.copper,
-            letterSpacing: 7,
-            marginTop: 10,
+            letterSpacing: 8,
+            marginTop: 12,
             direction: "ltr",
             unicodeBidi: "isolate",
           }}
@@ -473,12 +461,11 @@ const Shot8SignatureEndCard: React.FC = () => {
           HABOUBA ROASTERY
         </div>
 
-        {/* Breathing copper rule */}
         <div
           style={{
-            width: 280 * ruleP,
-            height: 1.8,
-            margin: "28px auto",
+            width: 340 * ruleP,
+            height: 2,
+            margin: "32px auto",
             background: `linear-gradient(90deg, transparent, ${C.caramel}, ${C.latte}, ${C.caramel}, transparent)`,
           }}
         />
@@ -487,10 +474,12 @@ const Shot8SignatureEndCard: React.FC = () => {
           <div
             style={{
               fontFamily: cairo,
-              fontSize: 32,
-              fontWeight: 700,
+              fontSize: 50,
+              fontWeight: 800,
               color: C.latte,
-              marginBottom: 16,
+              lineHeight: 1.3,
+              marginBottom: 24,
+              textShadow: strongShadow,
             }}
           >
             شرق محطة وقود ماثيو – شمبات
@@ -498,21 +487,22 @@ const Shot8SignatureEndCard: React.FC = () => {
           <div
             style={{
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: 18,
+              gap: 10,
               direction: "ltr",
               unicodeBidi: "isolate",
               fontFamily: cairo,
-              fontSize: 28,
-              fontWeight: 700,
+              fontSize: 48,
+              fontWeight: 800,
               color: C.cream,
-              letterSpacing: 1.8,
+              letterSpacing: 2,
+              textShadow: strongShadow,
             }}
           >
-            <span>0908655102</span>
-            <span style={{ color: C.caramel }}>•</span>
-            <span>0111281293</span>
+            <span>0908 655 102</span>
+            <span>0111 281 293</span>
           </div>
         </div>
       </div>
@@ -545,7 +535,7 @@ export const HaboubaPremium: React.FC = () => (
     <Sequence from={420} durationInFrames={108}>
       <Shot7LocationClear />
     </Sequence>
-    <Sequence from={528} durationInFrames={132}>
+    <Sequence from={528} durationInFrames={150}>
       <Shot8SignatureEndCard />
     </Sequence>
   </AbsoluteFill>
