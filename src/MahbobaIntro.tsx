@@ -30,12 +30,12 @@ const ROAST = {
 const BeanRainOverlay: React.FC<{ opacity?: number }> = ({ opacity = 0.34 }) => {
   const frame = useCurrentFrame();
   const drops = [
-    { file: 'coffe.jpg', x: 60, w: 220, speed: 7.5, phase: 0, rot: -14 },
-    { file: 'coffe2.jpg', x: 330, w: 185, speed: 9.2, phase: 140, rot: 18 },
-    { file: 'coffe.jpg', x: 590, w: 240, speed: 6.8, phase: 280, rot: -22 },
-    { file: 'coffe2.jpg', x: 840, w: 195, speed: 8.6, phase: 85, rot: 12 },
-    { file: 'coffe2.jpg', x: 180, w: 165, speed: 10.1, phase: 210, rot: 28 },
-    { file: 'coffe.jpg', x: 720, w: 175, speed: 9.6, phase: 330, rot: -8 },
+    { file: 'coffe-cut.png', x: 60, w: 220, speed: 7.5, phase: 0, rot: -14 },
+    { file: 'coffe2-cut.png', x: 330, w: 185, speed: 9.2, phase: 140, rot: 18 },
+    { file: 'coffe-cut.png', x: 590, w: 240, speed: 6.8, phase: 280, rot: -22 },
+    { file: 'coffe2-cut.png', x: 840, w: 195, speed: 8.6, phase: 85, rot: 12 },
+    { file: 'coffe2-cut.png', x: 180, w: 165, speed: 10.1, phase: 210, rot: 28 },
+    { file: 'coffe-cut.png', x: 720, w: 175, speed: 9.6, phase: 330, rot: -8 },
   ];
 
   return (
@@ -43,7 +43,7 @@ const BeanRainOverlay: React.FC<{ opacity?: number }> = ({ opacity = 0.34 }) => 
       style={{
         pointerEvents: 'none',
         overflow: 'hidden',
-        mixBlendMode: 'screen',
+        mixBlendMode: 'normal',
         opacity,
       }}
     >
