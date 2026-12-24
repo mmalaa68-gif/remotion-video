@@ -1,0 +1,62 @@
+name: Render Habouba Roastery Commercial
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/habouba/**"
+      - "src/habouba-index.tsx"
+      - "scripts/build_habouba_assets.py"
+      - "public/bin-habouba/**"
+      - ".github/workflows/render-habouba-ad.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Normalize rotated clips to 1080x1920 30fps
+        run: |
+          for c in clip_01 clip_02; do
+            ffmpeg -y -i "public/bin-habouba/${c}.mp4" \
+              -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" \
+              -r 30 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -an \
+              "public/bin-habouba/${c}_norm.mp4"
+          done
+          ls -lh public/bin-habouba/*_norm.mp4
+
+      - name: Generate film grain tile and soundtrack
+        run: |
+          python3 scripts/build_habouba_assets.py
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/bin-habouba/soundtrack.mp3
+
+      - name: Render commercial MP4
+        run: |
+          mkdir -p out/qa
+          npx remotion render src/habouba-index.tsx HaboubaRoasteryAd out/habouba-roastery-ad.mp4 --codec=h264 --crf=19
+
+      - name: Render QA inspection stills
+        run: |
+          for f in 55 180 310 445 570 715; do
+            npx remotion still src/habouba-index.tsx HaboubaRoasteryAd "out/qa/frame_${f}.png" --frame="${f}"
+          done
+
+      - name: Upload video & QA frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: habouba-roastery-ad
+          path: |
+            out/habouba-roastery-ad.mp4
+            out/qa/*.png
