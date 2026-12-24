@@ -1,0 +1,68 @@
+name: Mahboba Intro Auto Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/MahbobaIntro.tsx'
+      - 'src/mahboba-entry.tsx'
+      - '.github/workflows/mahboba-intro-auto.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'still or full'
+        required: false
+        default: 'full'
+      frame:
+        description: 'frame number for still mode'
+        required: false
+        default: '90'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck Mahboba entry
+        run: npx tsc --noEmit --skipLibCheck --jsx react-jsx --esModuleInterop --moduleResolution node --target ES2022 --module commonjs src/mahboba-entry.tsx src/MahbobaIntro.tsx
+
+      - name: Verify public/mahboba assets
+        run: |
+          mkdir -p public/mahboba out
+          ls -la public/mahboba || true
+
+      - name: Render Still QA
+        run: |
+          FRAME="${{ github.event.inputs.frame || '90' }}"
+          npx remotion still src/mahboba-entry.tsx MahbobaIntro "out/mahboba-still-${FRAME}.png" --frame="${FRAME}"
+
+      - name: Render Full WhatsApp Video
+        if: github.event_name == 'push' || github.event.inputs.mode != 'still'
+        run: |
+          npx remotion render src/mahboba-entry.tsx MahbobaIntro out/mahboba-raw.mp4 --codec=h264
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -y -i out/mahboba-raw.mp4 -c:v libx264 -crf 24 -preset medium -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart out/mahboba-whatsapp.mp4
+          else
+            cp out/mahboba-raw.mp4 out/mahboba-whatsapp.mp4
+          fi
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mahboba-intro-${{ github.run_number }}
+          path: out/*
+          retention-days: 14
