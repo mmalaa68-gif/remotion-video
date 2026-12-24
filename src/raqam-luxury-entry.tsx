@@ -7,7 +7,7 @@ const RaqamLuxuryRoot: React.FC = () => {
     <Composition
       id="RaqamLuxuryAd"
       component={RaqamLuxuryAd}
-      durationInFrames={450}
+      durationInFrames={841}
       fps={30}
       width={1080}
       height={1920}
