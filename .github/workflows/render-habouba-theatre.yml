@@ -1,0 +1,44 @@
+name: Render BIN HABOUBA Theatre.js 3D Stage
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/habouba-theatre/**"
+      - "src/habouba-theatre-index.tsx"
+      - ".github/workflows/render-habouba-theatre.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies + Theatre Core (Apache-2.0) & Three.js
+        run: |
+          npm ci
+          npm install --no-save @theatre/core three @types/three
+
+      - name: Render Theatre.js 3D Product Stage MP4
+        run: |
+          mkdir -p out/qa-theatre
+          npx remotion render src/habouba-theatre-index.tsx HaboubaTheatreStage out/bin-habouba-theatre.mp4 --codec=h264 --crf=18 --gl=swangle
+
+      - name: Render 4 QA keyframes
+        run: |
+          for f in 18 88 150 205; do
+            npx remotion still src/habouba-theatre-index.tsx HaboubaTheatreStage "out/qa-theatre/frame_${f}.png" --frame="${f}" --gl=swangle
+          done
+
+      - name: Upload Theatre.js artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bin-habouba-theatre
+          path: |
+            out/bin-habouba-theatre.mp4
+            out/qa-theatre/*.png
