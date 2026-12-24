@@ -9,6 +9,7 @@ on:
         type: choice
         default: "ottoman-timeline-v2"
         options:
+          - ottoman-master-pack
           - ottoman-timeline-v2
           - studio-demo-test
           - ottoman-true-false
@@ -70,6 +71,7 @@ jobs:
         id: target
         run: |
           case "${{ inputs.video }}" in
+            ottoman-master-pack)      ENTRY="src/ottoman-master-entry.tsx";   COMP="OttomanMasterPack" ;;
             ottoman-timeline-v2)      ENTRY="src/ottoman-v2-entry.tsx";       COMP="OttomanTimelineV2" ;;
             studio-demo-test)         ENTRY="src/studio-demo-entry.tsx";      COMP="StudioDemoTest" ;;
             ottoman-true-false)       ENTRY="src/ottoman-tf-entry.tsx";       COMP="OttomanTrueFalse" ;;
