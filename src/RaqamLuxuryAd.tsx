@@ -19,274 +19,410 @@ const { fontFamily: CAIRO } = loadCairo('normal', {
   subsets: ['arabic', 'latin'],
 });
 
-const PALETTE = {
+const C = {
   navy: '#0D1520',
   navyDeep: '#060A10',
-  slate: '#172638',
   gold: '#B89B5E',
   goldBright: '#E5CFA0',
   ivory: '#F6F2EA',
-  paperShadow: '#DDD4C3',
+  paper: '#EFE9DC',
+  paperDark: '#D8CEBA',
+  ink: '#131C28',
 };
 
-const FrameGuides: React.FC<{ color: string; opacity?: number }> = ({
-  color,
-  opacity = 0.35,
-}) => (
-  <AbsoluteFill style={{ pointerEvents: 'none', opacity }}>
-    <div style={{ position: 'absolute', top: 64, left: 64, right: 64, height: 1, backgroundColor: color }} />
-    <div style={{ position: 'absolute', bottom: 64, left: 64, right: 64, height: 1, backgroundColor: color }} />
-    <div style={{ position: 'absolute', top: 64, bottom: 64, left: 64, width: 1, backgroundColor: color }} />
-    <div style={{ position: 'absolute', top: 64, bottom: 64, right: 64, width: 1, backgroundColor: color }} />
-  </AbsoluteFill>
+const PaperGrainLayer: React.FC<{ opacity?: number }> = ({ opacity = 0.22 }) => (
+  <AbsoluteFill
+    style={{
+      pointerEvents: 'none',
+      opacity,
+      backgroundImage:
+        'repeating-linear-gradient(12deg, rgba(13,21,32,0.03) 0px, rgba(13,21,32,0.03) 1px, transparent 1px, transparent 7px), radial-gradient(rgba(184,155,94,0.12) 1px, transparent 0)',
+      backgroundSize: '100% 100%, 26px 26px',
+    }}
+  />
 );
 
-const Scene1Spark: React.FC = () => {
+const Scene1FiberMacro: React.FC = () => {
   const frame = useCurrentFrame();
-  const beamX = interpolate(frame, [0, 105], [-400, 1480], { extrapolateRight: 'clamp' });
-  const pulse = Math.sin(frame * 0.25) * 0.5 + 0.5;
+  const panX = interpolate(frame, [0, 121], [-180, 180]);
+  const rakingLight = interpolate(frame, [0, 121], [-280, 1320]);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: PALETTE.navyDeep,
-        justifyContent: 'center',
-        alignItems: 'center',
-        fontFamily: CAIRO,
+        background: `linear-gradient(135deg, ${C.ivory} 0%, ${C.paperDark} 100%)`,
         overflow: 'hidden',
+        fontFamily: CAIRO,
       }}
     >
-      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.32} />
+      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.28} />
+      <PaperGrainLayer opacity={0.45} />
+
+      <div
+        style={{
+          position: 'absolute',
+          inset: -120,
+          transform: `translateX(${panX * 0.35}px) scale(1.12)`,
+          backgroundImage:
+            'repeating-linear-gradient(0deg, rgba(13,21,32,0.05) 0 2px, transparent 2px 18px), repeating-linear-gradient(90deg, rgba(184,155,94,0.09) 0 1px, transparent 1px 28px)',
+        }}
+      />
+
       <div
         style={{
           position: 'absolute',
           top: 0,
           bottom: 0,
-          width: 120,
-          transform: `translateX(${beamX}px) skewX(-18deg)`,
-          background: `linear-gradient(90deg, transparent, rgba(229,207,160,${0.14 + pulse * 0.14}), transparent)`,
+          width: 240,
+          transform: `translateX(${rakingLight}px) skewX(-22deg)`,
+          background:
+            'linear-gradient(90deg, transparent, rgba(255,252,245,0.65), transparent)',
         }}
       />
-      <div style={{ textAlign: 'center', direction: 'rtl' }}>
-        <div style={{ color: PALETTE.gold, fontSize: 24, letterSpacing: 10, direction: 'ltr' }}>
-          01 / REGISTRATION
-        </div>
-        <div style={{ color: PALETTE.ivory, fontSize: 74, fontWeight: 900, marginTop: 12 }}>
-          بداية بلا هامش خطأ
-        </div>
-      </div>
-      <FrameGuides color={PALETTE.gold} opacity={0.45} />
-    </AbsoluteFill>
-  );
-};
 
-const Scene2PaperLayers: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const sheets = [0, 1, 2, 3];
-
-  return (
-    <AbsoluteFill
-      style={{
-        background: `linear-gradient(145deg, ${PALETTE.ivory} 0%, ${PALETTE.paperShadow} 100%)`,
-        justifyContent: 'center',
-        alignItems: 'center',
-        fontFamily: CAIRO,
-        perspective: 1200,
-      }}
-    >
-      <Audio src={staticFile('sfx/tick.wav')} volume={0.28} />
-      {sheets.map((i) => {
-        const p = spring({ frame: frame - i * 8, fps, config: { damping: 18, stiffness: 110 } });
-        return (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              width: 680,
-              height: 980,
-              backgroundColor: i % 2 === 0 ? '#FAF7F1' : PALETTE.ivory,
-              border: `1px solid rgba(13,21,32,${0.12 + i * 0.05})`,
-              boxShadow: '0 26px 70px rgba(13,21,32,0.16)',
-              transform: `translateX(${(i - 1.5) * 44 * p}px) translateY(${(1.5 - i) * 26 * p}px) rotateY(${-16 + i * 3}deg) rotateZ(${(i - 1.5) * 3}deg)`,
-              opacity: p,
-            }}
-          />
-        );
-      })}
       <div
-        dir="rtl"
         style={{
-          position: 'relative',
-          color: PALETTE.navy,
-          fontSize: 60,
-          fontWeight: 900,
-          backgroundColor: 'rgba(246,242,234,0.88)',
-          padding: '22px 48px',
-          borderRight: `6px solid ${PALETTE.gold}`,
+          position: 'absolute',
+          bottom: 140,
+          right: 72,
+          direction: 'rtl',
+          backgroundColor: 'rgba(13,21,32,0.88)',
+          color: C.ivory,
+          padding: '18px 34px',
+          borderRight: `6px solid ${C.gold}`,
+          fontSize: 38,
+          fontWeight: 700,
         }}
       >
-        خامات تمنح الوزن
+        ألياف ورق عالية الكثافة
       </div>
     </AbsoluteFill>
   );
 };
 
-const Scene3InkPhysics: React.FC = () => {
+const Scene2PressCylinders: React.FC = () => {
   const frame = useCurrentFrame();
-  const spread = interpolate(frame, [0, 110], [0, 1], { extrapolateRight: 'clamp' });
+  const drumAngle = interpolate(frame, [0, 136], [0, 210]);
+  const sheetY = interpolate(frame, [0, 136], [520, -480]);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: PALETTE.navy,
+        backgroundColor: C.navyDeep,
         justifyContent: 'center',
         alignItems: 'center',
-        fontFamily: CAIRO,
+        perspective: 1200,
         overflow: 'hidden',
-      }}
-    >
-      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.25} />
-      <div
-        style={{
-          position: 'absolute',
-          width: 920,
-          height: 3,
-          backgroundColor: PALETTE.goldBright,
-          transform: `translateY(${interpolate(spread, [0, 1], [-240, 240])}px)`,
-          opacity: 0.7,
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          height: 1120,
-          width: 2,
-          backgroundColor: 'rgba(246,242,234,0.35)',
-          transform: `translateX(${interpolate(spread, [0, 1], [320, -320])}px)`,
-        }}
-      />
-      <div style={{ textAlign: 'center', direction: 'rtl' }}>
-        <div style={{ color: PALETTE.goldBright, fontSize: 68, fontWeight: 900 }}>
-          توازن الحبر والضوء
-        </div>
-        <div style={{ color: 'rgba(246,242,234,0.75)', fontSize: 32, marginTop: 14 }}>
-          تدرج منضبط • حواف حادة
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-const Scene4Cube3D: React.FC = () => {
-  const frame = useCurrentFrame();
-  const rotY = interpolate(frame, [0, 120], [-28, 28]);
-  const rotX = interpolate(frame, [0, 120], [18, -14]);
-
-  return (
-    <AbsoluteFill
-      style={{
-        background: `radial-gradient(circle at 50% 45%, ${PALETTE.slate} 0%, ${PALETTE.navyDeep} 80%)`,
-        justifyContent: 'center',
-        alignItems: 'center',
-        perspective: 1100,
         fontFamily: CAIRO,
       }}
     >
       <Audio src={staticFile('sfx/tick.wav')} volume={0.32} />
+
       <div
         style={{
-          width: 440,
-          height: 440,
-          border: `3px solid ${PALETTE.gold}`,
-          background: 'linear-gradient(135deg, rgba(184,155,94,0.22), rgba(13,21,32,0.92))',
-          boxShadow: '0 40px 100px rgba(0,0,0,0.6)',
-          transform: `rotateX(${rotX}deg) rotateY(${rotY}deg)`,
+          position: 'absolute',
+          width: 780,
+          height: 360,
+          borderRadius: 180,
+          background: `linear-gradient(180deg, #27384D 0%, ${C.navy} 48%, #05080D 100%)`,
+          border: `2px solid ${C.gold}`,
+          transform: `rotateX(${drumAngle * 0.25}deg) translateY(-190px)`,
+          boxShadow: '0 30px 90px rgba(0,0,0,0.75)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-around',
+          padding: '0 60px',
+        }}
+      >
+        {[0, 1, 2, 3].map((k) => (
+          <div
+            key={k}
+            style={{
+              width: 18,
+              height: 290,
+              backgroundColor: k === 1 ? C.goldBright : 'rgba(246,242,234,0.22)',
+            }}
+          />
+        ))}
+      </div>
+
+      <div
+        style={{
+          width: 660,
+          height: 920,
+          backgroundColor: C.ivory,
+          borderTop: `10px solid ${C.gold}`,
+          transform: `translateY(${sheetY * 0.42}px) rotateX(18deg)`,
+          boxShadow: '0 30px 80px rgba(0,0,0,0.55)',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: 46,
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: C.navy, fontWeight: 900, fontSize: 28 }}>
+          <span>+</span>
+          <span>PLATE REG</span>
+          <span>+</span>
+        </div>
+        <div style={{ textAlign: 'center', color: C.navy, fontSize: 124, fontWeight: 900 }}>رقم</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: C.gold, fontWeight: 700, fontSize: 24 }}>
+          <span>01</span>
+          <span>RAQAM</span>
+          <span>04</span>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Scene3InkTransfer: React.FC = () => {
+  const frame = useCurrentFrame();
+  const transfer = interpolate(frame, [12, 118], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const rollerX = interpolate(transfer, [0, 1], [860, -860]);
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#131C28',
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+        fontFamily: CAIRO,
+      }}
+    >
+      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.26} />
+
+      <div
+        style={{
+          position: 'relative',
+          width: 900,
+          height: 1180,
+          backgroundColor: C.ivory,
+          boxShadow: '0 35px 100px rgba(0,0,0,0.6)',
+          overflow: 'hidden',
+        }}
+      >
+        <PaperGrainLayer opacity={0.35} />
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            clipPath: `inset(0 ${Math.max(0, (1 - transfer) * 100)}% 0 0)`,
+            background: `linear-gradient(90deg, ${C.navy} 0%, ${C.navy} 86%, ${C.gold} 100%)`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <span style={{ color: C.ivory, fontSize: 180, fontWeight: 900 }}>رقم</span>
+        </div>
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          width: 150,
+          height: 1320,
+          transform: `translateX(${rollerX}px)`,
+          background: `linear-gradient(90deg, #05080D, ${C.gold}, ${C.navy}, #05080D)`,
+          boxShadow: '0 0 60px rgba(0,0,0,0.85)',
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+const Scene4GuillotineTrim: React.FC = () => {
+  const frame = useCurrentFrame();
+  const bladeY = interpolate(frame, [0, 95], [160, 1760], { extrapolateRight: 'clamp' });
+  const splitGap = interpolate(frame, [45, 125], [0, 52], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: C.navyDeep,
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+        fontFamily: CAIRO,
+      }}
+    >
+      <Audio src={staticFile('sfx/tick.wav')} volume={0.34} />
+
+      <div
+        style={{
+          width: 740,
+          height: 520,
+          backgroundColor: C.paper,
+          borderLeft: `18px solid ${C.paperDark}`,
+          borderBottom: `18px solid ${C.gold}`,
+          transform: `translateY(${-splitGap}px)`,
+          boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <span style={{ color: C.navy, fontSize: 78, fontWeight: 900 }}>حواف مقصوصة بدقة</span>
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          left: 40,
+          right: 40,
+          top: bladeY,
+          height: 10,
+          background: `linear-gradient(90deg, ${C.goldBright}, #FFFFFF, ${C.gold})`,
+          boxShadow: `0 0 28px ${C.goldBright}`,
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+const Scene5StudioProducts: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame, fps, config: { damping: 18, stiffness: 90 } });
+  const tilt = interpolate(frame, [0, 136], [-10, 10]);
+
+  return (
+    <AbsoluteFill
+      style={{
+        background: `radial-gradient(circle at 50% 35%, #243448 0%, ${C.navyDeep} 82%)`,
+        justifyContent: 'center',
+        alignItems: 'center',
+        perspective: 1400,
+        fontFamily: CAIRO,
+      }}
+    >
+      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.24} />
+
+      <div
+        style={{
+          position: 'relative',
+          width: 820,
+          height: 1080,
+          transform: `rotateY(${tilt}deg) rotateX(12deg)`,
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            top: 90,
+            left: 80,
+            width: 540,
+            height: 740,
+            backgroundColor: C.ivory,
+            borderRight: `22px solid ${C.paperDark}`,
+            boxShadow: '0 40px 90px rgba(0,0,0,0.65)',
+            padding: 48,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ color: C.gold, fontSize: 24, letterSpacing: 8, fontWeight: 700 }}>
+            CATALOGUE / EDITION
+          </div>
+          <div style={{ color: C.navy, fontSize: 120, fontWeight: 900, textAlign: 'center' }}>
+            رقم
+          </div>
+          <div style={{ height: 4, backgroundColor: C.gold }} />
+        </div>
+
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 110,
+            right: 40,
+            width: 490,
+            height: 290,
+            backgroundColor: C.navy,
+            border: `2px solid ${C.gold}`,
+            boxShadow: '0 32px 80px rgba(0,0,0,0.75)',
+            transform: `translateY(${interpolate(p, [0, 1], [120, 0])}px)`,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ color: C.ivory, fontSize: 78, fontWeight: 900 }}>مطبعة رقم</div>
+          <div style={{ color: C.goldBright, fontSize: 26, letterSpacing: 10, marginTop: 8 }}>
+            RAQAM PRINT
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Scene6FoilMacro: React.FC = () => {
+  const frame = useCurrentFrame();
+  const glintX = interpolate(frame, [0, 136], [-500, 1200]);
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: C.ivory,
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+        fontFamily: CAIRO,
+      }}
+    >
+      <Audio src={staticFile('sfx/tick.wav')} volume={0.3} />
+      <PaperGrainLayer opacity={0.3} />
+
+      <div
+        style={{
+          position: 'relative',
+          width: 840,
+          height: 520,
+          backgroundColor: C.navy,
+          border: `4px solid ${C.gold}`,
+          boxShadow: '0 38px 95px rgba(13,21,32,0.35)',
+          overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
         }}
       >
-        <div style={{ color: PALETTE.ivory, fontSize: 120, fontWeight: 900, lineHeight: 1 }}>رقم</div>
-        <div style={{ color: PALETTE.goldBright, fontSize: 24, letterSpacing: 9, marginTop: 16 }}>
-          3D GEOMETRY
+        <div
+          style={{
+            color: C.goldBright,
+            fontSize: 132,
+            fontWeight: 900,
+            textShadow: '0 4px 0 #6E582B, 0 18px 36px rgba(0,0,0,0.6)',
+          }}
+        >
+          رقم
         </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-const Scene5PrintShowcase: React.FC = () => {
-  const frame = useCurrentFrame();
-  const shiftA = interpolate(frame, [0, 120], [-90, 90]);
-  const shiftB = interpolate(frame, [0, 120], [90, -90]);
-
-  const cardStyle = (bg: string, border: string): React.CSSProperties => ({
-    width: 310,
-    height: 420,
-    backgroundColor: bg,
-    border: `2px solid ${border}`,
-    boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  });
-
-  return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: '#101A27',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: 36,
-        flexDirection: 'row',
-        fontFamily: CAIRO,
-      }}
-    >
-      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.22} />
-      <div style={{ ...cardStyle(PALETTE.ivory, PALETTE.gold), transform: `translateY(${shiftA * 0.45}px)` }}>
-        <span style={{ color: PALETTE.navy, fontSize: 64, fontWeight: 900 }}>رقم</span>
-      </div>
-      <div style={{ ...cardStyle(PALETTE.navy, PALETTE.goldBright), transform: `translateY(${shiftB * 0.45}px)` }}>
-        <span style={{ color: PALETTE.goldBright, fontSize: 30, letterSpacing: 6, direction: 'ltr' }}>
-          RAQAM
-        </span>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-const Scene6FinishDetail: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const enter = spring({ frame, fps, config: { damping: 20 } });
-
-  return (
-    <AbsoluteFill
-      style={{
-        background: `linear-gradient(165deg, #FBF8F2 0%, ${PALETTE.ivory} 65%, #E7DEC9 100%)`,
-        justifyContent: 'center',
-        alignItems: 'center',
-        fontFamily: CAIRO,
-        direction: 'rtl',
-      }}
-    >
-      <Audio src={staticFile('sfx/tick.wav')} volume={0.3} />
-      <div
-        style={{
-          opacity: enter,
-          transform: `scale(${interpolate(enter, [0, 1], [0.92, 1])})`,
-          textAlign: 'center',
-          padding: '64px 72px',
-          border: `1.5px solid ${PALETTE.gold}`,
-        }}
-      >
-        <div style={{ color: PALETTE.navy, fontSize: 82, fontWeight: 900 }}>أثرٌ يُحسّ</div>
-        <div style={{ width: 220, height: 3, backgroundColor: PALETTE.gold, margin: '28px auto' }} />
-        <div style={{ color: PALETTE.slate, fontSize: 34, fontWeight: 700 }}>
-          وضوح في التفاصيل • ثبات في الهوية
+        <div style={{ color: C.ivory, fontSize: 38, fontWeight: 700, marginTop: 12 }}>
+          ختم ذهبي وتفاصيل بارزة
         </div>
+
+        <div
+          style={{
+            position: 'absolute',
+            top: -80,
+            bottom: -80,
+            width: 190,
+            transform: `translateX(${glintX}px) skewX(-24deg)`,
+            background:
+              'linear-gradient(90deg, transparent, rgba(255,244,214,0.45), transparent)',
+          }}
+        />
       </div>
     </AbsoluteFill>
   );
@@ -300,29 +436,29 @@ const Scene7Signature: React.FC = () => {
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: PALETTE.navyDeep,
+        backgroundColor: C.navyDeep,
         justifyContent: 'center',
         alignItems: 'center',
         fontFamily: CAIRO,
         direction: 'rtl',
       }}
     >
-      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.3} />
-      <FrameGuides color={PALETTE.gold} opacity={0.55} />
+      <Audio src={staticFile('sfx/whoosh.wav')} volume={0.32} />
       <div
         style={{
           opacity: enter,
-          transform: `translateY(${interpolate(enter, [0, 1], [36, 0])}px)`,
+          transform: `scale(${interpolate(enter, [0, 1], [0.92, 1])})`,
           textAlign: 'center',
-          border: `2px solid ${PALETTE.gold}`,
-          padding: '54px 86px',
-          backgroundColor: PALETTE.navy,
+          padding: '64px 92px',
+          border: `2px solid ${C.gold}`,
+          background: `linear-gradient(180deg, ${C.navy} 0%, #091019 100%)`,
+          boxShadow: '0 40px 110px rgba(0,0,0,0.75)',
         }}
       >
         <Img
           src={staticFile('raqam/logo.png')}
           style={{
-            width: 240,
+            width: 260,
             height: 'auto',
             objectFit: 'contain',
             margin: '0 auto 24px',
@@ -332,14 +468,14 @@ const Scene7Signature: React.FC = () => {
             (e.currentTarget as HTMLImageElement).style.display = 'none';
           }}
         />
-        <div style={{ color: PALETTE.ivory, fontSize: 94, fontWeight: 900, lineHeight: 1.1 }}>
+        <div style={{ color: C.ivory, fontSize: 96, fontWeight: 900, lineHeight: 1.1 }}>
           مطبعة رقم
         </div>
-        <div style={{ height: 2, backgroundColor: PALETTE.gold, margin: '28px 0 24px' }} />
+        <div style={{ height: 2, backgroundColor: C.gold, margin: '28px 0 24px' }} />
         <div
           style={{
-            color: PALETTE.goldBright,
-            fontSize: 36,
+            color: C.goldBright,
+            fontSize: 38,
             fontWeight: 700,
             letterSpacing: 12,
             direction: 'ltr',
@@ -357,27 +493,27 @@ export const RaqamLuxuryAd: React.FC = () => {
   return (
     <TransitionSeries>
       <TransitionSeries.Sequence durationInFrames={121}>
-        <Scene1Spark />
+        <Scene1FiberMacro />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={t} />
       <TransitionSeries.Sequence durationInFrames={136}>
-        <Scene2PaperLayers />
+        <Scene2PressCylinders />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: 'from-left' })} timing={t} />
       <TransitionSeries.Sequence durationInFrames={136}>
-        <Scene3InkPhysics />
+        <Scene3InkTransfer />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={t} />
       <TransitionSeries.Sequence durationInFrames={136}>
-        <Scene4Cube3D />
+        <Scene4GuillotineTrim />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: 'from-right' })} timing={t} />
       <TransitionSeries.Sequence durationInFrames={136}>
-        <Scene5PrintShowcase />
+        <Scene5StudioProducts />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={t} />
       <TransitionSeries.Sequence durationInFrames={136}>
-        <Scene6FinishDetail />
+        <Scene6FoilMacro />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={t} />
       <TransitionSeries.Sequence durationInFrames={136}>
