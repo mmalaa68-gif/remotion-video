@@ -2,266 +2,748 @@ import React from 'react';
 import {
   AbsoluteFill,
   Audio,
-  Easing,
   Img,
-  interpolate,
   Sequence,
+  interpolate,
   spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
 
-const EASE_GLIDE = Easing.bezier(0.22, 1, 0.36, 1);
-const EASE_EXIT = Easing.bezier(0.65, 0, 0.35, 1);
-
-const FONT_HEAD = "'Alexandria', 'Noto Sans Arabic', system-ui, sans-serif";
-const FONT_BODY = "'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif";
-const FONT_HERITAGE = "'Amiri', 'Noto Naskh Arabic', serif";
-
-const STAGE_THEME = {
-  foundation: { label: 'التأسيس والتمهيد', accent: '#c89b3c', light: '#f0d78c', border: 'rgba(200,155,60,0.7)' },
-  crisis:     { label: 'أزمة وصمود',      accent: '#e08b3e', light: '#f9c793', border: 'rgba(224,139,62,0.7)' },
-  expansion:  { label: 'التوسّع والذروة', accent: '#34d399', light: '#86efac', border: 'rgba(52,211,153,0.7)' },
-  decline:    { label: 'المعاهدات والنهاية', accent: '#f87171', light: '#fecaca', border: 'rgba(248,113,113,0.7)' },
-} as const;
-
-type StageKey = keyof typeof STAGE_THEME;
+type EraKey = 'era1' | 'era2' | 'era3' | 'era4';
 
 interface Milestone {
+  index: string;
   year: string;
   title: string;
+  leader: string;
   location: string;
-  highlight: string;
-  desc: string;
-  stage: StageKey;
-  bgFile: string;
-  eraSwitch?: boolean;
-  from: number;
-  duration: number;
+  eraLabel: string;
+  eraKey: EraKey;
+  image: string;
+  accent: string;
+  summary: string;
+  points: string[];
+  examKey: string;
+  startSec: number;
+  endSec: number;
 }
 
-const INTRO_DURATION = 160;
+const ERA_STYLES: Record<EraKey, { accent: string; image: string; label: string }> = {
+  era1: { accent: '#E5B45B', image: 'era1.jpg', label: 'التأسيس والنشأة' },
+  era2: { accent: '#6EE7B7', image: 'era2.jpg', label: 'التوسع والذروة' },
+  era3: { accent: '#F0B46E', image: 'era3.jpg', label: 'المشرق والسودان' },
+  era4: { accent: '#E87979', image: 'era4.jpg', label: 'المعاهدات ونهاية الخلافة' },
+};
+
 const MILESTONES: Milestone[] = [
-  { year: '1071م', title: 'موقعة ملاذكرد', location: 'الأناضول', highlight: 'السلاجقة', desc: 'انتصر الأتراك السلاجقة على البيزنطيين واحتلوا معظم آسيا الصغرى.', stage: 'foundation', bgFile: 'era1.jpg', eraSwitch: true, from: 160, duration: 402 },
-  { year: '1299م', title: 'تأسيس السلطنة العثمانية', location: 'الأناضول', highlight: 'عثمان الأول', desc: 'أعلن عثمان الأول استقلاله التام بعد سقوط دولة السلاجقة.', stage: 'foundation', bgFile: 'era1.jpg', from: 562, duration: 374 },
-  { year: '1326م', title: 'فتح بورصة', location: 'بورصة', highlight: 'الانكشارية', desc: 'اتخذها أورخان عاصمةً وأسّس فيها نظام الانكشارية.', stage: 'foundation', bgFile: 'era1.jpg', from: 936, duration: 353 },
-  { year: '1402م', title: 'موقعة أنقرة', location: 'أنقرة', highlight: 'الانهيار الأول', desc: 'هُزم بايزيد الأول أمام تيمورلنك وأُسر، لكن الدولة صمدت ونهضت من جديد.', stage: 'crisis', bgFile: 'era1.jpg', from: 1289, duration: 449 },
-  { year: '1453م', title: 'فتح القسطنطينية', location: 'البسفور · القسطنطينية', highlight: 'محمد الفاتح', desc: 'فتحها محمد الفاتح واتخذها عاصمة وحوّل أيا صوفيا إلى جامع.', stage: 'expansion', bgFile: 'era2.jpg', eraSwitch: true, from: 1738, duration: 412 },
-  { year: '1514م', title: 'معركة تشالديران', location: 'تبريز · ديار بكر', highlight: 'سليم الأول', desc: 'انتصر سليم الأول على الشاه إسماعيل الصفوي وضم ديار بكر وكردستان.', stage: 'expansion', bgFile: 'era3.jpg', eraSwitch: true, from: 2150, duration: 390 },
-  { year: '1516م', title: 'معركة مرج دابق', location: 'شمال حلب · الشام', highlight: 'بلاد الشام', desc: 'انتصر العثمانيون شمال حلب وخضعت بلاد الشام لهم.', stage: 'expansion', bgFile: 'era3.jpg', from: 2540, duration: 327 },
-  { year: '1517م', title: 'معركة الريدانية', location: 'القاهرة · الحرمان', highlight: 'انتقال الخلافة', desc: 'دخل العثمانيون القاهرة وانتقل الإشراف على الحرمين والخلافة إليهم.', stage: 'expansion', bgFile: 'era3.jpg', from: 2867, duration: 393 },
-  { year: '1529م', title: 'أسوار فيينا', location: 'وسط أوروبا · فيينا', highlight: 'ذروة الفتوحات', desc: 'بلغت الفتوحات العثمانية ذروتها أمام عاصمة النمسا.', stage: 'expansion', bgFile: 'era2.jpg', from: 3260, duration: 383 },
-  { year: '1821م', title: 'فتح السودان', location: 'وادي النيل · السودان', highlight: 'محمد علي باشا', desc: 'تم في عهد والي مصر بموافقة السلطان محمود الثاني باسم السلطان.', stage: 'expansion', bgFile: 'era3.jpg', from: 3643, duration: 492 },
-  { year: '1923–1924م', title: 'لوزان وإلغاء الخلافة', location: 'لوزان · أنقرة', highlight: '3 مارس 1924م', desc: 'معاهدة لوزان عام 1923م ثم إلغاء الخلافة الإسلامية رسمياً.', stage: 'decline', bgFile: 'era4.jpg', eraSwitch: true, from: 4135, duration: 488 },
+  {
+    index: '01',
+    year: '1071م',
+    title: 'معركة ملاذكرد',
+    leader: 'ألب أرسلان السلجوقي',
+    location: 'شرق الأناضول',
+    eraLabel: ERA_STYLES.era1.label,
+    eraKey: 'era1',
+    image: ERA_STYLES.era1.image,
+    accent: ERA_STYLES.era1.accent,
+    summary: 'انتصر السلاجقة على البيزنطيين، ففتحت أبواب الأناضول أمام القبائل التركية.',
+    points: [
+      'أضعفت السيطرة البيزنطية في آسيا الصغرى',
+      'مهّدت لظهور الإمارات التركية ومنها العثمانية',
+    ],
+    examKey: 'بداية الاستيطان التركي الإسلامي في الأناضول',
+    startSec: 5.35,
+    endSec: 18.73,
+  },
+  {
+    index: '02',
+    year: '1299م',
+    title: 'تأسيس الدولة العثمانية',
+    leader: 'عثمان بن أرطغرل',
+    location: 'سكوت • غرب الأناضول',
+    eraLabel: ERA_STYLES.era1.label,
+    eraKey: 'era1',
+    image: ERA_STYLES.era1.image,
+    accent: ERA_STYLES.era1.accent,
+    summary: 'أعلن عثمان استقلال إمارته بعد ضعف دولة السلاجقة، لتبدأ نواة الدولة العثمانية.',
+    points: [
+      'استفاد من موقع إمارته على حدود الدولة البيزنطية',
+      'حمل لقب المؤسس الأول وتبعه ابنه أورخان',
+    ],
+    examKey: 'عام التأسيس الرسمي للدولة العثمانية',
+    startSec: 18.73,
+    endSec: 31.2,
+  },
+  {
+    index: '03',
+    year: '1326م',
+    title: 'فتح مدينة بورصة',
+    leader: 'أورخان غازي',
+    location: 'شمال غرب الأناضول',
+    eraLabel: ERA_STYLES.era1.label,
+    eraKey: 'era1',
+    image: ERA_STYLES.era1.image,
+    accent: ERA_STYLES.era1.accent,
+    summary: 'فتحها أورخان وجعلها أول عاصمة منظمة للدولة العثمانية الناشئة.',
+    points: [
+      'تحولت الإمارة من قبيلة متنقلة إلى دولة مستقرة',
+      'أصبحت مركزاً إدارياً وعسكرياً للتوسع غرباً',
+    ],
+    examKey: 'بورصة أول عاصمة عثمانية منظمة',
+    startSec: 31.2,
+    endSec: 42.98,
+  },
+  {
+    index: '04',
+    year: '1402م',
+    title: 'معركة أنقرة',
+    leader: 'بايزيد الأول × تيمورلنك',
+    location: 'وسط الأناضول',
+    eraLabel: ERA_STYLES.era1.label,
+    eraKey: 'era1',
+    image: ERA_STYLES.era1.image,
+    accent: ERA_STYLES.era1.accent,
+    summary: 'هزيمة قاسية للعثمانيين وأسر السلطان بايزيد، فدخلت الدولة فترة ضعف مؤقتة.',
+    points: [
+      'أدت إلى صراع داخلي بين أبناء السلطان',
+      'أخّرت فتح القسطنطينية قرابة نصف قرن',
+    ],
+    examKey: 'أكبر نكسة مبكرة قبل استعادة القوة',
+    startSec: 42.98,
+    endSec: 57.92,
+  },
+  {
+    index: '05',
+    year: '1453م',
+    title: 'فتح القسطنطينية',
+    leader: 'محمد الفاتح',
+    location: 'البسفور • القسطنطينية',
+    eraLabel: ERA_STYLES.era2.label,
+    eraKey: 'era2',
+    image: ERA_STYLES.era2.image,
+    accent: ERA_STYLES.era2.accent,
+    summary: 'فتحها محمد الفاتح واتخذها عاصمة جديدة للدولة وحوّل أيا صوفيا إلى جامع.',
+    points: [
+      'أسقط الدولة البيزنطية بعد أكثر من ألف عام',
+      'أحكم العثمانيون السيطرة على ممرات البحر الأسود',
+    ],
+    examKey: 'بداية العصر الذهبي وانتقال العاصمة لإسطنبول',
+    startSec: 57.92,
+    endSec: 71.65,
+  },
+  {
+    index: '06',
+    year: '1514م',
+    title: 'معركة جالديران',
+    leader: 'سليم الأول × الصفويين',
+    location: 'شرق الأناضول',
+    eraLabel: ERA_STYLES.era3.label,
+    eraKey: 'era3',
+    image: ERA_STYLES.era3.image,
+    accent: ERA_STYLES.era3.accent,
+    summary: 'انتصر سليم الأول على الدولة الصفوية بفضل المدفعية والبنادق، فأمّن الحدود الشرقية.',
+    points: [
+      'كانت المواجهة الفاصلة لوقف التمدد الصفوي',
+      'مهّدت لتوجه العثمانيين نحو الشام ومصر',
+    ],
+    examKey: 'تفوق السلاح الناري العثماني في جالديران',
+    startSec: 71.65,
+    endSec: 84.68,
+  },
+  {
+    index: '07',
+    year: '1516م',
+    title: 'معركة مرج دابق',
+    leader: 'سليم الأول × قنصوه الغوري',
+    location: 'شمال حلب • الشام',
+    eraLabel: ERA_STYLES.era3.label,
+    eraKey: 'era3',
+    image: ERA_STYLES.era3.image,
+    accent: ERA_STYLES.era3.accent,
+    summary: 'هزم العثمانيون المماليك ومات السلطان الغوري، فدخلت بلاد الشام تحت حكمهم.',
+    points: [
+      'كشفت تفوق الجيش العثماني على فروسية المماليك',
+      'فتحت الطريق مباشرة نحو مصر',
+    ],
+    examKey: 'نتيجتها المباشرة: ضم بلاد الشام للعثمانيين',
+    startSec: 84.68,
+    endSec: 95.58,
+  },
+  {
+    index: '08',
+    year: '1517م',
+    title: 'معركة الريدانية',
+    leader: 'سليم الأول × طومان باي',
+    location: 'القاهرة • مصر',
+    eraLabel: ERA_STYLES.era3.label,
+    eraKey: 'era3',
+    image: ERA_STYLES.era3.image,
+    accent: ERA_STYLES.era3.accent,
+    summary: 'انتهت دولة المماليك، وخضعت مصر والحجاز للدولة العثمانية وانتقلت الخلافة إليها.',
+    points: [
+      'أصبح السلطان العثماني حامي الحرمين الشريفين',
+      'سيطرت الدولة على طرق التجارة في الشرق',
+    ],
+    examKey: 'نهاية المماليك وانتقال الخلافة للعثمانيين',
+    startSec: 95.58,
+    endSec: 108.68,
+  },
+  {
+    index: '09',
+    year: '1529م',
+    title: 'حصار فيينا الأول',
+    leader: 'سليمان القانوني',
+    location: 'وسط أوروبا • فيينا',
+    eraLabel: ERA_STYLES.era2.label,
+    eraKey: 'era2',
+    image: ERA_STYLES.era2.image,
+    accent: ERA_STYLES.era2.accent,
+    summary: 'وصلت الجيوش العثمانية إلى أبواب النمسا في أقصى توسع لها في قلب أوروبا.',
+    points: [
+      'قادها السلطان سليمان القانوني في أوج القوة',
+      'أجبر الشتاء وصعوبة الإمدادات الجيش على الانسحاب',
+    ],
+    examKey: 'ذروة التوسع العثماني داخل القارة الأوروبية',
+    startSec: 108.68,
+    endSec: 121.43,
+  },
+  {
+    index: '10',
+    year: '1821م',
+    title: 'دخول الحكم التركي للسودان',
+    leader: 'محمد علي باشا',
+    location: 'وادي النيل • السودان',
+    eraLabel: ERA_STYLES.era3.label,
+    eraKey: 'era3',
+    image: ERA_STYLES.era3.image,
+    accent: ERA_STYLES.era3.accent,
+    summary: 'دخلت قوات محمد علي باشا باسم السلطان العثماني وأسست الحكم التركي المصري بالسودان.',
+    points: [
+      'استمر حتى قيام الثورة المهدية عام 1881–1885م',
+      'ربط تاريخ السودان الحديث بالتطورات العثمانية',
+    ],
+    examKey: 'نقطة الوصل بين الوحدة الثالثة والأولى',
+    startSec: 121.43,
+    endSec: 137.82,
+  },
+  {
+    index: '11',
+    year: '1923–1924م',
+    title: 'لوزان وإلغاء الخلافة',
+    leader: 'مصطفى كمال أتاتورك',
+    location: 'سويسرا • أنقرة',
+    eraLabel: ERA_STYLES.era4.label,
+    eraKey: 'era4',
+    image: ERA_STYLES.era4.image,
+    accent: ERA_STYLES.era4.accent,
+    summary: 'وقّعت تركيا معاهدة لوزان بديلةً لسيفرز، ثم أُلغيت الخلافة العثمانية عام 1924م.',
+    points: [
+      'تنازلت تركيا عن البلاد العربية وسيادتها الاسمية',
+      'احتفظت بالأناضول وإسطنبول وشرق تراقيا',
+    ],
+    examKey: 'لوزان 1923م ثم إلغاء الخلافة رسمياً 1924م',
+    startSec: 137.82,
+    endSec: 154.1,
+  },
 ];
 
-const OUTRO_FROM = 4623;
-const OUTRO_DURATION = 252;
-export const OTTOMAN_V2_DURATION = OUTRO_FROM + OUTRO_DURATION; // 4875 فريم
-
-const GoogleFonts: React.FC = () => (
-  <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@600;700&display=swap');
-  `}</style>
-);
-
-const EraBackdrop: React.FC<{ file: string; duration: number }> = ({ file, duration }) => {
+const IntroScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const p = interpolate(frame, [0, duration], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const scale = interpolate(p, [0, 1], [1.0, 1.1]);
-  const y = interpolate(p, [0, 1], [0, -24]);
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame, fps, config: { damping: 16, stiffness: 110 } });
+  const scale = interpolate(frame, [0, 160], [1.0, 1.07], { extrapolateRight: 'clamp' });
+
   return (
-    <AbsoluteFill style={{ overflow: 'hidden', backgroundColor: '#071216' }}>
+    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: "'Alexandria', 'IBM Plex Sans Arabic', sans-serif" }}>
       <Img
-        src={staticFile(file)}
+        src={staticFile('era2.jpg')}
         style={{
-          position: 'absolute',
-          inset: 0,
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          transform: `scale(${scale}) translate3d(0, ${y}px, 0)`,
+          transform: `scale(${scale})`,
+          opacity: 0.72,
         }}
       />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(180deg, rgba(6,15,19,0.92) 0%, rgba(6,15,19,0.45) 45%, rgba(6,15,19,0.94) 100%)',
+        }}
+      />
+      <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', padding: '0 72px', textAlign: 'center' }}>
+        <div
+          style={{
+            padding: '14px 34px',
+            borderRadius: 999,
+            border: '2px solid #6EE7B7',
+            color: '#6EE7B7',
+            fontSize: 30,
+            fontWeight: 700,
+            marginBottom: 40,
+            backgroundColor: 'rgba(6,15,19,0.82)',
+            opacity: pop,
+          }}
+        >
+          تاريخ الثالث ثانوي • الوحدة الثالثة
+        </div>
+        <div
+          style={{
+            fontSize: 94,
+            fontWeight: 800,
+            color: '#FFFFFF',
+            lineHeight: 1.22,
+            transform: `translateY(${interpolate(pop, [0, 1], [36, 0])}px)`,
+            opacity: pop,
+          }}
+        >
+          الخط الزمني
+          <br />
+          <span style={{ color: '#E5B45B' }}>للدولة العثمانية</span>
+        </div>
+        <div
+          style={{
+            marginTop: 38,
+            fontSize: 38,
+            color: 'rgba(255,255,255,0.88)',
+            lineHeight: 1.6,
+            maxWidth: 820,
+            opacity: pop,
+          }}
+        >
+          11 محطة فاصلة من التأسيس في الأناضول حتى معاهدة لوزان وإلغاء الخلافة
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+const OutroScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame, fps, config: { damping: 16, stiffness: 100 } });
+
+  return (
+    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: "'Alexandria', 'IBM Plex Sans Arabic', sans-serif" }}>
+      <Img
+        src={staticFile('era4.jpg')}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(180deg, rgba(6,15,19,0.90) 0%, rgba(6,15,19,0.68) 50%, rgba(6,15,19,0.96) 100%)',
+        }}
+      />
+      <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', padding: '0 72px', textAlign: 'center' }}>
+        <div
+          style={{
+            fontSize: 64,
+            fontWeight: 800,
+            color: '#E5B45B',
+            marginBottom: 28,
+            opacity: pop,
+          }}
+        >
+          احفظ التواريخ في ذهنك
+        </div>
+        <div
+          style={{
+            fontSize: 40,
+            color: '#FFFFFF',
+            lineHeight: 1.7,
+            opacity: pop,
+          }}
+        >
+          1071 ملاذكرد • 1299 التأسيس • 1453 القسطنطينية
+          <br />
+          1516 مرج دابق • 1517 الريدانية • 1924 نهاية الخلافة
+        </div>
+        <div
+          style={{
+            marginTop: 52,
+            padding: '18px 42px',
+            borderRadius: 999,
+            backgroundColor: '#6EE7B7',
+            color: '#060F13',
+            fontSize: 32,
+            fontWeight: 800,
+            opacity: pop,
+          }}
+        >
+          راجع الدرس تفاعلياً قبل الامتحان
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx }) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+
+  const headerEnter = spring({ frame, fps, config: { damping: 18, stiffness: 130 } });
+  const cardEnter = spring({ frame: Math.max(0, frame - 8), fps, config: { damping: 18, stiffness: 115 } });
+  const imgScale = interpolate(frame, [0, durationInFrames], [1.02, 1.09], { extrapolateRight: 'clamp' });
+  const sceneProgress = interpolate(frame, [0, durationInFrames], [0, 100], { extrapolateRight: 'clamp' });
+  const totalProgress = ((idx + sceneProgress / 100) / MILESTONES.length) * 100;
+
+  const isEraChange = idx === 0 || MILESTONES[idx - 1].eraKey !== item.eraKey;
+
+  return (
+    <AbsoluteFill
+      dir="rtl"
+      style={{
+        backgroundColor: '#060F13',
+        fontFamily: "'Alexandria', 'IBM Plex Sans Arabic', sans-serif",
+        overflow: 'hidden',
+      }}
+    >
+      {isEraChange && <Audio src={staticFile('sfx/whoosh.wav')} volume={0.35} />}
+
+      {/* خلفية سينمائية نظيفة */}
+      <Img
+        src={staticFile(item.image)}
+        style={{
+          position: 'absolute',
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          transform: `scale(${imgScale})`,
+          opacity: 0.92,
+        }}
+      />
+
+      {/* تدرّج ذكي: داكن بالأعلى والأسفل، ومفتوح بالمنتصف لإظهار الصورة */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(180deg, rgba(6,15,19,0.92) 0%, rgba(6,15,19,0.78) 28%, rgba(6,15,19,0.20) 48%, rgba(6,15,19,0.76) 63%, rgba(6,15,19,0.95) 82%, rgba(6,15,19,0.98) 100%)',
+        }}
+      />
+
+      {/* شبكة توزيع عمودية متوازنة تملأ كامل الشاشة */}
       <AbsoluteFill
         style={{
-          background:
-            'linear-gradient(180deg, rgba(6,15,19,0.78) 0%, rgba(6,15,19,0.62) 48%, rgba(6,15,19,0.22) 78%, rgba(6,15,19,0.62) 100%)',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '88px 56px 128px 56px',
         }}
-      />
+      >
+        {/* المنطقة الأولى (الأعلى): شريط التقدم + الشارات + السنة + العنوان */}
+        <div
+          style={{
+            opacity: headerEnter,
+            transform: `translateY(${interpolate(headerEnter, [0, 1], [-18, 0])}px)`,
+          }}
+        >
+          {/* شريط التقدم الكلي */}
+          <div
+            style={{
+              width: '100%',
+              height: 8,
+              borderRadius: 99,
+              backgroundColor: 'rgba(255,255,255,0.18)',
+              overflow: 'hidden',
+              marginBottom: 28,
+            }}
+          >
+            <div
+              style={{
+                width: `${totalProgress}%`,
+                height: '100%',
+                borderRadius: 99,
+                backgroundColor: item.accent,
+              }}
+            />
+          </div>
+
+          {/* شارات الحقبة والموقع والرقم */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 34,
+              gap: 16,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  padding: '10px 26px',
+                  borderRadius: 999,
+                  border: `2px solid ${item.accent}`,
+                  color: item.accent,
+                  fontSize: 27,
+                  fontWeight: 700,
+                  backgroundColor: 'rgba(6,15,19,0.82)',
+                }}
+              >
+                {item.eraLabel}
+              </div>
+              <div
+                style={{
+                  padding: '10px 24px',
+                  borderRadius: 999,
+                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  color: '#FFFFFF',
+                  fontSize: 26,
+                  fontWeight: 600,
+                }}
+              >
+                {item.location}
+              </div>
+            </div>
+            <div
+              dir="ltr"
+              style={{
+                fontSize: 30,
+                fontWeight: 800,
+                color: 'rgba(255,255,255,0.9)',
+                letterSpacing: 1,
+              }}
+            >
+              {item.index} / 11
+            </div>
+          </div>
+
+          {/* السنة والعنوان */}
+          <div style={{ textAlign: 'right' }}>
+            <div
+              style={{
+                fontSize: item.year.length > 6 ? 102 : 128,
+                fontWeight: 800,
+                color: item.accent,
+                lineHeight: 1.05,
+                marginBottom: 14,
+              }}
+            >
+              {item.year}
+            </div>
+            <div
+              style={{
+                fontSize: 60,
+                fontWeight: 800,
+                color: '#FFFFFF',
+                lineHeight: 1.2,
+              }}
+            >
+              {item.title}
+            </div>
+            <div
+              style={{
+                width: 110,
+                height: 7,
+                borderRadius: 99,
+                backgroundColor: item.accent,
+                marginTop: 22,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* المنطقة الوسطى (تلقائية): نافذة تنفس نظيفة تظهر جمال الصورة التاريخية */}
+
+        {/* المنطقة الثالثة (الأسفل): لوحة الشرح الغنية المريحة لعين الطالب */}
+        <div
+          style={{
+            opacity: cardEnter,
+            transform: `translateY(${interpolate(cardEnter, [0, 1], [34, 0])}px)`,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: 'rgba(6, 15, 19, 0.90)',
+              border: `2px solid ${item.accent}55`,
+              borderRight: `12px solid ${item.accent}`,
+              borderRadius: 32,
+              padding: '42px 42px 36px 42px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 28,
+            }}
+          >
+            {/* شارة القائد */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{
+                  backgroundColor: item.accent,
+                  color: '#060F13',
+                  padding: '10px 28px',
+                  borderRadius: 16,
+                  fontSize: 30,
+                  fontWeight: 800,
+                }}
+              >
+                {item.leader}
+              </div>
+              <div style={{ fontSize: 25, fontWeight: 700, color: 'rgba(255,255,255,0.60)' }}>
+                ملخص المحطة
+              </div>
+            </div>
+
+            {/* الشرح الأساسي */}
+            <div
+              style={{
+                fontFamily: "'IBM Plex Sans Arabic', 'Alexandria', sans-serif",
+                fontSize: 44,
+                fontWeight: 700,
+                color: '#FFFFFF',
+                lineHeight: 1.58,
+              }}
+            >
+              {item.summary}
+            </div>
+
+            {/* نقطتا تركيز سريعتان تملآن الفراغ بفائدة بصرية وتعليمية */}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 18,
+                paddingTop: 22,
+                borderTop: '1px solid rgba(255,255,255,0.14)',
+              }}
+            >
+              {item.points.map((pt, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 18,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 99,
+                      backgroundColor: item.accent,
+                      marginTop: 18,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div
+                    style={{
+                      fontFamily: "'IBM Plex Sans Arabic', 'Alexandria', sans-serif",
+                      fontSize: 34,
+                      fontWeight: 500,
+                      color: 'rgba(255,255,255,0.92)',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {pt}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* شريط مفتاح الحفظ للامتحان */}
+            <div
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.08)',
+                border: `1.5px solid ${item.accent}44`,
+                borderRadius: 20,
+                padding: '18px 26px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+              }}
+            >
+              <span
+                style={{
+                  color: item.accent,
+                  fontSize: 27,
+                  fontWeight: 800,
+                  flexShrink: 0,
+                }}
+              >
+                للامتحان:
+              </span>
+              <span
+                style={{
+                  color: '#FFFFFF',
+                  fontSize: 30,
+                  fontWeight: 600,
+                  lineHeight: 1.35,
+                }}
+              >
+                {item.examKey}
+              </span>
+            </div>
+          </div>
+
+          {/* شريط المحطات الـ11 السفلي */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 14,
+              marginTop: 28,
+            }}
+          >
+            {MILESTONES.map((m, i) => {
+              const active = i === idx;
+              const passed = i < idx;
+              return (
+                <div
+                  key={m.index}
+                  style={{
+                    width: active ? 46 : 14,
+                    height: 14,
+                    borderRadius: 99,
+                    backgroundColor: active
+                      ? item.accent
+                      : passed
+                      ? 'rgba(255,255,255,0.55)'
+                      : 'rgba(255,255,255,0.20)',
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-const SceneFade: React.FC<{ children: React.ReactNode; duration: number }> = ({ children, duration }) => {
-  const frame = useCurrentFrame();
-  const inP = interpolate(frame, [0, 18], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const outP = interpolate(frame, [duration - 18, duration], [0, 1], { easing: EASE_EXIT, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  return <AbsoluteFill style={{ opacity: inP * (1 - outP) }}>{children}</AbsoluteFill>;
-};
-
-const IntroV2: React.FC = () => {
-  const frame = useCurrentFrame();
+export const OttomanTimelineV2: React.FC = () => {
   const { fps } = useVideoConfig();
-  const pop = spring({ frame, fps, config: { damping: 14, stiffness: 150, mass: 0.8 } });
-  return (
-    <SceneFade duration={INTRO_DURATION}>
-      <EraBackdrop file="era2.jpg" duration={INTRO_DURATION} />
-      <AbsoluteFill style={{ justifyContent: 'flex-start', alignItems: 'center', paddingTop: 320, paddingInline: 80, textAlign: 'center', direction: 'rtl' }}>
-        <div style={{ fontFamily: FONT_HERITAGE, fontSize: 52, color: '#f0d78c', marginBottom: 22 }}>
-          وثائقي تاريخ ثالث ثانوي
-        </div>
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: 84,
-            fontWeight: 900,
-            color: '#f8fafc',
-            lineHeight: 1.28,
-            transform: `scale(${interpolate(pop, [0, 1], [1.14, 1])})`,
-            textShadow: '0 8px 30px rgba(0,0,0,0.75)',
-          }}
-        >
-          دولة الخلافة
-          <br />
-          <span style={{ color: '#f0d78c' }}>العثمانية</span>
-        </div>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 46, fontWeight: 800, color: '#86efac', marginTop: 30, direction: 'ltr' }}>
-          1071 — 1924
-        </div>
-      </AbsoluteFill>
-    </SceneFade>
-  );
-};
-
-const MilestoneV2: React.FC<{ item: Milestone; index: number; total: number }> = ({ item, index, total }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const theme = STAGE_THEME[item.stage];
-
-  const yearPop = spring({ frame, fps, config: { damping: 14, stiffness: 160, mass: 0.8 } });
-  const textP = interpolate(frame, [12, 42], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const cardP = interpolate(frame, [26, 60], [0, 1], { easing: EASE_GLIDE, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const overallPct = ((index + 1) / total) * 100;
 
   return (
-    <SceneFade duration={item.duration}>
-      <EraBackdrop file={item.bgFile} duration={item.duration} />
+    <AbsoluteFill style={{ backgroundColor: '#060F13' }}>
+      <Audio src={staticFile('vo.wav')} volume={1} />
 
-      {/* مؤثر whoosh خفيف عند الانتقال إلى حقبة بصرية جديدة */}
-      {item.eraSwitch && (
-        <Sequence from={0} durationInFrames={18}>
-          <Audio src={staticFile('sfx/whoosh.wav')} volume={0.28} />
-        </Sequence>
-      )}
-
-      {/* شريط التقدم العلوي */}
-      <div style={{ position: 'absolute', top: 64, left: 70, right: 70, height: 7, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 999, overflow: 'hidden' }}>
-        <div style={{ width: `${overallPct}%`, height: '100%', backgroundColor: theme.light }} />
-      </div>
-
-      <AbsoluteFill style={{ padding: '124px 68px 0', direction: 'rtl', justifyContent: 'flex-start' }}>
-        {/* شريط المرحلة + الموقع الجغرافي */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, opacity: textP }}>
-          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-            <span style={{ fontFamily: FONT_BODY, fontSize: 28, fontWeight: 700, color: theme.light, backgroundColor: 'rgba(6,15,19,0.78)', border: `2px solid ${theme.border}`, padding: '8px 24px', borderRadius: 999 }}>
-              {theme.label}
-            </span>
-            <span style={{ fontFamily: FONT_BODY, fontSize: 28, fontWeight: 700, color: '#f8fafc', backgroundColor: 'rgba(255,255,255,0.14)', padding: '8px 22px', borderRadius: 999 }}>
-              📍 {item.location}
-            </span>
-          </div>
-          <span style={{ fontFamily: FONT_HEAD, fontSize: 28, fontWeight: 800, color: '#f8fafc', direction: 'ltr' }}>
-            {String(index + 1).padStart(2, '0')} / {total}
-          </span>
-        </div>
-
-        {/* السنة + العنوان */}
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: item.year.length > 6 ? 96 : 132,
-            fontWeight: 900,
-            color: theme.light,
-            lineHeight: 1.12,
-            textShadow: '0 8px 28px rgba(0,0,0,0.8)',
-            transform: `scale(${interpolate(yearPop, [0, 1], [0.88, 1])})`,
-            transformOrigin: 'right center',
-          }}
-        >
-          {item.year}
-        </div>
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: 74,
-            fontWeight: 800,
-            color: '#f8fafc',
-            lineHeight: 1.28,
-            marginTop: 12,
-            marginBottom: 38,
-            textShadow: '0 6px 24px rgba(0,0,0,0.85)',
-            opacity: textP,
-          }}
-        >
-          {item.title}
-        </div>
-
-        {/* بطاقة الشرح الزجاجية (في الجزء العلوي-الأوسط ليبقى المشهد ظاهراً بوضوح تحتها) */}
-        <div
-          style={{
-            backgroundColor: 'rgba(6, 15, 19, 0.72)',
-            border: `2.5px solid ${theme.border}`,
-            borderRight: `12px solid ${theme.accent}`,
-            borderRadius: 34,
-            padding: '44px 42px',
-            backdropFilter: 'blur(8px)',
-            opacity: cardP,
-            transform: `translateY(${interpolate(cardP, [0, 1], [32, 0])}px)`,
-          }}
-        >
-          <div style={{ display: 'inline-block', fontFamily: FONT_HEAD, fontSize: 38, fontWeight: 800, color: '#071216', backgroundColor: theme.light, padding: '10px 28px', borderRadius: 16, marginBottom: 24 }}>
-            {item.highlight}
-          </div>
-          <div style={{ fontFamily: FONT_BODY, fontSize: 58, fontWeight: 700, color: '#f8fafc', lineHeight: 1.54 }}>
-            {item.desc}
-          </div>
-        </div>
-      </AbsoluteFill>
-    </SceneFade>
-  );
-};
-
-const OutroV2: React.FC = () => (
-  <SceneFade duration={OUTRO_DURATION}>
-    <EraBackdrop file="era4.jpg" duration={OUTRO_DURATION} />
-    <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', paddingInline: 80, textAlign: 'center', direction: 'rtl' }}>
-      <div style={{ fontFamily: FONT_HERITAGE, fontSize: 54, color: '#f0d78c', marginBottom: 22 }}>
-        ثبّت التواريخ باختبار تفاعلي
-      </div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 66, fontWeight: 900, color: '#f8fafc', lineHeight: 1.38, textShadow: '0 6px 24px rgba(0,0,0,0.75)' }}>
-        بطاقات حفظ · مقالي · اختبارات
-        <br />
-        تعمل أوفلاين بالكامل
-      </div>
-      <div style={{ marginTop: 52, fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 700, color: '#071216', backgroundColor: '#f0d78c', borderRadius: 999, padding: '20px 42px', direction: 'ltr' }}>
-        mmalaa68-gif.github.io/ottoman-review
-      </div>
-    </AbsoluteFill>
-  </SceneFade>
-);
-
-export const OttomanTimelineV2: React.FC = () => (
-  <AbsoluteFill>
-    <GoogleFonts />
-    <Audio src={staticFile('vo.wav')} volume={1} />
-    <Sequence from={0} durationInFrames={INTRO_DURATION}><IntroV2 /></Sequence>
-    {MILESTONES.map((item, idx) => (
-      <Sequence key={item.year} from={item.from} durationInFrames={item.duration}>
-        <MilestoneV2 item={item} index={idx} total={MILESTONES.length} />
+      <Sequence from={0} durationInFrames={Math.round(5.35 * fps)}>
+        <IntroScene />
       </Sequence>
-    ))}
-    <Sequence from={OUTRO_FROM} durationInFrames={OUTRO_DURATION}><OutroV2 /></Sequence>
-  </AbsoluteFill>
-);
+
+      {MILESTONES.map((item, idx) => {
+        const from = Math.round(item.startSec * fps);
+        const duration = Math.max(1, Math.round((item.endSec - item.startSec) * fps));
+        return (
+          <Sequence key={item.index} from={from} durationInFrames={duration}>
+            <MilestoneScene item={item} idx={idx} />
+          </Sequence>
+        );
+      })}
+
+      <Sequence from={Math.round(154.1 * fps)} durationInFrames={Math.round((162.5 - 154.1) * fps)}>
+        <OutroScene />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+export default OttomanTimelineV2;
