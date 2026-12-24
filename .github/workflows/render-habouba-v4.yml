@@ -6,6 +6,7 @@ on:
     paths:
       - "src/habouba-v4/**"
       - "src/habouba-v4-index.tsx"
+      - "scripts/build_habouba_v4_audio.py"
       - ".github/workflows/render-habouba-v4.yml"
 
 jobs:
@@ -40,17 +41,19 @@ jobs:
               "public/bin-habouba/${c}_norm.mp4"
           done
 
-      - name: Ensure soundtrack exists
+      - name: Build soundtrack v4 with subtle steam SFX
         run: |
           if [ ! -f public/bin-habouba/soundtrack_v2.mp3 ]; then
             pip install --quiet pillow
             python3 scripts/build_habouba_v2_assets.py
           fi
+          python3 scripts/build_habouba_v4_audio.py
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/bin-habouba/soundtrack_v4.mp3
 
-      - name: Render V4 commercial MP4
+      - name: Render final V4 commercial MP4
         run: |
           mkdir -p out/qa-v4
-          npx remotion render src/habouba-v4-index.tsx HaboubaRoasteryV4 out/habouba-roastery-v4.mp4 --codec=h264 --crf=18 --gl=swangle
+          npx remotion render src/habouba-v4-index.tsx HaboubaRoasteryV4 out/habouba-roastery-v4-final.mp4 --codec=h264 --crf=18 --gl=swangle
 
       - name: Render 7 QA inspection frames
         run: |
@@ -58,10 +61,10 @@ jobs:
             npx remotion still src/habouba-v4-index.tsx HaboubaRoasteryV4 "out/qa-v4/frame_${f}.png" --frame="${f}" --gl=swangle
           done
 
-      - name: Upload V4 video & QA stills
+      - name: Upload final V4 video & QA stills
         uses: actions/upload-artifact@v4
         with:
-          name: habouba-roastery-v4
+          name: habouba-roastery-v4-final
           path: |
-            out/habouba-roastery-v4.mp4
+            out/habouba-roastery-v4-final.mp4
             out/qa-v4/*.png
