@@ -1,12 +1,21 @@
 import React from 'react';
 import { Composition, registerRoot } from 'remotion';
-import { StudioNewsBroadcast, StudioNewsProps } from './StudioNewsBroadcast';
+import { z } from 'zod';
+import { StudioNewsBroadcast } from './StudioNewsBroadcast';
+
+const studioNewsSchema = z.object({
+  postSrc: z.string().optional(),
+  mapSrc: z.string().optional(),
+  audioSrc: z.string().optional(),
+  enableAudio: z.boolean().optional(),
+});
 
 const Root: React.FC = () => {
   return (
-    <Composition<React.FC<StudioNewsProps>, StudioNewsProps>
+    <Composition
       id="StudioNewsBroadcast"
-      component={StudioNewsBroadcast}
+      component={StudioNewsBroadcast as React.ComponentType<z.infer<typeof studioNewsSchema>>}
+      schema={studioNewsSchema}
       durationInFrames={900}
       fps={30}
       width={1920}
@@ -14,7 +23,7 @@ const Root: React.FC = () => {
       defaultProps={{
         postSrc: 'news/post.jpg',
         mapSrc: 'news/map.jpg',
-        audioSrc: 'news/voiceover.mp3',
+        audioSrc: 'news/studio-bed.mp3',
         enableAudio: true,
       }}
     />
