@@ -1,0 +1,81 @@
+name: Auto Render (On Push)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "render-target.txt"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install system deps & fix Chromium sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install npm dependencies
+        run: npm ci || npm install
+
+      - name: Read target from render-target.txt
+        id: target
+        run: |
+          LINE=$(tr -d '\r\n ' < render-target.txt)
+          VIDEO=$(echo "$LINE" | cut -d'|' -f1)
+          MODE=$(echo "$LINE" | cut -d'|' -f2)
+          FRAME=$(echo "$LINE" | cut -d'|' -f3)
+          [ -z "$MODE" ] && MODE="full"
+          [ -z "$FRAME" ] && FRAME="240"
+
+          case "$VIDEO" in
+            ottoman-geo-atlas)         ENTRY="src/ottoman-geo-atlas-entry.tsx";          COMP="OttomanGeoAtlas" ;;
+            sevres-lausanne-editorial) ENTRY="src/sevres-lausanne-editorial-entry.tsx";  COMP="SevresLausanneEditorial" ;;
+            ottoman-master-pack)       ENTRY="src/ottoman-master-entry.tsx";             COMP="OttomanMasterPack" ;;
+            ottoman-timeline-v2)       ENTRY="src/ottoman-v2-entry.tsx";                 COMP="OttomanTimelineV2" ;;
+            studio-demo-test)          ENTRY="src/studio-demo-entry.tsx";                COMP="StudioDemoTest" ;;
+            ottoman-true-false)        ENTRY="src/ottoman-tf-entry.tsx";                 COMP="OttomanTrueFalse" ;;
+            lesson7-reform)            ENTRY="src/lesson7-reform-entry.tsx";             COMP="Lesson7Reform" ;;
+            shambat-cinema)            ENTRY="src/shambat-cinema-entry.tsx";             COMP="ShambatCinema" ;;
+            shambat-family-tree)       ENTRY="src/shambat-tree-entry.tsx";               COMP="ShambatFamilyTree" ;;
+            *) echo "Unknown video target: $VIDEO"; exit 1 ;;
+          esac
+
+          echo "video=$VIDEO" >> "$GITHUB_OUTPUT"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "frame=$FRAME" >> "$GITHUB_OUTPUT"
+          echo "entry=$ENTRY" >> "$GITHUB_OUTPUT"
+          echo "comp=$COMP" >> "$GITHUB_OUTPUT"
+          echo "Auto Target: $VIDEO ($MODE) -> $ENTRY / $COMP"
+
+      - name: Render Still QA
+        if: steps.target.outputs.mode == 'still'
+        run: |
+          mkdir -p out
+          npx remotion still "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" "out/${{ steps.target.outputs.video }}-run${{ github.run_number }}-preview.png" --frame="${{ steps.target.outputs.frame }}"
+
+      - name: Render Full MP4 & compress for WhatsApp
+        if: steps.target.outputs.mode == 'full'
+        run: |
+          mkdir -p out
+          npx remotion render "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" out/raw.mp4 --concurrency=4
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 128k "out/${{ steps.target.outputs.video }}-run${{ github.run_number }}.mp4"
+          rm -f out/raw.mp4
+          ls -lh out/
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.target.outputs.video }}-run${{ github.run_number }}
+          path: out/*
+          compression-level: 0
+          retention-days: 7
