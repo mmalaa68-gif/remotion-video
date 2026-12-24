@@ -19,10 +19,24 @@ jobs:
           node-version: "20"
           cache: "npm"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Install dependencies + Theatre Core (Apache-2.0) & Three.js
         run: |
           npm ci
           npm install --no-save @theatre/core three @types/three
+
+      - name: Build soundtrack_premium.mp3
+        run: |
+          if [ ! -f public/bin-habouba/soundtrack_premium.mp3 ]; then
+            python3 scripts/build_habouba_premium_audio.py
+          fi
+          ls -lh public/bin-habouba/soundtrack_premium.mp3
 
       - name: Render Theatre.js 3D Product Stage MP4
         run: |
