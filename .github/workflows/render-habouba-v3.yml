@@ -1,0 +1,69 @@
+name: Render Habouba Roastery 3D Commercial V3
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/habouba-v3/**"
+      - "src/habouba-v3-index.tsx"
+      - ".github/workflows/render-habouba-v3.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & optional rembg cutout engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --quiet pillow "rembg[cpu]" || echo "rembg fallback active"
+
+      - name: Install dependencies + Three.js (no lockfile churn)
+        run: |
+          npm ci
+          npm install --no-save three @types/three
+
+      - name: Normalize rotated clips to 1080x1920 30fps
+        run: |
+          for c in clip_01 clip_02; do
+            ffmpeg -y -i "public/bin-habouba/${c}.mp4" \
+              -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" \
+              -r 30 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -an \
+              "public/bin-habouba/${c}_norm.mp4"
+          done
+
+      - name: Ensure cutout & soundtrack exist
+        run: |
+          if [ ! -f public/bin-habouba/hero_cutout.png ] || [ ! -f public/bin-habouba/soundtrack_v2.mp3 ]; then
+            python3 scripts/build_habouba_v2_assets.py
+          fi
+          ls -lh public/bin-habouba/hero_cutout.png public/bin-habouba/soundtrack_v2.mp3
+
+      - name: Render 3D WebGL commercial MP4
+        run: |
+          mkdir -p out/qa-v3
+          npx remotion render src/habouba-v3-index.tsx HaboubaRoasteryV3 out/habouba-roastery-v3.mp4 --codec=h264 --crf=18 --gl=swangle
+
+      - name: Render 7 QA inspection frames
+        run: |
+          for f in 52 160 250 335 430 515 645; do
+            npx remotion still src/habouba-v3-index.tsx HaboubaRoasteryV3 "out/qa-v3/frame_${f}.png" --frame="${f}" --gl=swangle
+          done
+
+      - name: Upload V3 3D video & QA stills
+        uses: actions/upload-artifact@v4
+        with:
+          name: habouba-roastery-v3
+          path: |
+            out/habouba-roastery-v3.mp4
+            out/qa-v3/*.png
