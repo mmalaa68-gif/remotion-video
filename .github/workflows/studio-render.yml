@@ -96,7 +96,7 @@ jobs:
         if: ${{ inputs.mode == 'still' }}
         run: |
           mkdir -p out
-          npx remotion still "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" "out/${{ inputs.video }}-preview.png" --frame="${{ inputs.still_frame }}"
+          npx remotion still "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" "out/${{ inputs.video }}-run${{ github.run_number }}-preview.png" --frame="${{ inputs.still_frame }}"
           ls -lh out/
 
       - name: Render Full MP4 & compress for WhatsApp
@@ -104,13 +104,13 @@ jobs:
         run: |
           mkdir -p out
           npx remotion render "${{ steps.target.outputs.entry }}" "${{ steps.target.outputs.comp }}" out/raw.mp4 --codec=h264
-          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 128k "out/${{ inputs.video }}.mp4"
+          ffmpeg -y -i out/raw.mp4 -c:v libx264 -crf 24 -preset fast -movflags +faststart -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 128k "out/${{ inputs.video }}-run${{ github.run_number }}.mp4"
           rm -f out/raw.mp4
           ls -lh out/
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.video }}-${{ inputs.mode }}
+          name: ${{ inputs.video }}-run${{ github.run_number }}-${{ inputs.mode }}
           path: out/*
           compression-level: 0
           retention-days: 7
