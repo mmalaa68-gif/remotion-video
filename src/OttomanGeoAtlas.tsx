@@ -19,7 +19,7 @@ import { loadFont as loadCairo } from '@remotion/google-fonts/Cairo';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const worldData = require('world-atlas/countries-110m.json');
 
-export const OTTOMAN_GEO_DURATION = 990; // 33s @ 30fps
+export const OTTOMAN_GEO_DURATION = 1050; // 35s @ 30fps
 
 const { fontFamily: AMIRI } = loadAmiri('normal', {
   weights: ['700'],
@@ -42,7 +42,7 @@ const A = {
   teal: '#1F8A70',
   ink: '#0E161E',
   parchment: '#F7F1E6',
-  cardBg: 'rgba(6, 18, 26, 0.94)',
+  cardBg: 'rgba(6, 18, 26, 0.92)',
 };
 
 type BranchId = 'origin' | 'east' | 'levant' | 'europe';
@@ -55,10 +55,12 @@ interface Stop {
   title: string;
   leader: string;
   note: string;
-  coords: [number, number]; // [lon, lat]
+  coords: [number, number];
   color: string;
   branch: BranchId;
   zoom: number;
+  inMarmaraCluster?: boolean;
+  showInOutro?: boolean;
   labelOffset: { dx: number; dy: number; anchor: 'left' | 'right' };
 }
 
@@ -74,8 +76,10 @@ const STOPS: Stop[] = [
     coords: [30.18, 40.02],
     color: A.brass,
     branch: 'origin',
-    zoom: 1.95,
-    labelOffset: { dx: 20, dy: 28, anchor: 'left' },
+    zoom: 2.05,
+    inMarmaraCluster: true,
+    showInOutro: false,
+    labelOffset: { dx: 22, dy: -22, anchor: 'left' },
   },
   {
     id: 'bursa',
@@ -88,8 +92,10 @@ const STOPS: Stop[] = [
     coords: [29.06, 40.18],
     color: A.brass,
     branch: 'origin',
-    zoom: 1.95,
-    labelOffset: { dx: -22, dy: 30, anchor: 'right' },
+    zoom: 2.05,
+    inMarmaraCluster: true,
+    showInOutro: false,
+    labelOffset: { dx: -24, dy: 26, anchor: 'right' },
   },
   {
     id: 'constantinople',
@@ -102,8 +108,10 @@ const STOPS: Stop[] = [
     coords: [28.98, 41.01],
     color: A.teal,
     branch: 'origin',
-    zoom: 1.85,
-    labelOffset: { dx: -20, dy: -66, anchor: 'right' },
+    zoom: 1.9,
+    inMarmaraCluster: true,
+    showInOutro: true,
+    labelOffset: { dx: -22, dy: -56, anchor: 'right' },
   },
   {
     id: 'chaldiran',
@@ -116,8 +124,9 @@ const STOPS: Stop[] = [
     coords: [44.08, 39.09],
     color: A.gold,
     branch: 'east',
-    zoom: 1.65,
-    labelOffset: { dx: 20, dy: -22, anchor: 'left' },
+    zoom: 1.7,
+    showInOutro: true,
+    labelOffset: { dx: 22, dy: -22, anchor: 'left' },
   },
   {
     id: 'marj',
@@ -130,8 +139,9 @@ const STOPS: Stop[] = [
     coords: [37.25, 36.57],
     color: A.teal,
     branch: 'levant',
-    zoom: 1.65,
-    labelOffset: { dx: 20, dy: -16, anchor: 'left' },
+    zoom: 1.72,
+    showInOutro: false,
+    labelOffset: { dx: 22, dy: -16, anchor: 'left' },
   },
   {
     id: 'raydaniyya',
@@ -144,8 +154,9 @@ const STOPS: Stop[] = [
     coords: [31.24, 30.04],
     color: A.teal,
     branch: 'levant',
-    zoom: 1.55,
-    labelOffset: { dx: -22, dy: -16, anchor: 'right' },
+    zoom: 1.62,
+    showInOutro: true,
+    labelOffset: { dx: -24, dy: -18, anchor: 'right' },
   },
   {
     id: 'vienna',
@@ -158,8 +169,9 @@ const STOPS: Stop[] = [
     coords: [16.37, 48.21],
     color: A.vermilion,
     branch: 'europe',
-    zoom: 1.6,
-    labelOffset: { dx: -22, dy: -56, anchor: 'right' },
+    zoom: 1.62,
+    showInOutro: true,
+    labelOffset: { dx: -24, dy: -48, anchor: 'right' },
   },
   {
     id: 'sudan',
@@ -172,36 +184,26 @@ const STOPS: Stop[] = [
     coords: [32.56, 15.5],
     color: A.vermilion,
     branch: 'levant',
-    zoom: 1.48,
-    labelOffset: { dx: 22, dy: -22, anchor: 'left' },
+    zoom: 1.52,
+    showInOutro: true,
+    labelOffset: { dx: 24, dy: -22, anchor: 'left' },
   },
 ];
 
-// Clean curved quadratic path helper (no overlapping straight spaghetti!)
-function quadCurve(
-  p1: { x: number; y: number },
-  p2: { x: number; y: number },
-  bend: number
-) {
+function quadCurve(p1: { x: number; y: number }, p2: { x: number; y: number }, bend: number) {
   const mx = (p1.x + p2.x) / 2;
   const my = (p1.y + p2.y) / 2;
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
   const len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len;
-  const ny = dx / len;
-  const cx = mx + nx * bend;
-  const cy = my + ny * bend;
-  return {
-    d: `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
-    cx,
-    cy,
-  };
+  const cx = mx + (-dy / len) * bend;
+  const cy = my + (dx / len) * bend;
+  return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
 }
 
 const INTRO_END = 90;  // 0 - 3s
-const PER_STOP = 95;   // 8 * 95 = 760 frames (3 - 28.3s)
-const OUTRO_START = INTRO_END + STOPS.length * PER_STOP; // 850 (28.3 - 33s)
+const PER_STOP = 100;  // 8 * 100 = 800 frames (3 - 29.7s)
+const OUTRO_START = INTRO_END + STOPS.length * PER_STOP; // 890 (29.7 - 35s)
 
 export const OttomanGeoAtlas: React.FC = () => {
   const frame = useCurrentFrame();
@@ -209,8 +211,8 @@ export const OttomanGeoAtlas: React.FC = () => {
 
   const map = useMemo(() => {
     const projection = geoMercator()
-      .center([30.5, 33.0])
-      .scale(1060)
+      .center([30.2, 32.8])
+      .scale(1050)
       .translate([width * 0.5, height * 0.44]);
 
     const pathGen = geoPath(projection);
@@ -224,15 +226,14 @@ export const OttomanGeoAtlas: React.FC = () => {
 
     const byId = Object.fromEntries(pts.map((p) => [p.id, p]));
 
-    // Separate historically accurate campaign arcs originating from Constantinople
     const segments = [
-      { id: 's1', fromStop: 0, toStop: 1, branch: 'origin' as BranchId, color: A.brass, d: quadCurve(byId.sogut, byId.bursa, -16).d },
-      { id: 's2', fromStop: 1, toStop: 2, branch: 'origin' as BranchId, color: A.brass, d: quadCurve(byId.bursa, byId.constantinople, -18).d },
-      { id: 's3', fromStop: 2, toStop: 3, branch: 'east' as BranchId, color: A.gold, d: quadCurve(byId.constantinople, byId.chaldiran, -55).d },
-      { id: 's4', fromStop: 2, toStop: 4, branch: 'levant' as BranchId, color: A.teal, d: quadCurve(byId.constantinople, byId.marj, 38).d },
-      { id: 's5', fromStop: 4, toStop: 5, branch: 'levant' as BranchId, color: A.teal, d: quadCurve(byId.marj, byId.raydaniyya, 28).d },
-      { id: 's6', fromStop: 2, toStop: 6, branch: 'europe' as BranchId, color: A.vermilion, d: quadCurve(byId.constantinople, byId.vienna, -42).d },
-      { id: 's7', fromStop: 5, toStop: 7, branch: 'levant' as BranchId, color: A.vermilion, d: quadCurve(byId.raydaniyya, byId.sudan, 44).d },
+      { id: 's1', toStop: 1, color: A.brass, d: quadCurve(byId.sogut, byId.bursa, -18) },
+      { id: 's2', toStop: 2, color: A.brass, d: quadCurve(byId.bursa, byId.constantinople, -20) },
+      { id: 's3', toStop: 3, color: A.gold, d: quadCurve(byId.constantinople, byId.chaldiran, -58) },
+      { id: 's4', toStop: 4, color: A.teal, d: quadCurve(byId.constantinople, byId.marj, 40) },
+      { id: 's5', toStop: 5, color: A.teal, d: quadCurve(byId.marj, byId.raydaniyya, 28) },
+      { id: 's6', toStop: 6, color: A.vermilion, d: quadCurve(byId.constantinople, byId.vienna, -44) },
+      { id: 's7', toStop: 7, color: A.vermilion, d: quadCurve(byId.raydaniyya, byId.sudan, 46) },
     ].map((seg) => ({ ...seg, length: getLength(seg.d) }));
 
     return { countries, pathGen, graticule, pts, segments };
@@ -241,14 +242,11 @@ export const OttomanGeoAtlas: React.FC = () => {
   const isIntro = frame < INTRO_END;
   const isOutro = frame >= OUTRO_START;
 
-  const activeIdx = Math.min(
-    STOPS.length - 1,
-    Math.max(0, Math.floor((frame - INTRO_END) / PER_STOP))
-  );
+  const activeIdx = Math.min(STOPS.length - 1, Math.max(0, Math.floor((frame - INTRO_END) / PER_STOP)));
   const activeStop = map.pts[activeIdx];
   const localFrame = Math.max(0, frame - (INTRO_END + activeIdx * PER_STOP));
 
-  // Smooth cinematic camera glide targeting the active geographic coordinates!
+  // Smooth cinematic camera with mid-flight pull-out on long geographic leaps
   const camera = useMemo(() => {
     const centerX = width * 0.5;
     const centerY = height * 0.42;
@@ -257,15 +255,16 @@ export const OttomanGeoAtlas: React.FC = () => {
       return {
         x: centerX,
         y: centerY,
-        zoom: interpolate(frame, [0, INTRO_END], [0.98, 1.05], {
+        zoom: interpolate(frame, [0, INTRO_END], [0.96, 1.04], {
           easing: Easing.out(Easing.cubic),
           extrapolateRight: 'clamp',
         }),
       };
     }
+
     if (isOutro) {
       const prev = map.pts[STOPS.length - 1];
-      const t = interpolate(frame, [OUTRO_START, OUTRO_START + 55], [0, 1], {
+      const t = interpolate(frame, [OUTRO_START, OUTRO_START + 62], [0, 1], {
         easing: Easing.inOut(Easing.cubic),
         extrapolateLeft: 'clamp',
         extrapolateRight: 'clamp',
@@ -273,52 +272,50 @@ export const OttomanGeoAtlas: React.FC = () => {
       return {
         x: interpolate(t, [0, 1], [prev.x, centerX]),
         y: interpolate(t, [0, 1], [prev.y, centerY]),
-        zoom: interpolate(t, [0, 1], [prev.zoom, 1.0]),
+        zoom: interpolate(t, [0, 1], [prev.zoom, 0.98]),
       };
     }
 
-    const fromPt =
-      activeIdx === 0
-        ? { x: centerX, y: centerY, zoom: 1.05 }
-        : map.pts[activeIdx - 1];
+    const fromPt = activeIdx === 0 ? { x: centerX, y: centerY, zoom: 1.04 } : map.pts[activeIdx - 1];
     const toPt = map.pts[activeIdx];
-    const glide = interpolate(localFrame, [0, 34], [0, 1], {
+    const glide = interpolate(localFrame, [0, 46], [0, 1], {
       easing: Easing.inOut(Easing.cubic),
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
 
+    const dist = Math.hypot(toPt.x - fromPt.x, toPt.y - fromPt.y);
+    const zoomDip = dist > 220 ? Math.sin(glide * Math.PI) * 0.28 : 0;
+
     return {
       x: interpolate(glide, [0, 1], [fromPt.x, toPt.x]),
       y: interpolate(glide, [0, 1], [fromPt.y, toPt.y]),
-      zoom: interpolate(glide, [0, 1], [fromPt.zoom, toPt.zoom]),
+      zoom: Math.max(0.95, interpolate(glide, [0, 1], [fromPt.zoom, toPt.zoom]) - zoomDip),
     };
   }, [frame, isIntro, isOutro, activeIdx, localFrame, map.pts, width, height]);
 
-  // Inverse scale so map labels remain razor-crisp and evenly sized regardless of zoom
-  const labelScale = 1 / Math.pow(camera.zoom, 0.72);
-
-  const introPop = spring({ frame, fps, config: { damping: 16, stiffness: 110 } });
-  const cardPop = spring({ frame: Math.max(0, localFrame - 10), fps, config: { damping: 17, stiffness: 115 } });
-  const outroPop = spring({ frame: Math.max(0, frame - OUTRO_START - 20), fps, config: { damping: 16, stiffness: 105 } });
-
+  const labelScale = 1 / Math.pow(camera.zoom, 0.74);
   const camTx = width * 0.5 - camera.x * camera.zoom;
   const camTy = height * 0.42 - camera.y * camera.zoom;
 
+  const introPop = spring({ frame, fps, config: { damping: 16, stiffness: 110 } });
+  const cardPop = spring({ frame: Math.max(0, localFrame - 24), fps, config: { damping: 17, stiffness: 115 } });
+  const outroPop = spring({ frame: Math.max(0, frame - OUTRO_START - 24), fps, config: { damping: 16, stiffness: 105 } });
+
   return (
     <AbsoluteFill dir="rtl" style={{ backgroundColor: A.sea, fontFamily: CAIRO, overflow: 'hidden' }}>
-      {/* Audio Design */}
+      {/* Audio Cues */}
       <Audio src={staticFile('sfx/whoosh.wav')} volume={0.32} />
       {STOPS.map((_, i) => (
-        <Sequence key={`t-${i}`} from={INTRO_END + i * PER_STOP + 8} durationInFrames={16}>
+        <Sequence key={`tk-${i}`} from={INTRO_END + i * PER_STOP + 26} durationInFrames={16}>
           <Audio src={staticFile('sfx/tick.wav')} volume={0.28} />
         </Sequence>
       ))}
-      <Sequence from={OUTRO_START + 12} durationInFrames={45}>
+      <Sequence from={OUTRO_START + 18} durationInFrames={45}>
         <Audio src={staticFile('sfx/correct.wav')} volume={0.44} />
       </Sequence>
 
-      {/* Dynamic Camera Rig Layer */}
+      {/* Dynamic Camera Rig */}
       <div
         style={{
           position: 'absolute',
@@ -332,17 +329,14 @@ export const OttomanGeoAtlas: React.FC = () => {
       >
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
           <defs>
-            <radialGradient id="oceanV2" cx="50%" cy="42%" r="72%">
-              <stop offset="0%" stopColor="#133346" />
+            <radialGradient id="oceanV3" cx="50%" cy="42%" r="72%">
+              <stop offset="0%" stopColor="#14364A" />
               <stop offset="100%" stopColor={A.seaDeep} />
             </radialGradient>
           </defs>
-          <rect x={-600} y={-600} width={width + 1200} height={height + 1200} fill="url(#oceanV2)" />
+          <rect x={-700} y={-700} width={width + 1400} height={height + 1400} fill="url(#oceanV3)" />
+          <path d={map.graticule} fill="none" stroke={A.graticule} strokeWidth={1.1 / camera.zoom + 0.45} />
 
-          {/* Graticule lines */}
-          <path d={map.graticule} fill="none" stroke={A.graticule} strokeWidth={1.1 / camera.zoom + 0.5} />
-
-          {/* Natural Earth Countries */}
           {map.countries.map((f: any, idx: number) => (
             <path
               key={f.id || idx}
@@ -354,17 +348,17 @@ export const OttomanGeoAtlas: React.FC = () => {
             />
           ))}
 
-          {/* Non-crossing curved campaign arcs */}
+          {/* Progressive Curved Campaign Arcs synced with camera flight */}
           {map.segments.map((seg) => {
-            const segStart = INTRO_END + seg.toStop * PER_STOP - 10;
+            const segStart = INTRO_END + seg.toStop * PER_STOP - 6;
             const visible = isOutro || (!isIntro && frame >= segStart);
             if (!visible) return null;
 
             const isCurrent = !isOutro && activeIdx === seg.toStop;
             const drawPct = isOutro
               ? 1
-              : interpolate(frame, [segStart, segStart + 38], [0, 1], {
-                  easing: Easing.out(Easing.cubic),
+              : interpolate(frame, [segStart, segStart + 48], [0, 1], {
+                  easing: Easing.inOut(Easing.cubic),
                   extrapolateLeft: 'clamp',
                   extrapolateRight: 'clamp',
                 });
@@ -374,33 +368,34 @@ export const OttomanGeoAtlas: React.FC = () => {
             const angle = (Math.atan2(tan.y, tan.x) * 180) / Math.PI;
 
             return (
-              <g key={seg.id} opacity={isCurrent || isOutro ? 1 : 0.42}>
+              <g key={seg.id} opacity={isCurrent || isOutro ? 1 : 0.45}>
                 <path
                   d={seg.d}
                   fill="none"
                   stroke={seg.color}
-                  strokeWidth={(isCurrent ? 6.2 : 4.0) / Math.sqrt(camera.zoom)}
+                  strokeWidth={(isCurrent ? 6.5 : 4.2) / Math.sqrt(camera.zoom)}
                   strokeLinecap="round"
                   strokeDasharray={seg.length}
                   strokeDashoffset={seg.length - drawnLen}
                 />
                 {isCurrent && (
                   <g transform={`translate(${pt.x}, ${pt.y}) rotate(${angle}) scale(${1 / Math.sqrt(camera.zoom)})`}>
-                    <polygon points="15,0 -10,-8 -5,0 -10,8" fill={A.brass} stroke={A.ink} strokeWidth="2.2" />
+                    <polygon points="16,0 -11,-9 -5,0 -11,9" fill={A.brass} stroke={A.ink} strokeWidth="2.2" />
                   </g>
                 )}
               </g>
             );
           })}
 
-          {/* Markers + Cinematic Shockwave Ring */}
+          {/* City Pins + Arrival Pulse */}
           {map.pts.map((p, i) => {
-            const reached = isOutro || (!isIntro && frame >= INTRO_END + i * PER_STOP);
+            const arrival = INTRO_END + i * PER_STOP + 24;
+            const reached = isOutro || (!isIntro && frame >= arrival - 22);
             const isActive = !isIntro && !isOutro && i === activeIdx;
             if (!reached) return null;
 
             const inv = 1 / Math.sqrt(camera.zoom);
-            const pulse = (localFrame % 32) / 32;
+            const pulse = ((localFrame + 8) % 34) / 34;
 
             return (
               <g key={p.id}>
@@ -409,16 +404,16 @@ export const OttomanGeoAtlas: React.FC = () => {
                     <circle
                       cx={p.x}
                       cy={p.y}
-                      r={(16 + pulse * 30) * inv}
+                      r={(16 + pulse * 32) * inv}
                       fill="none"
                       stroke={p.color}
-                      strokeWidth={3.2 * inv}
+                      strokeWidth={3.4 * inv}
                       opacity={Math.max(0.08, 1 - pulse)}
                     />
                     <circle
                       cx={p.x}
                       cy={p.y}
-                      r={(12 + ((pulse + 0.5) % 1) * 24) * inv}
+                      r={(11 + ((pulse + 0.5) % 1) * 24) * inv}
                       fill="none"
                       stroke={A.parchment}
                       strokeWidth={1.6 * inv}
@@ -429,25 +424,31 @@ export const OttomanGeoAtlas: React.FC = () => {
                 <circle
                   cx={p.x}
                   cy={p.y}
-                  r={(isActive ? 11.5 : 6.8) * inv}
-                  fill={isActive ? p.color : A.ink}
+                  r={(isActive ? 12 : isOutro && p.showInOutro ? 8.5 : 6.2) * inv}
+                  fill={isActive ? p.color : isOutro && p.showInOutro ? p.color : A.ink}
                   stroke={A.parchment}
-                  strokeWidth={(isActive ? 3.2 : 2.2) * inv}
+                  strokeWidth={(isActive ? 3.2 : 2.1) * inv}
                 />
               </g>
             );
           })}
         </svg>
 
-        {/* Counter-scaled Crisp HTML dir="rtl" Map Labels */}
+        {/* Smart De-cluttered Map Labels (Zero overlap around Constantinople!) */}
         {!isIntro &&
           map.pts.map((p, i) => {
-            const reached = isOutro || frame >= INTRO_END + i * PER_STOP;
+            const reached = isOutro || frame >= INTRO_END + i * PER_STOP + 18;
             const isActive = !isOutro && i === activeIdx;
             if (!reached) return null;
 
-            // Show subtle city labels on non-active stops to avoid clutter
+            // Hide crowded Marmara neighbor labels when zooming inside Marmara cluster or in Outro
+            if (isOutro && !p.showInOutro) return null;
+            if (!isOutro && !isActive && p.inMarmaraCluster && activeStop.inMarmaraCluster) return null;
+
             const showFull = isActive || isOutro;
+            const lblPop = isActive
+              ? spring({ frame: Math.max(0, localFrame - 20), fps, config: { damping: 16, stiffness: 130 } })
+              : 1;
 
             return (
               <div
@@ -457,17 +458,17 @@ export const OttomanGeoAtlas: React.FC = () => {
                   left: p.labelOffset.anchor === 'left' ? p.x + p.labelOffset.dx : undefined,
                   right: p.labelOffset.anchor === 'right' ? width - p.x - p.labelOffset.dx : undefined,
                   top: p.y + p.labelOffset.dy,
-                  transform: `scale(${labelScale})`,
+                  transform: `scale(${labelScale * (isActive ? interpolate(lblPop, [0, 1], [0.82, 1]) : 1)})`,
                   transformOrigin: p.labelOffset.anchor === 'left' ? 'left center' : 'right center',
-                  backgroundColor: isActive ? p.color : 'rgba(6, 18, 26, 0.86)',
+                  backgroundColor: isActive ? p.color : 'rgba(6, 18, 26, 0.90)',
                   color: isActive ? A.ink : A.parchment,
-                  border: `1.5px solid ${isActive ? A.ink : 'rgba(217,164,65,0.65)'}`,
+                  border: `1.5px solid ${isActive ? A.ink : 'rgba(217,164,65,0.68)'}`,
                   borderRadius: 10,
                   padding: showFull ? '6px 14px' : '4px 10px',
-                  fontSize: showFull ? 23 : 17,
+                  fontSize: showFull ? 22 : 16,
                   fontWeight: 800,
                   whiteSpace: 'nowrap',
-                  opacity: isActive ? 1 : isOutro ? 0.92 : 0.56,
+                  opacity: isActive ? lblPop : isOutro ? 0.92 : 0.50,
                   lineHeight: 1.2,
                 }}
               >
@@ -477,12 +478,12 @@ export const OttomanGeoAtlas: React.FC = () => {
           })}
       </div>
 
-      {/* Subtle Vignette + Crisp Outer Frame */}
+      {/* Vignette + Brass Atlas Border */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(circle at 50% 42%, transparent 48%, rgba(6,18,26,0.58) 100%)',
+          background: 'radial-gradient(circle at 50% 42%, transparent 48%, rgba(6,18,26,0.56) 100%)',
           pointerEvents: 'none',
         }}
       />
@@ -495,7 +496,7 @@ export const OttomanGeoAtlas: React.FC = () => {
         }}
       />
 
-      {/* Top HUD Bar */}
+      {/* Top HUD */}
       <div
         style={{
           position: 'absolute',
@@ -541,7 +542,7 @@ export const OttomanGeoAtlas: React.FC = () => {
       {isIntro && (
         <AbsoluteFill
           style={{
-            background: 'linear-gradient(180deg, rgba(6,18,26,0.54) 0%, rgba(6,18,26,0.82) 100%)',
+            background: 'linear-gradient(180deg, rgba(6,18,26,0.52) 0%, rgba(6,18,26,0.82) 100%)',
             justifyContent: 'center',
             alignItems: 'center',
             padding: '0 72px',
@@ -570,7 +571,7 @@ export const OttomanGeoAtlas: React.FC = () => {
         </AbsoluteFill>
       )}
 
-      {/* Sleek Lower Cinematic Dossier Card */}
+      {/* Lower Dossier Card */}
       {!isIntro && !isOutro && (
         <div
           style={{
@@ -587,7 +588,7 @@ export const OttomanGeoAtlas: React.FC = () => {
             transform: `translateY(${interpolate(cardPop, [0, 1], [26, 0])}px)`,
           }}
         >
-          <div style={{ padding: '30px 36px 26px 36px' }}>
+          <div style={{ padding: '28px 34px 24px 34px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
                 <span style={{ fontFamily: AMIRI, fontSize: 64, fontWeight: 700, color: activeStop.color, lineHeight: 1 }}>
@@ -610,13 +611,10 @@ export const OttomanGeoAtlas: React.FC = () => {
                 {activeStop.leader}
               </div>
             </div>
-
-            <div style={{ fontSize: 33, fontWeight: 700, color: '#E8EFF3', lineHeight: 1.48 }}>
+            <div style={{ fontSize: 32, fontWeight: 700, color: '#E8EFF3', lineHeight: 1.48 }}>
               {activeStop.note}
             </div>
           </div>
-
-          {/* Minimal Bottom Progress Strip */}
           <div style={{ height: 6, width: '100%', backgroundColor: 'rgba(255,255,255,0.12)' }}>
             <div
               style={{
@@ -629,29 +627,60 @@ export const OttomanGeoAtlas: React.FC = () => {
         </div>
       )}
 
-      {/* Outro Three-Continent Panorama Card */}
+      {/* Integrated Outro Gradient Horizon Bar (keeps 75% of the map open!) */}
       {isOutro && (
         <div
           style={{
             position: 'absolute',
-            bottom: 84,
-            right: 52,
-            left: 52,
-            backgroundColor: A.cardBg,
-            border: `2px solid ${A.brass}`,
-            borderRadius: 24,
-            padding: '36px 40px',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            padding: '110px 56px 76px 56px',
+            background: 'linear-gradient(180deg, rgba(6,18,26,0) 0%, rgba(6,18,26,0.88) 42%, rgba(6,18,26,0.98) 100%)',
             textAlign: 'center',
             opacity: outroPop,
-            transform: `translateY(${interpolate(outroPop, [0, 1], [24, 0])}px)`,
+            transform: `translateY(${interpolate(outroPop, [0, 1], [22, 0])}px)`,
           }}
         >
-          <div style={{ fontFamily: AMIRI, fontSize: 60, fontWeight: 700, color: A.brass, marginBottom: 10 }}>
+          <div style={{ fontFamily: AMIRI, fontSize: 64, fontWeight: 700, color: A.brass, marginBottom: 18 }}>
             أربع جبهات على خريطة واحدة
           </div>
-          <div style={{ fontSize: 30, fontWeight: 700, color: A.parchment, marginBottom: 20 }}>
-            الأناضول • شرق المتوسط والصفويون • قلب أوروبا • وادي النيل والسودان
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              gap: 18,
+              marginBottom: 24,
+            }}
+          >
+            {[
+              { c: A.brass, t: 'التأسيس' },
+              { c: A.gold, t: 'الجبهة الشرقية' },
+              { c: A.teal, t: 'المشرق ومصر' },
+              { c: A.vermilion, t: 'أوروبا والسودان' },
+            ].map((lg) => (
+              <div
+                key={lg.t}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  backgroundColor: 'rgba(255,255,255,0.08)',
+                  borderRadius: 999,
+                  padding: '7px 18px',
+                  fontSize: 23,
+                  fontWeight: 800,
+                  color: A.parchment,
+                }}
+              >
+                <span style={{ width: 12, height: 12, borderRadius: 99, backgroundColor: lg.c, display: 'inline-block' }} />
+                <span>{lg.t}</span>
+              </div>
+            ))}
           </div>
+
           <div
             style={{
               display: 'inline-block',
@@ -659,11 +688,11 @@ export const OttomanGeoAtlas: React.FC = () => {
               color: A.parchment,
               padding: '12px 34px',
               borderRadius: 999,
-              fontSize: 27,
+              fontSize: 26,
               fontWeight: 800,
             }}
           >
-            اختبر حفظك: mmalaa68-gif.github.io/ottoman-review
+            mmalaa68-gif.github.io/ottoman-review
           </div>
         </div>
       )}
