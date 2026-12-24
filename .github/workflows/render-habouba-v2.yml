@@ -1,0 +1,67 @@
+name: Render Habouba Roastery Commercial V2
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/habouba-v2/**"
+      - "src/habouba-v2-index.tsx"
+      - "scripts/build_habouba_v2_assets.py"
+      - ".github/workflows/render-habouba-v2.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & Python cutout engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --quiet pillow "rembg[cpu]" || echo "rembg optional install skipped"
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Normalize rotated clips to 1080x1920 30fps
+        run: |
+          for c in clip_01 clip_02; do
+            ffmpeg -y -i "public/bin-habouba/${c}.mp4" \
+              -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" \
+              -r 30 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -an \
+              "public/bin-habouba/${c}_norm.mp4"
+          done
+
+      - name: Generate cutout, grain tile, and V2 soundtrack
+        run: |
+          python3 scripts/build_habouba_v2_assets.py
+          ls -lh public/bin-habouba/hero_cutout.png public/bin-habouba/soundtrack_v2.mp3
+
+      - name: Render V2 commercial MP4
+        run: |
+          mkdir -p out/qa-v2
+          npx remotion render src/habouba-v2-index.tsx HaboubaRoasteryV2 out/habouba-roastery-v2.mp4 --codec=h264 --crf=18
+
+      - name: Render 8 shot QA frames
+        run: |
+          for f in 35 118 195 268 338 410 480 585; do
+            npx remotion still src/habouba-v2-index.tsx HaboubaRoasteryV2 "out/qa-v2/frame_${f}.png" --frame="${f}"
+          done
+
+      - name: Upload V2 video & QA stills
+        uses: actions/upload-artifact@v4
+        with:
+          name: habouba-roastery-v2
+          path: |
+            out/habouba-roastery-v2.mp4
+            out/qa-v2/*.png
+            public/bin-habouba/hero_cutout.png
