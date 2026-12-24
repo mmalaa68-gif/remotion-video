@@ -11,6 +11,10 @@ import {
   useVideoConfig,
 } from 'remotion';
 
+export const OTTOMAN_V2_DURATION = 4875;
+
+const FONT_FAMILY = "'Cairo', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif";
+
 type EraKey = 'era1' | 'era2' | 'era3' | 'era4';
 
 interface Milestone {
@@ -53,7 +57,7 @@ const MILESTONES: Milestone[] = [
       'أضعفت السيطرة البيزنطية في آسيا الصغرى',
       'مهّدت لظهور الإمارات التركية ومنها العثمانية',
     ],
-    examKey: 'بداية الاستيطان التركي الإسلامي في الأناضول',
+    examKey: 'بداية الاستيطان التركي في الأناضول',
     startSec: 5.35,
     endSec: 18.73,
   },
@@ -67,9 +71,9 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era1',
     image: ERA_STYLES.era1.image,
     accent: ERA_STYLES.era1.accent,
-    summary: 'أعلن عثمان استقلال إمارته بعد ضعف دولة السلاجقة، لتبدأ نواة الدولة العثمانية.',
+    summary: 'أعلن عثمان استقلال إمارته بعد ضعف السلاجقة، لتبدأ نواة الدولة العثمانية.',
     points: [
-      'استفاد من موقع إمارته على حدود الدولة البيزنطية',
+      'استفاد من موقع إمارته على حدود البيزنطيين',
       'حمل لقب المؤسس الأول وتبعه ابنه أورخان',
     ],
     examKey: 'عام التأسيس الرسمي للدولة العثمانية',
@@ -88,7 +92,7 @@ const MILESTONES: Milestone[] = [
     accent: ERA_STYLES.era1.accent,
     summary: 'فتحها أورخان وجعلها أول عاصمة منظمة للدولة العثمانية الناشئة.',
     points: [
-      'تحولت الإمارة من قبيلة متنقلة إلى دولة مستقرة',
+      'تحولت الإمارة من قبيلة إلى دولة مستقرة',
       'أصبحت مركزاً إدارياً وعسكرياً للتوسع غرباً',
     ],
     examKey: 'بورصة أول عاصمة عثمانية منظمة',
@@ -105,7 +109,7 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era1',
     image: ERA_STYLES.era1.image,
     accent: ERA_STYLES.era1.accent,
-    summary: 'هزيمة قاسية للعثمانيين وأسر السلطان بايزيد، فدخلت الدولة فترة ضعف مؤقتة.',
+    summary: 'هزيمة قاسية وأسر السلطان بايزيد، فدخلت الدولة فترة ضعف مؤقتة.',
     points: [
       'أدت إلى صراع داخلي بين أبناء السلطان',
       'أخّرت فتح القسطنطينية قرابة نصف قرن',
@@ -124,10 +128,10 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era2',
     image: ERA_STYLES.era2.image,
     accent: ERA_STYLES.era2.accent,
-    summary: 'فتحها محمد الفاتح واتخذها عاصمة جديدة للدولة وحوّل أيا صوفيا إلى جامع.',
+    summary: 'فتحها محمد الفاتح واتخذها عاصمة جديدة وحوّل أيا صوفيا إلى جامع.',
     points: [
       'أسقط الدولة البيزنطية بعد أكثر من ألف عام',
-      'أحكم العثمانيون السيطرة على ممرات البحر الأسود',
+      'أحكم السيطرة على ممرات البحر الأسود',
     ],
     examKey: 'بداية العصر الذهبي وانتقال العاصمة لإسطنبول',
     startSec: 57.92,
@@ -143,9 +147,9 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era3',
     image: ERA_STYLES.era3.image,
     accent: ERA_STYLES.era3.accent,
-    summary: 'انتصر سليم الأول على الدولة الصفوية بفضل المدفعية والبنادق، فأمّن الحدود الشرقية.',
+    summary: 'انتصر سليم الأول على الصفويين بالمدفعية والبنادق، فأمّن الحدود الشرقية.',
     points: [
-      'كانت المواجهة الفاصلة لوقف التمدد الصفوي',
+      'مواجهة فاصلة لوقف التمدد الصفوي',
       'مهّدت لتوجه العثمانيين نحو الشام ومصر',
     ],
     examKey: 'تفوق السلاح الناري العثماني في جالديران',
@@ -162,12 +166,12 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era3',
     image: ERA_STYLES.era3.image,
     accent: ERA_STYLES.era3.accent,
-    summary: 'هزم العثمانيون المماليك ومات السلطان الغوري، فدخلت بلاد الشام تحت حكمهم.',
+    summary: 'هزم العثمانيون المماليك ومات الغوري، فدخلت بلاد الشام تحت حكمهم.',
     points: [
-      'كشفت تفوق الجيش العثماني على فروسية المماليك',
+      'تفوق الجيش العثماني على فروسية المماليك',
       'فتحت الطريق مباشرة نحو مصر',
     ],
-    examKey: 'نتيجتها المباشرة: ضم بلاد الشام للعثمانيين',
+    examKey: 'النتيجة المباشرة: ضم بلاد الشام',
     startSec: 84.68,
     endSec: 95.58,
   },
@@ -181,10 +185,10 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era3',
     image: ERA_STYLES.era3.image,
     accent: ERA_STYLES.era3.accent,
-    summary: 'انتهت دولة المماليك، وخضعت مصر والحجاز للدولة العثمانية وانتقلت الخلافة إليها.',
+    summary: 'انتهت دولة المماليك، وخضعت مصر والحجاز وانتقلت الخلافة للعثمانيين.',
     points: [
-      'أصبح السلطان العثماني حامي الحرمين الشريفين',
-      'سيطرت الدولة على طرق التجارة في الشرق',
+      'أصبح السلطان حامي الحرمين الشريفين',
+      'سيطرت الدولة على طرق التجارة بالشرق',
     ],
     examKey: 'نهاية المماليك وانتقال الخلافة للعثمانيين',
     startSec: 95.58,
@@ -200,12 +204,12 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era2',
     image: ERA_STYLES.era2.image,
     accent: ERA_STYLES.era2.accent,
-    summary: 'وصلت الجيوش العثمانية إلى أبواب النمسا في أقصى توسع لها في قلب أوروبا.',
+    summary: 'وصلت الجيوش العثمانية إلى أبواب النمسا في أقصى توسع في قلب أوروبا.',
     points: [
-      'قادها السلطان سليمان القانوني في أوج القوة',
-      'أجبر الشتاء وصعوبة الإمدادات الجيش على الانسحاب',
+      'قادها سليمان القانوني في أوج القوة',
+      'أجبر الشتاء وصعوبة الإمدادات على الانسحاب',
     ],
-    examKey: 'ذروة التوسع العثماني داخل القارة الأوروبية',
+    examKey: 'ذروة التوسع العثماني داخل أوروبا',
     startSec: 108.68,
     endSec: 121.43,
   },
@@ -219,10 +223,10 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era3',
     image: ERA_STYLES.era3.image,
     accent: ERA_STYLES.era3.accent,
-    summary: 'دخلت قوات محمد علي باشا باسم السلطان العثماني وأسست الحكم التركي المصري بالسودان.',
+    summary: 'دخلت قوات محمد علي باسم السلطان وأسست الحكم التركي المصري بالسودان.',
     points: [
-      'استمر حتى قيام الثورة المهدية عام 1881–1885م',
-      'ربط تاريخ السودان الحديث بالتطورات العثمانية',
+      'استمر حتى قيام الثورة المهدية (1881–1885م)',
+      'ربط تاريخ السودان الحديث بالتاريخ العثماني',
     ],
     examKey: 'نقطة الوصل بين الوحدة الثالثة والأولى',
     startSec: 121.43,
@@ -238,12 +242,12 @@ const MILESTONES: Milestone[] = [
     eraKey: 'era4',
     image: ERA_STYLES.era4.image,
     accent: ERA_STYLES.era4.accent,
-    summary: 'وقّعت تركيا معاهدة لوزان بديلةً لسيفرز، ثم أُلغيت الخلافة العثمانية عام 1924م.',
+    summary: 'وقّعت تركيا معاهدة لوزان بديلةً لسيفرز، ثم أُلغيت الخلافة عام 1924م.',
     points: [
-      'تنازلت تركيا عن البلاد العربية وسيادتها الاسمية',
+      'تنازلت عن البلاد العربية وسيادتها الاسمية',
       'احتفظت بالأناضول وإسطنبول وشرق تراقيا',
     ],
-    examKey: 'لوزان 1923م ثم إلغاء الخلافة رسمياً 1924م',
+    examKey: 'لوزان 1923م ثم إلغاء الخلافة 1924م',
     startSec: 137.82,
     endSec: 154.1,
   },
@@ -256,16 +260,10 @@ const IntroScene: React.FC = () => {
   const scale = interpolate(frame, [0, 160], [1.0, 1.07], { extrapolateRight: 'clamp' });
 
   return (
-    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: "'Alexandria', 'IBM Plex Sans Arabic', sans-serif" }}>
+    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: FONT_FAMILY }}>
       <Img
         src={staticFile('era2.jpg')}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          transform: `scale(${scale})`,
-          opacity: 0.72,
-        }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${scale})`, opacity: 0.72 }}
       />
       <div
         style={{
@@ -277,13 +275,13 @@ const IntroScene: React.FC = () => {
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', padding: '0 72px', textAlign: 'center' }}>
         <div
           style={{
-            padding: '14px 34px',
+            padding: '14px 36px',
             borderRadius: 999,
             border: '2px solid #6EE7B7',
             color: '#6EE7B7',
-            fontSize: 30,
+            fontSize: 32,
             fontWeight: 700,
-            marginBottom: 40,
+            marginBottom: 42,
             backgroundColor: 'rgba(6,15,19,0.82)',
             opacity: pop,
           }}
@@ -292,7 +290,7 @@ const IntroScene: React.FC = () => {
         </div>
         <div
           style={{
-            fontSize: 94,
+            fontSize: 98,
             fontWeight: 800,
             color: '#FFFFFF',
             lineHeight: 1.22,
@@ -306,11 +304,11 @@ const IntroScene: React.FC = () => {
         </div>
         <div
           style={{
-            marginTop: 38,
-            fontSize: 38,
-            color: 'rgba(255,255,255,0.88)',
+            marginTop: 40,
+            fontSize: 42,
+            color: 'rgba(255,255,255,0.90)',
             lineHeight: 1.6,
-            maxWidth: 820,
+            maxWidth: 860,
             opacity: pop,
           }}
         >
@@ -327,7 +325,7 @@ const OutroScene: React.FC = () => {
   const pop = spring({ frame, fps, config: { damping: 16, stiffness: 100 } });
 
   return (
-    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: "'Alexandria', 'IBM Plex Sans Arabic', sans-serif" }}>
+    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: FONT_FAMILY }}>
       <Img
         src={staticFile('era4.jpg')}
         style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }}
@@ -340,37 +338,22 @@ const OutroScene: React.FC = () => {
         }}
       />
       <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', padding: '0 72px', textAlign: 'center' }}>
-        <div
-          style={{
-            fontSize: 64,
-            fontWeight: 800,
-            color: '#E5B45B',
-            marginBottom: 28,
-            opacity: pop,
-          }}
-        >
+        <div style={{ fontSize: 68, fontWeight: 800, color: '#E5B45B', marginBottom: 30, opacity: pop }}>
           احفظ التواريخ في ذهنك
         </div>
-        <div
-          style={{
-            fontSize: 40,
-            color: '#FFFFFF',
-            lineHeight: 1.7,
-            opacity: pop,
-          }}
-        >
+        <div style={{ fontSize: 44, color: '#FFFFFF', lineHeight: 1.75, opacity: pop }}>
           1071 ملاذكرد • 1299 التأسيس • 1453 القسطنطينية
           <br />
           1516 مرج دابق • 1517 الريدانية • 1924 نهاية الخلافة
         </div>
         <div
           style={{
-            marginTop: 52,
-            padding: '18px 42px',
+            marginTop: 54,
+            padding: '20px 46px',
             borderRadius: 999,
             backgroundColor: '#6EE7B7',
             color: '#060F13',
-            fontSize: 32,
+            fontSize: 34,
             fontWeight: 800,
             opacity: pop,
           }}
@@ -395,14 +378,7 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
   const isEraChange = idx === 0 || MILESTONES[idx - 1].eraKey !== item.eraKey;
 
   return (
-    <AbsoluteFill
-      dir="rtl"
-      style={{
-        backgroundColor: '#060F13',
-        fontFamily: "'Alexandria', 'IBM Plex Sans Arabic', sans-serif",
-        overflow: 'hidden',
-      }}
-    >
+    <AbsoluteFill dir="rtl" style={{ backgroundColor: '#060F13', fontFamily: FONT_FAMILY, overflow: 'hidden' }}>
       {isEraChange && <Audio src={staticFile('sfx/whoosh.wav')} volume={0.35} />}
 
       {/* خلفية سينمائية نظيفة */}
@@ -414,45 +390,38 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
           height: '100%',
           objectFit: 'cover',
           transform: `scale(${imgScale})`,
-          opacity: 0.92,
+          opacity: 0.88,
         }}
       />
 
-      {/* تدرّج ذكي: داكن بالأعلى والأسفل، ومفتوح بالمنتصف لإظهار الصورة */}
+      {/* تدرج متوازن لوضوح كامل بدون تعتيم مفرط */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(180deg, rgba(6,15,19,0.92) 0%, rgba(6,15,19,0.78) 28%, rgba(6,15,19,0.20) 48%, rgba(6,15,19,0.76) 63%, rgba(6,15,19,0.95) 82%, rgba(6,15,19,0.98) 100%)',
+            'linear-gradient(180deg, rgba(6,15,19,0.88) 0%, rgba(6,15,19,0.68) 35%, rgba(6,15,19,0.68) 65%, rgba(6,15,19,0.92) 100%)',
         }}
       />
 
-      {/* شبكة توزيع عمودية متوازنة تملأ كامل الشاشة */}
       <AbsoluteFill
         style={{
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '88px 56px 128px 56px',
+          padding: '92px 52px 110px 52px',
         }}
       >
-        {/* المنطقة الأولى (الأعلى): شريط التقدم + الشارات + السنة + العنوان */}
-        <div
-          style={{
-            opacity: headerEnter,
-            transform: `translateY(${interpolate(headerEnter, [0, 1], [-18, 0])}px)`,
-          }}
-        >
-          {/* شريط التقدم الكلي */}
+        {/* الأعلى: شريط التقدم + الشارات */}
+        <div style={{ opacity: headerEnter }}>
           <div
             style={{
               width: '100%',
               height: 8,
               borderRadius: 99,
-              backgroundColor: 'rgba(255,255,255,0.18)',
+              backgroundColor: 'rgba(255,255,255,0.20)',
               overflow: 'hidden',
-              marginBottom: 28,
+              marginBottom: 26,
             }}
           >
             <div
@@ -465,16 +434,7 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
             />
           </div>
 
-          {/* شارات الحقبة والموقع والرقم */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 34,
-              gap: 16,
-            }}
-          >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <div
                 style={{
@@ -482,7 +442,7 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
                   borderRadius: 999,
                   border: `2px solid ${item.accent}`,
                   color: item.accent,
-                  fontSize: 27,
+                  fontSize: 28,
                   fontWeight: 700,
                   backgroundColor: 'rgba(6,15,19,0.82)',
                 }}
@@ -493,82 +453,68 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
                 style={{
                   padding: '10px 24px',
                   borderRadius: 999,
-                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  backgroundColor: 'rgba(255,255,255,0.14)',
                   color: '#FFFFFF',
-                  fontSize: 26,
+                  fontSize: 27,
                   fontWeight: 600,
                 }}
               >
                 {item.location}
               </div>
             </div>
-            <div
-              dir="ltr"
-              style={{
-                fontSize: 30,
-                fontWeight: 800,
-                color: 'rgba(255,255,255,0.9)',
-                letterSpacing: 1,
-              }}
-            >
+            <div dir="ltr" style={{ fontSize: 32, fontWeight: 800, color: 'rgba(255,255,255,0.92)' }}>
               {item.index} / 11
             </div>
           </div>
+        </div>
 
+        {/* المنتصف: السنة + العنوان + البطاقة الكبيرة المتمركزة */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            gap: 38,
+            flex: 1,
+          }}
+        >
           {/* السنة والعنوان */}
-          <div style={{ textAlign: 'right' }}>
+          <div
+            style={{
+              textAlign: 'right',
+              opacity: headerEnter,
+              transform: `translateY(${interpolate(headerEnter, [0, 1], [-18, 0])}px)`,
+            }}
+          >
             <div
               style={{
-                fontSize: item.year.length > 6 ? 102 : 128,
+                fontSize: item.year.length > 6 ? 108 : 138,
                 fontWeight: 800,
                 color: item.accent,
                 lineHeight: 1.05,
-                marginBottom: 14,
+                marginBottom: 10,
               }}
             >
               {item.year}
             </div>
-            <div
-              style={{
-                fontSize: 60,
-                fontWeight: 800,
-                color: '#FFFFFF',
-                lineHeight: 1.2,
-              }}
-            >
+            <div style={{ fontSize: 64, fontWeight: 800, color: '#FFFFFF', lineHeight: 1.18 }}>
               {item.title}
             </div>
-            <div
-              style={{
-                width: 110,
-                height: 7,
-                borderRadius: 99,
-                backgroundColor: item.accent,
-                marginTop: 22,
-              }}
-            />
           </div>
-        </div>
 
-        {/* المنطقة الوسطى (تلقائية): نافذة تنفس نظيفة تظهر جمال الصورة التاريخية */}
-
-        {/* المنطقة الثالثة (الأسفل): لوحة الشرح الغنية المريحة لعين الطالب */}
-        <div
-          style={{
-            opacity: cardEnter,
-            transform: `translateY(${interpolate(cardEnter, [0, 1], [34, 0])}px)`,
-          }}
-        >
+          {/* البطاقة الرئيسية في المنتصف بخط كبير وواضح */}
           <div
             style={{
-              backgroundColor: 'rgba(6, 15, 19, 0.90)',
-              border: `2px solid ${item.accent}55`,
+              backgroundColor: 'rgba(6, 15, 19, 0.89)',
+              border: `2px solid ${item.accent}66`,
               borderRight: `12px solid ${item.accent}`,
-              borderRadius: 32,
-              padding: '42px 42px 36px 42px',
+              borderRadius: 36,
+              padding: '50px 46px 44px 46px',
               display: 'flex',
               flexDirection: 'column',
-              gap: 28,
+              gap: 32,
+              opacity: cardEnter,
+              transform: `translateY(${interpolate(cardEnter, [0, 1], [32, 0])}px)`,
             }}
           >
             {/* شارة القائد */}
@@ -577,68 +523,59 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
                 style={{
                   backgroundColor: item.accent,
                   color: '#060F13',
-                  padding: '10px 28px',
-                  borderRadius: 16,
-                  fontSize: 30,
+                  padding: '12px 32px',
+                  borderRadius: 18,
+                  fontSize: 36,
                   fontWeight: 800,
                 }}
               >
                 {item.leader}
               </div>
-              <div style={{ fontSize: 25, fontWeight: 700, color: 'rgba(255,255,255,0.60)' }}>
+              <div style={{ fontSize: 28, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>
                 ملخص المحطة
               </div>
             </div>
 
-            {/* الشرح الأساسي */}
+            {/* الشرح الأساسي بخط كبير جداً ومريح */}
             <div
               style={{
-                fontFamily: "'IBM Plex Sans Arabic', 'Alexandria', sans-serif",
-                fontSize: 44,
+                fontSize: 56,
                 fontWeight: 700,
                 color: '#FFFFFF',
-                lineHeight: 1.58,
+                lineHeight: 1.5,
               }}
             >
               {item.summary}
             </div>
 
-            {/* نقطتا تركيز سريعتان تملآن الفراغ بفائدة بصرية وتعليمية */}
+            {/* نقطتا تركيز بخط واضح وكبير */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 18,
-                paddingTop: 22,
-                borderTop: '1px solid rgba(255,255,255,0.14)',
+                gap: 22,
+                paddingTop: 26,
+                borderTop: '2px solid rgba(255,255,255,0.14)',
               }}
             >
               {item.points.map((pt, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 18,
-                  }}
-                >
+                <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 20 }}>
                   <div
                     style={{
-                      width: 14,
-                      height: 14,
+                      width: 16,
+                      height: 16,
                       borderRadius: 99,
                       backgroundColor: item.accent,
-                      marginTop: 18,
+                      marginTop: 22,
                       flexShrink: 0,
                     }}
                   />
                   <div
                     style={{
-                      fontFamily: "'IBM Plex Sans Arabic', 'Alexandria', sans-serif",
-                      fontSize: 34,
-                      fontWeight: 500,
-                      color: 'rgba(255,255,255,0.92)',
-                      lineHeight: 1.5,
+                      fontSize: 42,
+                      fontWeight: 600,
+                      color: 'rgba(255,255,255,0.94)',
+                      lineHeight: 1.48,
                     }}
                   >
                     {pt}
@@ -650,68 +587,46 @@ const MilestoneScene: React.FC<{ item: Milestone; idx: number }> = ({ item, idx 
             {/* شريط مفتاح الحفظ للامتحان */}
             <div
               style={{
-                backgroundColor: 'rgba(255,255,255,0.08)',
-                border: `1.5px solid ${item.accent}44`,
-                borderRadius: 20,
-                padding: '18px 26px',
+                backgroundColor: 'rgba(255,255,255,0.09)',
+                border: `2px solid ${item.accent}55`,
+                borderRadius: 22,
+                padding: '22px 30px',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 14,
+                gap: 16,
               }}
             >
-              <span
-                style={{
-                  color: item.accent,
-                  fontSize: 27,
-                  fontWeight: 800,
-                  flexShrink: 0,
-                }}
-              >
+              <span style={{ color: item.accent, fontSize: 34, fontWeight: 800, flexShrink: 0 }}>
                 للامتحان:
               </span>
-              <span
-                style={{
-                  color: '#FFFFFF',
-                  fontSize: 30,
-                  fontWeight: 600,
-                  lineHeight: 1.35,
-                }}
-              >
+              <span style={{ color: '#FFFFFF', fontSize: 36, fontWeight: 700, lineHeight: 1.35 }}>
                 {item.examKey}
               </span>
             </div>
           </div>
+        </div>
 
-          {/* شريط المحطات الـ11 السفلي */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: 14,
-              marginTop: 28,
-            }}
-          >
-            {MILESTONES.map((m, i) => {
-              const active = i === idx;
-              const passed = i < idx;
-              return (
-                <div
-                  key={m.index}
-                  style={{
-                    width: active ? 46 : 14,
-                    height: 14,
-                    borderRadius: 99,
-                    backgroundColor: active
-                      ? item.accent
-                      : passed
-                      ? 'rgba(255,255,255,0.55)'
-                      : 'rgba(255,255,255,0.20)',
-                  }}
-                />
-              );
-            })}
-          </div>
+        {/* الأسفل: شريط المحطات الـ11 */}
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14 }}>
+          {MILESTONES.map((m, i) => {
+            const active = i === idx;
+            const passed = i < idx;
+            return (
+              <div
+                key={m.index}
+                style={{
+                  width: active ? 48 : 14,
+                  height: 14,
+                  borderRadius: 99,
+                  backgroundColor: active
+                    ? item.accent
+                    : passed
+                    ? 'rgba(255,255,255,0.58)'
+                    : 'rgba(255,255,255,0.22)',
+                }}
+              />
+            );
+          })}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -747,5 +662,3 @@ export const OttomanTimelineV2: React.FC = () => {
 };
 
 export default OttomanTimelineV2;
-
-export const OTTOMAN_V2_DURATION = 4875;
