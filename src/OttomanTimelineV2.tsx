@@ -747,3 +747,5 @@ export const OttomanTimelineV2: React.FC = () => {
 };
 
 export default OttomanTimelineV2;
+
+export const OTTOMAN_V2_DURATION = 4875;
