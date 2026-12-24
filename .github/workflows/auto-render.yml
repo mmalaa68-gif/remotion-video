@@ -38,6 +38,7 @@ jobs:
           [ -z "$FRAME" ] && FRAME="240"
 
           case "$VIDEO" in
+            raqam-luxury-ad)           ENTRY="src/raqam-luxury-entry.tsx";              COMP="RaqamLuxuryAd" ;;
             ottoman-geo-atlas)         ENTRY="src/ottoman-geo-atlas-entry.tsx";          COMP="OttomanGeoAtlas" ;;
             sevres-lausanne-editorial) ENTRY="src/sevres-lausanne-editorial-entry.tsx";  COMP="SevresLausanneEditorial" ;;
             ottoman-master-pack)       ENTRY="src/ottoman-master-entry.tsx";             COMP="OttomanMasterPack" ;;
