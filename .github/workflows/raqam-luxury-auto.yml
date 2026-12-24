@@ -38,7 +38,7 @@ jobs:
         run: npm ci
 
       - name: Typecheck Raqam entry
-        run: npx tsc --noEmit --skipLibCheck src/raqam-luxury-entry.tsx src/RaqamLuxuryAd.tsx
+        run: npx tsc --noEmit --skipLibCheck --jsx react-jsx --esModuleInterop --moduleResolution node --target ES2022 --module commonjs src/raqam-luxury-entry.tsx src/RaqamLuxuryAd.tsx
 
       - name: Render Still QA
         run: |
