@@ -132,35 +132,102 @@ const Chalkboard: React.FC<{
   );
 };
 
-/* Chalk handwriting line — appears smoothly from right with chalk underline */
+/* Vector hand holding a chalk stick — tip sits at (0,0) */
+const ChalkHand: React.FC<{ color: string; writing: boolean; frame: number }> = ({ color, writing, frame }) => {
+  const wiggleY = writing ? Math.sin(frame * 0.85) * 4.5 : 0;
+  const wiggleR = writing ? Math.sin(frame * 0.55) * 2.2 : 0;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 12 + wiggleY,
+        left: 0,
+        width: 140,
+        height: 120,
+        pointerEvents: "none",
+        transform: `translate(-18px, -10px) rotate(${wiggleR}deg)`,
+        transformOrigin: "18px 10px",
+        zIndex: 50,
+        filter: "drop-shadow(0 8px 14px rgba(0,0,0,0.45))",
+      }}
+    >
+      <svg viewBox="0 0 150 130" width="140" height="120">
+        {/* Chalk stick angled into writing point (18,10) */}
+        <line x1="18" y1="10" x2="62" y2="54" stroke={color} strokeWidth="11" strokeLinecap="round" />
+        <circle cx="18" cy="10" r="5" fill={color} opacity="0.9" />
+        {/* Hand fingers & thumb */}
+        <ellipse cx="64" cy="46" rx="16" ry="11" fill="#e6b690" stroke="#9e6d4b" strokeWidth="2.5" transform="rotate(-35 64 46)" />
+        <ellipse cx="78" cy="60" rx="22" ry="14" fill="#d9a57c" stroke="#9e6d4b" strokeWidth="2.5" transform="rotate(35 78 60)" />
+        {/* Palm & wrist */}
+        <path d="M 60 56 Q 82 40, 108 62 L 146 116 L 106 130 L 66 84 Z" fill="#e2b088" stroke="#9e6d4b" strokeWidth="2.5" />
+        {/* Sleeve cuff */}
+        <path d="M 102 106 L 144 84 L 154 128 L 116 140 Z" fill="#1e3a5f" stroke="#0f1f33" strokeWidth="2.5" />
+      </svg>
+    </div>
+  );
+};
+
+/* Chalk handwriting line — reveals letter-by-letter RTL with animated hand holding chalk! */
 const ChalkLine: React.FC<{
   delay: number;
   label?: string;
   text: React.ReactNode;
   color?: string;
   size?: number;
-}> = ({ delay, label, text, color = CH.white, size = 35 }) => {
+  writeDur?: number;
+}> = ({ delay, label, text, color = CH.white, size = 35, writeDur = 58 }) => {
   const f = useCurrentFrame();
-  const op = interpolate(f, [delay, delay + 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const tx = interpolate(f, [delay, delay + 24], [28, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const p = interpolate(f, [delay, delay + writeDur], [0, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const labelOp = interpolate(f, [delay - 6, delay + 14], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const active = f >= delay && f <= delay + writeDur + 8;
+
   return (
-    <div style={{ opacity: op, transform: `translateX(${tx}px)`, marginBottom: 24 }}>
+    <div style={{ marginBottom: 24, position: "relative" }}>
       {label && (
-        <div style={{ fontSize: 27, fontWeight: 700, color: CH.dim, marginBottom: 4 }}>
+        <div style={{ opacity: labelOp, fontSize: 27, fontWeight: 700, color: CH.dim, marginBottom: 4 }}>
           {label}
         </div>
       )}
       <div
         style={{
-          fontSize: size,
-          fontWeight: 800,
-          color,
-          lineHeight: 1.5,
-          borderRight: `4px solid ${color}`,
+          position: "relative",
+          borderRight: `4px solid ${p > 0 ? color : "transparent"}`,
           paddingRight: 20,
         }}
       >
-        {text}
+        {/* Progressive RTL letter-by-letter chalk reveal */}
+        <div
+          style={{
+            fontSize: size,
+            fontWeight: 800,
+            color,
+            lineHeight: 1.5,
+            clipPath: `inset(0 0 0 ${100 - p}%)`,
+          }}
+        >
+          {text}
+        </div>
+
+        {/* Hand tracks directly along the moving writing edge from right to left */}
+        {active && (
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              right: `${p}%`,
+              width: 0,
+              height: 0,
+            }}
+          >
+            <ChalkHand color={color} writing={f <= delay + writeDur} frame={f} />
+          </div>
+        )}
       </div>
     </div>
   );
