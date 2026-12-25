@@ -1,4 +1,4 @@
-import asyncio, json, math, os, struct, subprocess, wave
+import asyncio, json, os, subprocess
 import edge_tts
 
 VOICE = "ar-SA-HamedNeural"
@@ -11,16 +11,14 @@ TMP_DIR = "tmp_math_u7_vo"
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(TMP_DIR, exist_ok=True)
 
-BED_WAV = os.path.join(TMP_DIR, "bed.wav")
 FINAL_MP3 = os.path.join(OUT_DIR, "soundtrack.mp3")
 
-# Exact timings matching the 14 slides (seconds) — generous breathing pauses at end of each slide!
 SEGMENTS = [
     (0.8, 8.2, "أهلاً بكم يا أبطال الثاني متوسط. اليوم نشرح الوحدة السابعة: الأشكال ثلاثية الأبعاد، أو المجسمات، بهدوء وخطوة بخطوة حتى نفهم كل قانون دون حفظ."),
     (10.8, 12.2, "تأملوا الفرق بين الورقة وبين الصندوق. الأشكال المستوية مثل المثلث والمربع لها طول وعرض فقط. أما المجسم فهو كل ما يشغل حيزاً من الفراغ، وله طول وعرض وعمق أو ارتفاع."),
     (24.8, 12.2, "حولنا في البيت مجسمات كثيرة، مثل علبة الكبريت، وحافظة المياه، والكرة، ومكعب الألعاب. وفي هذا الدرس سنتعرف على المجسمات الهندسية السبعة في الكتاب."),
-    (38.8, 14.2, "لنبدأ بمتوازي المستطيلات. انظر إلى هذا المجسم وهو يدور. عنده ثمانية رؤوس في الزوايا، واثنا عشر حرفاً، وستة أوجه مستطيلة: قاعدتان، وأربعة أوجه جانبية."),
-    (54.8, 16.2, "لنجرب مثال الكتاب بهدوء. طوله خمسة، وعرضه ثلاثة، وارتفاعه تسعة. أولاً نجد محيط القاعدة: اثنين في خمسة زائد ثلاثة يساوي ستة عشر. نضرب في تسعة فنحصل على مائة وأربعة وأربعين. ثم نضيف القاعدتين لتصبح الكلية مائة وأربعة وسبعين."),
+    (38.8, 14.2, "لنبدأ بمتوازي المستطيلات. انظر إلى الرسم أمامك. النقاط الصفراء المضيئة هي الرؤوس، وعددها ثمانية رؤوس. الخطوط التي تصل بين الرؤوس هي الأحرف، وعددها اثنا عشر حرفاً. والأسطح الملونة هي الأوجه: قاعدتان علوية وسفلية، وأربعة أوجه جانبية، فيكون المجموع ستة أوجه مستطيلة."),
+    (54.8, 16.2, "لنجرب مثال الكتاب على المجسم أمامك. طوله خمسة، وعرضه ثلاثة، وارتفاعه تسعة سنتيمترات. أولاً نحسب محيط القاعدة: اثنين في خمسة زائد ثلاثة يساوي ستة عشر. ثم نضربه في الارتفاع تسعة فنحصل على المساحة الجانبية مائة وأربعة وأربعين. ثم نضيف القاعدتين لتصبح المساحة الكلية مائة وأربعة وسبعين سنتيمتراً مربعاً."),
     (72.8, 12.2, "الآن نسأل: متى يتحول متوازي المستطيلات إلى مكعب؟ الإجابة بسيطة: عندما تتساوى أبعاده الثلاثة. الطول يساوي العرض يساوي الارتفاع. لذا تصبح أوجهه الستة مربعات متطابقة."),
     (86.8, 14.2, "لذلك لا نحتاج أن نحفظ قوانين المكعب. مساحة الوجه المربع الواحد هي الضلع في الضلع. الجانبية لها أربعة أوجه، فنضرب في أربعة. والكلية لها ستة أوجه، فنضرب في ستة."),
     (102.8, 16.2, "مثال أول سهل: مكعب طول ضلعه خمسة سنتيمترات. نحسب أولاً مساحة وجه واحد: خمسة في خمسة تساوي خمسة وعشرين. للجانبية نضرب في أربعة فنحصل على مائة. وللكلية نضرب في ستة فنحصل على مائة وخمسين."),
@@ -52,44 +50,34 @@ async def synth_all():
             print(f"Seg {i}: {d:.2f}s > {max_dur:.2f}s -> gentle {af}")
         else:
             af = "anull"
-            print(f"Seg {i}: {d:.2f}s (plenty of room in {max_dur:.2f}s)")
-        subprocess.run(["ffmpeg", "-y", "-i", raw_mp3, "-af", af, "-ar", str(SR), "-ac", "2", fit_wav], check=True)
+            print(f"Seg {i}: {d:.2f}s (clean fit in {max_dur:.2f}s)")
+        subprocess.run([
+            "ffmpeg", "-y", "-i", raw_mp3, "-af", af,
+            "-ar", str(SR), "-ac", "2", fit_wav
+        ], check=True)
         paths.append((start, fit_wav))
     return paths
 
-def build_bed():
-    n = int(SR * DUR)
-    with wave.open(BED_WAV, "w") as wf:
-        wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
-        buf = bytearray()
-        for i in range(n):
-            t = i / SR
-            # Very soft warm background chord (never competes with teacher voice)
-            pad = 0.045 * math.sin(2 * math.pi * 130.81 * t) + 0.025 * math.sin(2 * math.pi * 196.0 * t)
-            pulse = 0.015 * math.sin(2 * math.pi * 261.63 * t) * (0.5 + 0.5 * math.sin(2 * math.pi * 0.2 * t))
-            env = min(1.0, t / 2.0) * min(1.0, (DUR - t) / 2.5)
-            s = int(max(-0.85, min(0.85, (pad + pulse) * env)) * 32767)
-            buf += struct.pack("<hh", s, s)
-        wf.writeframes(buf)
-
-def mix_master(seg_paths):
-    inputs = ["-i", BED_WAV]
+def mix_voice_only(seg_paths):
+    # Pure voice-only classroom track — zero background music, zero hum!
+    inputs = []
     parts, labels = [], []
-    for idx, (start, p) in enumerate(seg_paths, start=1):
+    for idx, (start, p) in enumerate(seg_paths):
         inputs += ["-i", p]
         ms = int(start * 1000)
         parts.append(f"[{idx}:a]adelay={ms}|{ms},apad=whole_dur={DUR}[v{idx}]")
         labels.append(f"[v{idx}]")
-    parts.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0,volume=1.5[vo_raw]")
-    parts.append("[vo_raw]asplit=2[vo_sc][vo_out]")
-    parts.append("[0:a][vo_sc]sidechaincompress=threshold=0.02:ratio=6:attack=150:release=600:makeup=1[bed_duck]")
-    parts.append("[bed_duck][vo_out]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=8[out]")
+    parts.append(
+        "".join(labels)
+        + f"amix=inputs={len(labels)}:duration=longest:normalize=0,"
+        + "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=8[out]"
+    )
     subprocess.run([
         "ffmpeg", "-y", *inputs, "-filter_complex", ";".join(parts),
-        "-map", "[out]", "-t", str(DUR), "-codec:a", "libmp3lame", "-qscale:a", "3", FINAL_MP3
+        "-map", "[out]", "-t", str(DUR),
+        "-codec:a", "libmp3lame", "-qscale:a", "3", FINAL_MP3
     ], check=True)
-    print("Ready:", FINAL_MP3)
+    print("Pure voice lesson ready:", FINAL_MP3)
 
 if __name__ == "__main__":
-    build_bed()
-    mix_master(asyncio.run(synth_all()))
+    mix_voice_only(asyncio.run(synth_all()))

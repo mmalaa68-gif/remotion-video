@@ -175,7 +175,13 @@ const rise = (frame: number, fps: number, delay = 0) => {
   };
 };
 
-const Step: React.FC<{ delay: number; label: string; eq: string; color?: string }> = ({
+const Eq: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span dir="ltr" style={{ unicodeBidi: "isolate", display: "inline-block" }}>
+    {children}
+  </span>
+);
+
+const Step: React.FC<{ delay: number; label: string; eq: React.ReactNode; color?: string }> = ({
   delay,
   label,
   eq,
@@ -190,12 +196,12 @@ const Step: React.FC<{ delay: number; label: string; eq: string; color?: string 
         background: C.panel,
         borderRight: `6px solid ${color}`,
         borderRadius: 16,
-        padding: "20px 26px",
-        marginBottom: 20,
+        padding: "18px 24px",
+        marginBottom: 18,
       }}
     >
-      <div style={{ fontSize: 27, fontWeight: 700, color: C.muted, marginBottom: 6 }}>{label}</div>
-      <div style={{ fontSize: 36, fontWeight: 900, color }}>{eq}</div>
+      <div style={{ fontSize: 25, fontWeight: 700, color: C.muted, marginBottom: 5 }}>{label}</div>
+      <div style={{ fontSize: 34, fontWeight: 900, color }}>{eq}</div>
     </div>
   );
 };
@@ -288,38 +294,106 @@ const S2Examples: React.FC = () => {
   );
 };
 
-/* 3: Cuboid anatomy (38-54s, 480f) */
+/* 3: Cuboid anatomy (38-54s, 480f) — FULLY LABELED DIAGRAM */
 const S3CuboidParts: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const vActive = f > 40 && f < 165;
+  const eActive = f >= 165 && f < 290;
+  const fActive = f >= 290;
+  const pulse = 1 + 0.18 * Math.sin(f * 0.18);
+  const pts = [
+    { x: 255, y: 120, n: "هـ", dx: -24, dy: -8 },
+    { x: 545, y: 120, n: "و", dx: 22, dy: -8 },
+    { x: 645, y: 190, n: "ح", dx: 24, dy: -4 },
+    { x: 355, y: 190, n: "خ", dx: -24, dy: -4 },
+    { x: 255, y: 315, n: "أ", dx: -24, dy: 14 },
+    { x: 545, y: 315, n: "ب", dx: 22, dy: 16 },
+    { x: 645, y: 385, n: "جـ", dx: 26, dy: 12 },
+    { x: 355, y: 385, n: "د", dx: -22, dy: 20 },
+  ];
   return (
-    <Stage duration={480} slideNo="4/14" tag="تشريح متوازي المستطيلات" sub="القاعدتان والأوجه" accent={C.cyan}>
-      <div style={{ marginBottom: 44, height: 220, display: "flex", alignItems: "center" }}>
-        <Prism3D w={270} h={150} d={125} color={C.cyan} frame={f} speed={0.55} />
+    <Stage duration={480} slideNo="4/14" tag="تشريح متوازي المستطيلات" sub="محدّد على الرسم" accent={C.cyan}>
+      <div style={{ marginBottom: 22 }}>
+        <svg viewBox="0 0 900 450" style={{ width: "100%", height: 420, overflow: "visible" }}>
+          {/* Shaded faces */}
+          <polygon points="255,120 545,120 645,190 355,190" fill={fActive ? "rgba(52,211,153,0.38)" : "rgba(56,189,248,0.14)"} stroke={C.cyan} strokeWidth="3" />
+          <polygon points="355,190 645,190 645,385 355,385" fill={fActive ? "rgba(56,189,248,0.28)" : "rgba(56,189,248,0.10)"} stroke={C.cyan} strokeWidth="3" />
+          <polygon points="255,120 355,190 355,385 255,315" fill={fActive ? "rgba(245,158,11,0.28)" : "rgba(56,189,248,0.16)"} stroke={C.cyan} strokeWidth="3" />
+          {/* Hidden dashed back edges */}
+          <line x1="255" y1="315" x2="545" y2="315" stroke={C.muted} strokeWidth="2.5" strokeDasharray="8 8" />
+          <line x1="545" y1="120" x2="545" y2="315" stroke={C.muted} strokeWidth="2.5" strokeDasharray="8 8" />
+          <line x1="545" y1="315" x2="645" y2="385" stroke={C.muted} strokeWidth="2.5" strokeDasharray="8 8" />
+          {/* Highlighted edge (حرف) */}
+          <line x1="355" y1="190" x2="645" y2="190" stroke={eActive ? C.amber : C.cyan} strokeWidth={eActive ? 8 : 4} />
+
+          {/* Vertices (8 رؤوس) */}
+          {pts.map((pt) => (
+            <g key={pt.n}>
+              <circle cx={pt.x} cy={pt.y} r={vActive ? 11 * pulse : 7} fill={C.amber} />
+              <text x={pt.x + pt.dx} y={pt.y + pt.dy} fill={C.text} fontSize="22" fontWeight="900" textAnchor="middle" fontFamily={cairo}>{pt.n}</text>
+            </g>
+          ))}
+
+          {/* Callout: Top base */}
+          <line x1="450" y1="145" x2="450" y2="62" stroke={C.mint} strokeWidth="3" />
+          <circle cx="450" cy="145" r="5" fill={C.mint} />
+          <text x="450" y="42" fill={C.mint} fontSize="26" fontWeight="900" textAnchor="middle" fontFamily={cairo}>قاعدة علوية</text>
+
+          {/* Callout: Edge */}
+          <line x1="600" y1="190" x2="765" y2="115" stroke={C.cyan} strokeWidth="3" />
+          <text x="795" y="102" fill={C.cyan} fontSize="26" fontWeight="900" textAnchor="middle" fontFamily={cairo}>حرف (12)</text>
+
+          {/* Callout: Vertex */}
+          <line x1="255" y1="120" x2="115" y2="85" stroke={C.amber} strokeWidth="3" />
+          <text x="95" y="68" fill={C.amber} fontSize="26" fontWeight="900" textAnchor="middle" fontFamily={cairo}>رأس (8)</text>
+
+          {/* Callout: Side face */}
+          <line x1="305" y1="255" x2="120" y2="275" stroke={C.mint} strokeWidth="3" />
+          <text x="95" y="258" fill={C.mint} fontSize="25" fontWeight="900" textAnchor="middle" fontFamily={cairo}>وجه جانبي</text>
+
+          {/* Callout: Bottom base */}
+          <line x1="500" y1="365" x2="500" y2="425" stroke={C.mint} strokeWidth="3" />
+          <text x="500" y="446" fill={C.mint} fontSize="26" fontWeight="900" textAnchor="middle" fontFamily={cairo}>قاعدة سفلية</text>
+        </svg>
       </div>
-      <div style={{ ...rise(f, fps, 14), fontSize: 50, fontWeight: 900, color: C.cyan, marginBottom: 26 }}>
+      <div style={{ ...rise(f, fps, 14), fontSize: 42, fontWeight: 900, color: C.cyan, marginBottom: 16 }}>
         مكونات متوازي المستطيلات:
       </div>
-      <Step delay={40} label="نقاط التقاء الأحرف" eq="8 رؤوس" color={C.amber} />
-      <Step delay={105} label="الأضلاع التي تربط الرؤوس" eq="12 حرفاً" color={C.cyan} />
-      <Step delay={170} label="قاعدتان (علوية وسفلية) + 4 أوجه جانبية" eq="6 أوجه مستطيلة" color={C.mint} />
+      <Step delay={40} label="النقاط الصفراء على الزوايا (أ، ب، جـ، د، هـ، و، ح، خ)" eq="8 رؤوس" color={C.amber} />
+      <Step delay={110} label="الخطوط الواصلة بين الرؤوس" eq="12 حرفاً" color={C.cyan} />
+      <Step delay={180} label="قاعدتان (علوية وسفلية) + 4 أوجه جانبية" eq="6 أوجه مستطيلة" color={C.mint} />
     </Stage>
   );
 };
 
-/* 4: Cuboid worked example step by step (54-72s, 540f) */
+/* 4: Cuboid worked example step by step (54-72s, 540f) — LABELED SOLID + LTR EQUATIONS */
 const S4CuboidExample: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
     <Stage duration={540} slideNo="5/14" tag="مثال محلول: متوازي المستطيلات" sub="طول 5 • عرض 3 • ارتفاع 9" accent={C.mint}>
-      <div style={{ ...rise(f, fps, 0), fontSize: 46, fontWeight: 900, color: C.amber, marginBottom: 28 }}>
-        الطول = 5 سم • العرض = 3 سم • الارتفاع = 9 سم
+      <div style={{ marginBottom: 16 }}>
+        <svg viewBox="0 0 820 300" style={{ width: "100%", height: 265, overflow: "visible" }}>
+          <polygon points="240,55 510,55 595,115 325,115" fill="rgba(52,211,153,0.22)" stroke={C.mint} strokeWidth="3.5" />
+          <polygon points="325,115 595,115 595,245 325,245" fill="rgba(56,189,248,0.18)" stroke={C.cyan} strokeWidth="3.5" />
+          <polygon points="240,55 325,115 325,245 240,185" fill="rgba(245,158,11,0.18)" stroke={C.amber} strokeWidth="3.5" />
+          {/* Length = 5 */}
+          <text x="460" y="282" fill={C.cyan} fontSize="27" fontWeight="900" textAnchor="middle" fontFamily={cairo}>الطول = 5 سم</text>
+          {/* Width = 3 */}
+          <text x="205" y="236" fill={C.amber} fontSize="26" fontWeight="900" textAnchor="middle" fontFamily={cairo}>العرض = 3 سم</text>
+          {/* Height = 9 */}
+          <line x1="628" y1="115" x2="628" y2="245" stroke={C.rose} strokeWidth="4" />
+          <text x="720" y="188" fill={C.rose} fontSize="27" fontWeight="900" textAnchor="middle" fontFamily={cairo}>الارتفاع = 9 سم</text>
+        </svg>
       </div>
-      <Step delay={45} label="الخطوة 1: نحسب محيط القاعدة المستطيلة" eq="2 × (5 + 3) = 16 سم" color={C.cyan} />
-      <Step delay={135} label="الخطوة 2: المساحة الجانبية = محيط القاعدة × الارتفاع" eq="16 × 9 = 144 سم²" color={C.mint} />
-      <Step delay={230} label="الخطوة 3: مساحة القاعدة الواحدة" eq="5 × 3 = 15 سم²" color={C.amber} />
-      <Step delay={320} label="الخطوة 4: الكلية = الجانبية + مساحتا القاعدتين" eq="144 + (2 × 15) = 174 سم²" color={C.rose} />
+      <div style={{ ...rise(f, fps, 0), fontSize: 33, fontWeight: 900, color: C.amber, marginBottom: 18, textAlign: "center" }}>
+        الطول = 5 سم &nbsp;|&nbsp; العرض = 3 سم &nbsp;|&nbsp; الارتفاع = 9 سم
+      </div>
+      <Step delay={45} label="الخطوة 1: محيط القاعدة المستطيلة" eq={<><Eq>2 × (5 + 3) = 16</Eq> سم</>} color={C.cyan} />
+      <Step delay={135} label="الخطوة 2: المساحة الجانبية (محيط القاعدة × الارتفاع)" eq={<><Eq>16 × 9 = 144</Eq> سم²</>} color={C.mint} />
+      <Step delay={230} label="الخطوة 3: مساحة القاعدة الواحدة" eq={<><Eq>5 × 3 = 15</Eq> سم²</>} color={C.amber} />
+      <Step delay={320} label="الخطوة 4: المساحة الكلية (الجانبية + مساحتا القاعدتين)" eq={<><Eq>144 + (2 × 15) = 174</Eq> سم²</>} color={C.rose} />
     </Stage>
   );
 };
@@ -372,9 +446,9 @@ const S7CubeEx1: React.FC = () => {
       <div style={{ ...rise(f, fps, 0), fontSize: 50, fontWeight: 900, color: C.cyan, marginBottom: 30 }}>
         مكعب طول ضلعه 5 سم:
       </div>
-      <Step delay={50} label="الخطوة 1: مساحة الوجه المربع الواحد" eq="5 × 5 = 25 سم²" color={C.amber} />
-      <Step delay={150} label="الخطوة 2: المساحة الجانبية (4 أوجه)" eq="4 × 25 = 100 سم²" color={C.cyan} />
-      <Step delay={250} label="الخطوة 3: المساحة الكلية (6 أوجه)" eq="6 × 25 = 150 سم²" color={C.mint} />
+      <Step delay={50} label="الخطوة 1: مساحة الوجه المربع الواحد" eq={<><Eq>5 × 5 = 25</Eq> سم²</>} color={C.amber} />
+      <Step delay={150} label="الخطوة 2: المساحة الجانبية (4 أوجه)" eq={<><Eq>4 × 25 = 100</Eq> سم²</>} color={C.cyan} />
+      <Step delay={250} label="الخطوة 3: المساحة الكلية (6 أوجه)" eq={<><Eq>6 × 25 = 150</Eq> سم²</>} color={C.mint} />
     </Stage>
   );
 };
@@ -388,9 +462,9 @@ const S8CubeEx2: React.FC = () => {
       <div style={{ ...rise(f, fps, 0), fontSize: 48, fontWeight: 900, color: C.mint, marginBottom: 28 }}>
         مكعب مساحته الجانبية 196 سم²:
       </div>
-      <Step delay={50} label="الخطوة 1: نقسم على 4 لمعرفة مساحة الوجه الواحد" eq="196 ÷ 4 = 49 سم²" color={C.cyan} />
+      <Step delay={50} label="الخطوة 1: نقسم على 4 لمعرفة مساحة الوجه الواحد" eq={<><Eq>196 ÷ 4 = 49</Eq> سم²</>} color={C.cyan} />
       <Step delay={155} label="الخطوة 2: ما العدد الذي يضرب في نفسه ليعطي 49؟" eq="طول الضلع = 7 سم" color={C.amber} />
-      <Step delay={260} label="الخطوة 3: نضرب مساحة الوجه في 6" eq="الكلية = 6 × 49 = 294 سم²" color={C.mint} />
+      <Step delay={260} label="الخطوة 3: نضرب مساحة الوجه في 6" eq={<>الكلية = <Eq>6 × 49 = 294</Eq> سم²</>} color={C.mint} />
     </Stage>
   );
 };
@@ -441,9 +515,9 @@ const S10CylinderEx: React.FC = () => {
       <div style={{ ...rise(f, fps, 0), fontSize: 44, fontWeight: 900, color: C.amber, marginBottom: 26 }}>
         نستخدم ط (π) = 22/7 لأن 7 تختصر مع 7:
       </div>
-      <Step delay={48} label="الخطوة 1: المساحة الجانبية (2 × π × نق × ع)" eq="2 × (22/7) × 7 × 10 = 440 سم²" color={C.cyan} />
-      <Step delay={165} label="الخطوة 2: مساحة القاعدتين (2 × π × نق²)" eq="2 × (22/7) × 49 = 308 سم²" color={C.mint} />
-      <Step delay={280} label="الخطوة 3: نجمع المساحتين" eq="الكلية = 440 + 308 = 748 سم²" color={C.amber} />
+      <Step delay={48} label="الخطوة 1: المساحة الجانبية (2 × π × نق × ع)" eq={<><Eq>2 × (22/7) × 7 × 10 = 440</Eq> سم²</>} color={C.cyan} />
+      <Step delay={165} label="الخطوة 2: مساحة القاعدتين (2 × π × نق²)" eq={<><Eq>2 × (22/7) × 49 = 308</Eq> سم²</>} color={C.mint} />
+      <Step delay={280} label="الخطوة 3: نجمع المساحتين" eq={<>الكلية = <Eq>440 + 308 = 748</Eq> سم²</>} color={C.amber} />
     </Stage>
   );
 };
