@@ -15,11 +15,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install FFmpeg & edge-tts
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --no-cache-dir edge-tts
       - name: Install Node dependencies
         run: npm ci
-      - name: Build procedural historical soundtrack
+      - name: Build narrated soundtrack (ar-SA-HamedNeural)
         run: python3 scripts/build_ottoman_audio.py
       - name: Render Ottoman Masterclass (1080x1920 @ 30fps)
         run: |
