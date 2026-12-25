@@ -1,0 +1,43 @@
+name: Render Math Unit 7 (3D Solids)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg & edge-tts
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --no-cache-dir edge-tts
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Build narrated math soundtrack
+        run: python3 scripts/build_math_unit7_audio.py
+      - name: Render Math Unit 7 (1080x1920 @ 30fps)
+        run: |
+          mkdir -p out/qa-math-u7
+          npx remotion render src/math-unit7-index.tsx MathUnit7 out/math-unit7.mp4 --concurrency=2
+      - name: QA Check & Keyframes
+        run: |
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of json out/math-unit7.mp4 > out/qa-math-u7/ffprobe.json
+          cat out/qa-math-u7/ffprobe.json
+          for t in 3 10 22 35 50 64 75; do
+            ffmpeg -y -ss $t -i out/math-unit7.mp4 -frames:v 1 "out/qa-math-u7/frame_${t}s.png"
+          done
+      - name: Upload Video & QA Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: math-unit7-output
+          path: |
+            out/math-unit7.mp4
+            out/qa-math-u7/
