@@ -6,7 +6,7 @@ export const MathUnit7Root: React.FC = () => (
   <Composition
     id="MathUnit7"
     component={MathUnit7}
-    durationInFrames={2400}
+    durationInFrames={6300}
     fps={30}
     width={1080}
     height={1920}

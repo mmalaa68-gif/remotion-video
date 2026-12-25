@@ -21,9 +21,9 @@ jobs:
           pip install --no-cache-dir edge-tts
       - name: Install Node dependencies
         run: npm ci
-      - name: Build narrated math soundtrack
+      - name: Build slow deep-explained math soundtrack
         run: python3 scripts/build_math_unit7_audio.py
-      - name: Render Math Unit 7 (1080x1920 @ 30fps)
+      - name: Render Math Unit 7 (210s, 14 slides, 1080x1920 @ 30fps)
         run: |
           mkdir -p out/qa-math-u7
           npx remotion render src/math-unit7-index.tsx MathUnit7 out/math-unit7.mp4 --concurrency=2
@@ -31,7 +31,7 @@ jobs:
         run: |
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of json out/math-unit7.mp4 > out/qa-math-u7/ffprobe.json
           cat out/qa-math-u7/ffprobe.json
-          for t in 3 10 22 35 50 64 75; do
+          for t in 5 18 46 64 95 112 130 148 164 180 205; do
             ffmpeg -y -ss $t -i out/math-unit7.mp4 -frames:v 1 "out/qa-math-u7/frame_${t}s.png"
           done
       - name: Upload Video & QA Report
