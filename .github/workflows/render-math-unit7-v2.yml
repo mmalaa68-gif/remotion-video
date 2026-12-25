@@ -1,0 +1,25 @@
+name: Render Math Unit 7 V2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/math-unit7-v2/**", "scripts/build_math_unit7_v2_audio.py", ".github/workflows/render-math-unit7-v2.yml"]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install edge-tts
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: python scripts/build_math_unit7_v2_audio.py
+      - run: npx remotion render src/math-unit7-v2/index.tsx MathUnit7V2 out/raw.mp4
+      - run: ffmpeg -i out/raw.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 out/math-unit7-v2.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: math-unit7-v2-output
+          path: out/math-unit7-v2.mp4
