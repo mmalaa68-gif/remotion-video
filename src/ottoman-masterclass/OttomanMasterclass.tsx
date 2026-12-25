@@ -22,14 +22,89 @@ const { fontFamily: amiri } = loadAmiri("normal", {
 });
 
 const C = {
-  bg: "#06070a",
+  bg: "#050609",
   gold: "#d8a84e",
-  goldBright: "#f6d894",
-  crimson: "#96212b",
-  cream: "#f4ecdc",
-  muted: "#9aa5b5",
+  goldBright: "#f7dc9b",
+  crimson: "#9a232e",
+  cream: "#f5eddd",
+  muted: "#9aa6b7",
   hairline: "rgba(216,168,78,0.28)",
 };
+
+/* Deterministic ambient golden dust embers */
+const EMBERS = Array.from({ length: 18 }, (_, i) => ({
+  x: ((i * 73 + 19) % 94) + 3,
+  y: ((i * 41 + 11) % 90) + 5,
+  size: (i % 3) * 2 + 2.5,
+  speed: 0.22 + (i % 5) * 0.08,
+  phase: i * 1.15,
+}));
+
+const Embers: React.FC<{ frame: number }> = ({ frame }) => (
+  <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+    {EMBERS.map((e, idx) => {
+      const top = (e.y - frame * e.speed * 0.14 + 200) % 108 - 4;
+      const op = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin(frame * 0.045 + e.phase));
+      return (
+        <div
+          key={idx}
+          style={{
+            position: "absolute",
+            left: `${e.x}%`,
+            top: `${top}%`,
+            width: e.size,
+            height: e.size,
+            borderRadius: 999,
+            backgroundColor: idx % 4 === 0 ? C.crimson : C.goldBright,
+            opacity: op,
+            boxShadow: `0 0 ${e.size * 4}px ${idx % 4 === 0 ? C.crimson : C.gold}`,
+          }}
+        />
+      );
+    })}
+  </AbsoluteFill>
+);
+
+/* Subtle rotating geometric astrolabe ring */
+const CompassRing: React.FC<{ frame: number; opacity?: number; size?: number }> = ({
+  frame,
+  opacity = 0.09,
+  size = 680,
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      top: "50%",
+      left: "50%",
+      width: size,
+      height: size,
+      transform: `translate(-50%, -50%) rotate(${frame * 0.08}deg)`,
+      opacity,
+      pointerEvents: "none",
+    }}
+  >
+    <svg viewBox="0 0 400 400" style={{ width: "100%", height: "100%" }}>
+      <circle cx="200" cy="200" r="185" fill="none" stroke={C.gold} strokeWidth="1" strokeDasharray="4 10" />
+      <circle cx="200" cy="200" r="145" fill="none" stroke={C.gold} strokeWidth="0.8" />
+      <polygon
+        points="200,25 225,175 375,200 225,225 200,375 175,225 25,200 175,175"
+        fill="none"
+        stroke={C.gold}
+        strokeWidth="0.9"
+      />
+      <rect
+        x="105"
+        y="105"
+        width="190"
+        height="190"
+        fill="none"
+        stroke={C.gold}
+        strokeWidth="0.7"
+        transform="rotate(45 200 200)"
+      />
+    </svg>
+  </div>
+);
 
 const DocStage: React.FC<{
   duration: number;
@@ -42,13 +117,13 @@ const DocStage: React.FC<{
 }> = ({ duration, chapter, title, page, watermark, accent = C.crimson, children }) => {
   const frame = useCurrentFrame();
   const opacity = fadeWindow(frame, duration, 18);
-  const scale = cameraPush(frame, duration, 1, 1.04);
-  const driftX = interpolate(frame, [0, duration], [35, -35], {
+  const scale = cameraPush(frame, duration, 1, 1.038);
+  const driftX = interpolate(frame, [0, duration], [42, -42], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: easeInOut,
   });
-  const glowShift = interpolate(frame, [0, duration], [18, 82], {
+  const glowShift = interpolate(frame, [0, duration], [14, 86], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: easeInOut,
@@ -68,52 +143,53 @@ const DocStage: React.FC<{
         overflow: "hidden",
       }}
     >
-      {/* Dramatic moving rim light */}
+      {/* Dynamic anamorphic rim lighting */}
       <div
         style={{
           position: "absolute",
-          inset: -120,
-          background: `radial-gradient(circle at ${glowShift}% 22%, ${accent}38 0%, transparent 48%), radial-gradient(circle at 20% 85%, rgba(216,168,78,0.14) 0%, transparent 46%)`,
+          inset: -140,
+          background: `radial-gradient(circle at ${glowShift}% 18%, ${accent}38 0%, transparent 46%), radial-gradient(circle at 22% 84%, rgba(216,168,78,0.14) 0%, transparent 45%)`,
         }}
       />
 
-      {/* Giant translucent historical year watermark */}
+      <Embers frame={frame} />
+
+      {/* Giant drifting historical year */}
       <div
         style={{
           position: "absolute",
-          top: "20%",
+          top: "18%",
           left: "50%",
           transform: `translate(-50%, 0) translateX(${driftX}px)`,
-          fontSize: 340,
+          fontSize: 360,
           fontWeight: 900,
-          color: "rgba(255,255,255,0.032)",
-          letterSpacing: -8,
+          color: "rgba(255,255,255,0.03)",
+          letterSpacing: -10,
           whiteSpace: "nowrap",
           userSelect: "none",
           pointerEvents: "none",
-          fontFamily: cairo,
           direction: "ltr",
         }}
       >
         {watermark}
       </div>
 
-      {/* Subtle cinematic vignette */}
+      {/* Subtle cinema frame vignette */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, rgba(0,0,0,0.68) 0%, transparent 18%, transparent 82%, rgba(0,0,0,0.82) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.72) 0%, transparent 16%, transparent 84%, rgba(0,0,0,0.84) 100%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* Minimal top documentary hairline */}
+      {/* Minimal top documentary bar */}
       <div
         style={{
           position: "absolute",
-          top: 66,
+          top: 64,
           right: 68,
           left: 68,
           display: "flex",
@@ -124,17 +200,23 @@ const DocStage: React.FC<{
           zIndex: 10,
         }}
       >
-        <div style={{ fontSize: 25, fontWeight: 800, color: C.gold, letterSpacing: 0.4 }}>
+        <div style={{ fontSize: 25, fontWeight: 800, color: C.gold, letterSpacing: 0.3 }}>
           {chapter} — {title}
         </div>
         <div style={{ fontSize: 22, fontWeight: 700, color: C.muted }}>{page}</div>
       </div>
 
-      {/* Unboxed free-flowing editorial stage */}
+      {/* Subtle corner marks */}
+      <div style={{ position: "absolute", top: 44, right: 44, width: 22, height: 22, borderTop: `2px solid ${C.hairline}`, borderRight: `2px solid ${C.hairline}` }} />
+      <div style={{ position: "absolute", top: 44, left: 44, width: 22, height: 22, borderTop: `2px solid ${C.hairline}`, borderLeft: `2px solid ${C.hairline}` }} />
+      <div style={{ position: "absolute", bottom: 44, right: 44, width: 22, height: 22, borderBottom: `2px solid ${C.hairline}`, borderRight: `2px solid ${C.hairline}` }} />
+      <div style={{ position: "absolute", bottom: 44, left: 44, width: 22, height: 22, borderBottom: `2px solid ${C.hairline}`, borderLeft: `2px solid ${C.hairline}` }} />
+
+      {/* Main unboxed editorial stage */}
       <AbsoluteFill
         style={{
           transform: `scale(${scale})`,
-          padding: "160px 76px 140px",
+          padding: "152px 76px 136px",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -143,7 +225,7 @@ const DocStage: React.FC<{
         {children}
       </AbsoluteFill>
 
-      {/* Thin golden bottom timeline bar */}
+      {/* Thin golden bottom timeline */}
       <div
         style={{
           position: "absolute",
@@ -151,7 +233,7 @@ const DocStage: React.FC<{
           right: 68,
           left: 68,
           height: 3,
-          background: "rgba(255,255,255,0.12)",
+          background: "rgba(255,255,255,0.1)",
         }}
       >
         <div
@@ -159,6 +241,7 @@ const DocStage: React.FC<{
             width: `${progress}%`,
             height: "100%",
             background: `linear-gradient(90deg, ${C.crimson}, ${C.goldBright})`,
+            boxShadow: `0 0 12px ${C.gold}`,
           }}
         />
       </div>
@@ -166,7 +249,7 @@ const DocStage: React.FC<{
   );
 };
 
-/* Free typographic beat (zero box, just thin vertical accent line) */
+/* Free unboxed typographic beat */
 const Beat: React.FC<{
   delay: number;
   label: string;
@@ -191,15 +274,14 @@ const Beat: React.FC<{
           fontWeight: 900,
           color: accent,
           marginBottom: 8,
-          letterSpacing: 0.2,
         }}
       >
         {label}
       </div>
       <div
         style={{
-          fontSize: large ? 36 : 33,
-          lineHeight: 1.55,
+          fontSize: large ? 36 : 32,
+          lineHeight: 1.56,
           fontWeight: 600,
           color: C.cream,
         }}
@@ -214,7 +296,7 @@ const Beat: React.FC<{
 const SceneOpening: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const barW = interpolate(frame, [20, 88], [0, 320], {
+  const barW = interpolate(frame, [20, 92], [0, 360], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: easeOut,
@@ -231,49 +313,42 @@ const SceneOpening: React.FC = () => {
         alignItems: "center",
         textAlign: "center",
         padding: "0 72px",
-        opacity: fadeWindow(frame, 180, 20),
+        opacity: fadeWindow(frame, 180, 22),
         overflow: "hidden",
       }}
     >
       <div
         style={{
           position: "absolute",
-          inset: -80,
+          inset: -100,
           background:
-            "radial-gradient(circle at 50% 42%, rgba(150,33,43,0.34) 0%, rgba(216,168,78,0.08) 34%, transparent 64%)",
+            "radial-gradient(circle at 50% 44%, rgba(154,35,46,0.36) 0%, rgba(216,168,78,0.1) 34%, transparent 64%)",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          fontSize: 380,
-          fontWeight: 900,
-          color: "rgba(255,255,255,0.025)",
-          direction: "ltr",
-        }}
-      >
-        1299
-      </div>
+      <Embers frame={frame} />
+      <CompassRing frame={frame} opacity={0.14} size={820} />
+
       <div
         style={{
           ...riseStyle(frame, fps, 6, 22),
-          fontSize: 28,
+          fontSize: 27,
           fontWeight: 700,
           color: C.gold,
-          letterSpacing: 1.2,
-          marginBottom: 28,
+          letterSpacing: 1.1,
+          marginBottom: 30,
         }}
       >
         وثائقي تعليمي • التاريخ للصف الثالث الثانوي
       </div>
       <div
         style={{
-          ...riseStyle(frame, fps, 18, 40),
+          ...riseStyle(frame, fps, 18, 42),
           fontFamily: amiri,
-          fontSize: 122,
-          lineHeight: 1.2,
+          fontSize: 126,
+          lineHeight: 1.18,
           color: C.goldBright,
-          marginBottom: 22,
+          textShadow: "0 12px 48px rgba(216,168,78,0.28)",
+          marginBottom: 20,
         }}
       >
         الدولة العثمانية
@@ -282,8 +357,9 @@ const SceneOpening: React.FC = () => {
         style={{
           width: barW,
           height: 3,
-          background: `linear-gradient(90deg, transparent, ${C.gold}, transparent)`,
-          marginBottom: 34,
+          background: `linear-gradient(90deg, transparent, ${C.goldBright}, transparent)`,
+          boxShadow: `0 0 18px ${C.gold}`,
+          marginBottom: 36,
         }}
       />
       <div
@@ -301,28 +377,33 @@ const SceneOpening: React.FC = () => {
       </div>
       <div
         style={{
-          ...riseStyle(frame, fps, 52, 20),
-          marginTop: 50,
+          ...riseStyle(frame, fps, 52, 18),
+          marginTop: 52,
           fontSize: 26,
           color: C.muted,
           fontWeight: 600,
         }}
       >
-        الدرس الأول • ص 113 – 125
+        الدرس الأول • المرجع الحصري ص 113 – 125
       </div>
     </AbsoluteFill>
   );
 };
 
-/* Scene 1: Origins & Manzikert 1071 (360f) — Fixed SVG! */
+/* Scene 1: Origins & Manzikert 1071 (360f) — Fixed SVG + Animated Traveler */
 const SceneOrigins: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const draw = interpolate(frame, [30, 190], [1000, 0], {
+  const t = interpolate(frame, [28, 200], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: easeOut,
+    easing: easeInOut,
   });
+  const draw = 1000 * (1 - t);
+  // Approximate traveler dot gliding from right (790,120) -> middle (480,105) -> left (170,95)
+  const dotX = interpolate(t, [0, 0.5, 1], [790, 480, 170]);
+  const dotY = interpolate(t, [0, 0.25, 0.5, 0.75, 1], [120, 74, 105, 118, 95]);
+  const pulse = 1 + 0.25 * Math.sin(frame * 0.14);
 
   return (
     <DocStage
@@ -338,25 +419,25 @@ const SceneOrigins: React.FC = () => {
           fontFamily: amiri,
           fontSize: 80,
           color: C.goldBright,
-          marginBottom: 42,
+          marginBottom: 38,
           lineHeight: 1.2,
         }}
       >
         من أواسط آسيا إلى الأناضول
       </div>
 
-      {/* Clean unboxed SVG route map — zero clipping, zero overlap */}
-      <div style={{ marginBottom: 52, padding: "10px 0" }}>
-        <svg viewBox="0 0 960 270" style={{ width: "100%", height: 270, overflow: "visible" }}>
+      {/* Zero-clip, zero-overlap wide SVG route map */}
+      <div style={{ marginBottom: 46 }}>
+        <svg viewBox="0 0 960 280" style={{ width: "100%", height: 280, overflow: "visible" }}>
           <path
-            d="M 790 120 Q 635 45, 480 110 T 170 95"
+            d="M 790 120 Q 635 35, 480 105 T 170 95"
             fill="none"
             stroke="rgba(216,168,78,0.22)"
             strokeWidth="5"
             strokeDasharray="8 10"
           />
           <path
-            d="M 790 120 Q 635 45, 480 110 T 170 95"
+            d="M 790 120 Q 635 35, 480 105 T 170 95"
             fill="none"
             stroke={C.gold}
             strokeWidth="7"
@@ -364,19 +445,27 @@ const SceneOrigins: React.FC = () => {
             strokeDasharray="1000"
             strokeDashoffset={draw}
           />
-          {/* Right */}
-          <circle cx="790" cy="120" r="15" fill={C.gold} />
-          <text x="790" y="182" fill={C.cream} fontSize="26" fontWeight="800" textAnchor="middle" fontFamily={cairo}>
+          {/* Traveling golden spark */}
+          <circle cx={dotX} cy={dotY} r={10 * pulse} fill="rgba(247,220,155,0.35)" />
+          <circle cx={dotX} cy={dotY} r={6} fill={C.goldBright} />
+
+          {/* Right node */}
+          <circle cx="790" cy="120" r="14" fill={C.gold} />
+          <rect x="650" y="160" width="280" height="46" rx="10" fill="rgba(5,6,9,0.9)" />
+          <text x="790" y="192" fill={C.cream} fontSize="25" fontWeight="800" textAnchor="middle" fontFamily={cairo}>
             أواسط آسيا (القرن 9م)
           </text>
-          {/* Center */}
-          <circle cx="480" cy="110" r="15" fill={C.crimson} stroke={C.goldBright} strokeWidth="4" />
-          <rect x="315" y="192" width="330" height="48" rx="10" fill="rgba(6,7,10,0.9)" />
-          <text x="480" y="225" fill={C.goldBright} fontSize="26" fontWeight="800" textAnchor="middle" fontFamily={cairo}>
+
+          {/* Center node */}
+          <circle cx="480" cy="105" r="14" fill={C.crimson} stroke={C.goldBright} strokeWidth="4" />
+          <rect x="315" y="198" width="330" height="48" rx="10" fill="rgba(5,6,9,0.92)" />
+          <text x="480" y="231" fill={C.goldBright} fontSize="25" fontWeight="800" textAnchor="middle" fontFamily={cairo}>
             الهجرة واعتناق الإسلام
           </text>
-          {/* Left */}
-          <circle cx="170" cy="95" r="20" fill={C.goldBright} stroke={C.crimson} strokeWidth="5" />
+
+          {/* Left node (Manzikert pulsing target) */}
+          <circle cx="170" cy="95" r={26 * (t > 0.92 ? pulse : 0.8)} fill="rgba(216,168,78,0.18)" />
+          <circle cx="170" cy="95" r="19" fill={C.goldBright} stroke={C.crimson} strokeWidth="5" />
           <text x="170" y="42" fill={C.goldBright} fontSize="30" fontWeight="900" textAnchor="middle" fontFamily={cairo}>
             ملاذكرد 1071م
           </text>
@@ -405,10 +494,15 @@ const SceneOrigins: React.FC = () => {
   );
 };
 
-/* Scene 2: Caliphate transfer (360f) */
+/* Scene 2: Caliphate transfer (360f) — Self-drawing spine */
 const SceneCaliphate: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const spineH = interpolate(frame, [16, 170], [0, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: easeOut,
+  });
   const chain = [
     { t: "الخلفاء الراشدون", d: "أبو بكر ← عمر ← عثمان ← علي" },
     { t: "الدولة الأموية", d: "حتى عام 132هـ" },
@@ -438,15 +532,16 @@ const SceneCaliphate: React.FC = () => {
         سلسلة انتقال الخلافة
       </div>
       <div style={{ position: "relative", paddingRight: 44 }}>
-        {/* Vertical timeline spine */}
         <div
           style={{
             position: "absolute",
             right: 12,
             top: 12,
-            bottom: 12,
+            height: `${spineH}%`,
+            maxHeight: "94%",
             width: 3,
             background: `linear-gradient(180deg, ${C.crimson}, ${C.goldBright})`,
+            boxShadow: `0 0 10px ${C.gold}`,
           }}
         />
         {chain.map((c, i) => (
@@ -468,6 +563,7 @@ const SceneCaliphate: React.FC = () => {
                 borderRadius: 999,
                 background: i === chain.length - 1 ? C.goldBright : C.crimson,
                 border: `3px solid ${C.bg}`,
+                boxShadow: i === chain.length - 1 ? `0 0 16px ${C.goldBright}` : "none",
               }}
             />
             <div
@@ -542,10 +638,17 @@ const SceneFounding: React.FC = () => {
   );
 };
 
-/* Scene 4: Bursa 1326, Orhan & Janissaries (390f) */
+/* Scene 4: Bursa 1326, Orhan & Janissaries (390f) — Animated Gold Figure */
 const SceneAsiaMinor: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const goldCount = Math.round(
+    interpolate(frame, [56, 125], [0, 30000], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: easeOut,
+    })
+  );
 
   return (
     <DocStage
@@ -562,7 +665,7 @@ const SceneAsiaMinor: React.FC = () => {
           fontFamily: amiri,
           fontSize: 76,
           color: C.goldBright,
-          marginBottom: 46,
+          marginBottom: 42,
         }}
       >
         بورصة وتأسيس الإنكشارية
@@ -576,7 +679,15 @@ const SceneAsiaMinor: React.FC = () => {
       <Beat
         delay={54}
         label="1326م — سقوط بورصة"
-        body="دون قتال مقابل 30 ألفاً من عملتهم الذهبية؛ نقل إليها أورخان عاصمة الدولة."
+        body={
+          <>
+            دون قتال مقابل{" "}
+            <span style={{ color: C.goldBright, fontWeight: 900, direction: "ltr", display: "inline-block" }}>
+              {goldCount.toLocaleString("en-US")}
+            </span>{" "}
+            من عملتهم الذهبية؛ نقل إليها أورخان عاصمة الدولة.
+          </>
+        }
         accent={C.gold}
       />
       <Beat
@@ -637,7 +748,6 @@ const SceneEurope: React.FC = () => {
         body="انتصار مراد الأول على تحالف الصرب والمجر والبلغار والألبانيين ثم استشهاده طعناً غدراً."
         accent={C.goldBright}
       />
-      {/* Free horizontal 3-pillar quote */}
       <div
         style={{
           ...riseStyle(frame, fps, 128),
@@ -720,11 +830,15 @@ const SceneBayezid: React.FC = () => {
   );
 };
 
-/* Scene 7: Summary & 3 Review Questions (330f) */
+/* Scene 7: Summary & 3 Review Questions with Thinking Countdown */
 const SceneSummary: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const reveal = frame > 130;
+  const reveal = frame > 155;
+  const thinkProgress = interpolate(frame, [40, 155], [100, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <DocStage
@@ -740,11 +854,31 @@ const SceneSummary: React.FC = () => {
           fontFamily: amiri,
           fontSize: 78,
           color: C.goldBright,
-          marginBottom: 46,
+          marginBottom: 24,
         }}
       >
         اختبر فهمك من الكتاب
       </div>
+      {/* Reflection countdown hairline */}
+      <div
+        style={{
+          height: 4,
+          width: "100%",
+          background: "rgba(255,255,255,0.08)",
+          marginBottom: 38,
+          overflow: "hidden",
+          opacity: reveal ? 0 : 1,
+        }}
+      >
+        <div
+          style={{
+            height: "100%",
+            width: `${thinkProgress}%`,
+            background: C.goldBright,
+          }}
+        />
+      </div>
+
       {[
         { q: "متى أعلن عثمان الاستقلال التام؟", a: "عام 1299م — ص 117" },
         { q: "من أسس فرق الإنكشارية؟", a: "السلطان أورخان بن عثمان — ص 120" },
@@ -753,9 +887,9 @@ const SceneSummary: React.FC = () => {
         <div
           key={item.q}
           style={{
-            ...riseStyle(frame, fps, 18 + i * 26),
-            paddingBottom: 28,
-            marginBottom: 28,
+            ...riseStyle(frame, fps, 18 + i * 24),
+            paddingBottom: 26,
+            marginBottom: 26,
             borderBottom: `1px solid ${C.hairline}`,
           }}
         >
@@ -773,14 +907,14 @@ const SceneSummary: React.FC = () => {
               transition: "all 0.35s ease",
             }}
           >
-            {item.a}
+            ✓ {item.a}
           </div>
         </div>
       ))}
       <div
         style={{
-          ...riseStyle(frame, fps, 180),
-          marginTop: 22,
+          ...riseStyle(frame, fps, 185),
+          marginTop: 18,
           fontSize: 28,
           color: C.muted,
           textAlign: "center",
