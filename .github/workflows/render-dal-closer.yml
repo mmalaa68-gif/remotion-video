@@ -1,4 +1,4 @@
-name: Render DAL Group Closer Than You Think
+name: Render DAL Group — Closer Than You Think (90s)
 
 on:
   workflow_dispatch:
@@ -25,20 +25,49 @@ jobs:
           npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install --no-cache-dir edge-tts
-      - name: Fetch verified official DAL assets
+      - name: Ensure verified 10 assets exist (never overwrite existing)
         run: |
-          mkdir -p public/dal-closer
-          curl -fsSL -A "Mozilla/5.0" "https://www.dalgroup.com/storage/2021/06/cropped-logo.jpg" -o public/dal-closer/dal-logo.jpg || true
-          curl -fsSL -A "Mozilla/5.0" "https://www.dalgroup.com/storage/2021/06/Banner_1920x630_Flour-2.jpg" -o public/dal-closer/flour-banner.jpg || true
-          curl -fsSL -A "Mozilla/5.0" "https://sutrac.net/storage/2021/11/dalgroup-sutract-Technical-Training-slider.jpg" -o public/dal-closer/sutrac-training.jpg || true
-          curl -fsSL -A "Mozilla/5.0" "https://www.farmlandgrab.org/uploads/images/photos/15006/original_ft-sudan.jpg?1611774118" -o public/dal-closer/pivot-aerial.jpg || true
-          curl -fsSL -A "Mozilla/5.0" "https://madeinsudan.org/wp-content/uploads/2022/05/milk-.png" -o public/dal-closer/capo-milk.png || true
-          ls -lh public/dal-closer/
-      - name: Build Arabic documentary narration & cinematic score
+          python3 - << 'PY'
+          import os, urllib.request
+          BASE = "public/dal-closer/assets"
+          ITEMS = [
+              ("corporate/dal-logo.jpg", "https://www.dalgroup.com/storage/2021/06/cropped-logo.jpg"),
+              ("food/flour-banner.jpg", "https://www.dalgroup.com/storage/2021/06/Banner_1920x630_Flour-2.jpg"),
+              ("food/capo-milk.png", "https://madeinsudan.org/wp-content/uploads/2022/05/milk-.png"),
+              ("food/safia-bottle.jpg", "https://images.openfoodfacts.org/images/products/616/110/664/2670/ingredients_ar.9.full.jpg"),
+              ("food/flatbread.jpg", "https://upload.wikimedia.org/wikipedia/commons/c/cd/Flatbread.JPG"),
+              ("agriculture/sudan-sorghum-farmer.jpg", "https://upload.wikimedia.org/wikipedia/commons/8/8f/Nuba_farming_2.jpg"),
+              ("engineering/sutrac-training.jpg", "https://sutrac.net/storage/2021/11/dalgroup-sutract-Technical-Training-slider.jpg"),
+              ("engineering/dal-motors-showroom.jpg", "https://www.dalgroup.com/storage/2021/07/dal_group_about_Automotive.jpg"),
+              ("environments/nile-sunrise.jpg", "https://images.unsplash.com/photo-1738580787552-5803e7be8e58?fm=jpg&q=60&w=3000&auto=format&fit=crop"),
+              ("environments/khartoum-bridge.jpg", "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Elmek_Nimir_Bridge.jpg/1280px-Elmek_Nimir_Bridge.jpg"),
+          ]
+          headers = {"User-Agent": "Mozilla/5.0"}
+          for rel, url in ITEMS:
+              p = os.path.join(BASE, rel)
+              os.makedirs(os.path.dirname(p), exist_ok=True)
+              if os.path.exists(p):
+                  print("EXISTS:", rel)
+                  continue
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=25) as r:
+                      ct = (r.headers.get("Content-Type") or "").lower()
+                      if r.status == 200 and ct.startswith("image/"):
+                          with open(p, "wb") as f:
+                              f.write(r.read())
+                          print("FETCHED:", rel)
+                      else:
+                          print("SKIP_BAD_MIME:", rel, r.status, ct)
+              except Exception as e:
+                  print("SKIP_ERR:", rel, e)
+          PY
+      - name: Build Arabic MSA narration, original score & SFX
         run: python3 scripts/build_dal_closer_audio.py
-      - name: Render 1920x1080 16:9 film
-        run: npx remotion render src/dal-closer-index.tsx DalCloserFilm out/dal-closer-than-you-think.mp4 --codec=h264 --crf=20
+      - name: Render 90s 1920x1080 30fps MP4
+        run: npx remotion render src/dal-closer-index.tsx DalCloserFilm out/dal-closer-than-you-think.mp4 --codec=h264 --crf=18
+      - name: Verify MP4 specs
+        run: ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 out/dal-closer-than-you-think.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: dal-closer-output
+          name: dal-closer-90s-mp4
           path: out/dal-closer-than-you-think.mp4

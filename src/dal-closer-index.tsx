@@ -6,7 +6,7 @@ const DalCloserRoot: React.FC = () => (
   <Composition
     id="DalCloserFilm"
     component={DalCloserFilm}
-    durationInFrames={3150}
+    durationInFrames={2700}
     fps={30}
     width={1920}
     height={1080}
