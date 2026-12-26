@@ -34,42 +34,35 @@ def best_text(bg_rgb, dark_rgb, light_rgb):
 
 src = next((p for p in CANDIDATES if os.path.exists(p)), None)
 if not src:
-    print("ERROR: public/mahboba/sign.jpg not found in repository.", file=sys.stderr)
+    print("ERROR: public/mahboba/sign.jpg not found.", file=sys.stderr)
     sys.exit(1)
 
 im = Image.open(src).convert("RGB")
 w, h = im.size
-small = im.resize((min(400, w), min(400, h)))
+small = im.resize((min(420, w), min(420, h)))
 quant = small.quantize(colors=8, method=Image.Quantize.MEDIANCUT).convert("RGB")
-colors = sorted(quant.getcolors(maxcolors=400 * 400), reverse=True)
-
-palette_raw = [(cnt, rgb) for cnt, rgb in colors]
-# Pick dominant roles strictly from the sign image clusters
-primary_rgb = palette_raw[0][1]
+colors = sorted(quant.getcolors(maxcolors=420 * 420), reverse=True)
 
 def dist(a, b):
     return ((a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2) ** 0.5
 
-# Secondary: most dominant color sufficiently distinct from primary
-secondary_rgb = next((rgb for _, rgb in palette_raw[1:] if dist(rgb, primary_rgb) > 55), palette_raw[min(1, len(palette_raw)-1)][1])
-# Accent: highest-saturation color distinct from primary/secondary
-accent_candidates = [rgb for _, rgb in palette_raw if dist(rgb, primary_rgb) > 40]
+primary_rgb = colors[0][1]
+secondary_rgb = next((rgb for _, rgb in colors[1:] if dist(rgb, primary_rgb) > 55), colors[min(1, len(colors)-1)][1])
+accent_candidates = [rgb for _, rgb in colors if dist(rgb, primary_rgb) > 40]
 accent_rgb = max(accent_candidates, key=sat) if accent_candidates else secondary_rgb
 
-sorted_lum = sorted([rgb for _, rgb in palette_raw], key=lum)
+sorted_lum = sorted([rgb for _, rgb in colors], key=lum)
 darkest_rgb = sorted_lum[0]
 lightest_rgb = sorted_lum[-1]
-
-# Ensure crisp readable background/ink extremes derived from sign
-bg_light_rgb = lightest_rgb if lum(lightest_rgb) > 0.6 else (246, 243, 238)
-ink_dark_rgb = darkest_rgb if lum(darkest_rgb) < 0.22 else (24, 20, 18)
+bg_light_rgb = lightest_rgb if lum(lightest_rgb) > 0.58 else (246, 243, 238)
+ink_dark_rgb = darkest_rgb if lum(darkest_rgb) < 0.24 else (22, 18, 16)
 
 result = {
     "source_image": src,
     "source_size": [w, h],
     "extracted_swatches": [
         {"hex": hex_rgb(rgb), "pixels": int(cnt), "saturation": round(sat(rgb), 3), "luminance": round(lum(rgb), 3)}
-        for cnt, rgb in palette_raw
+        for cnt, rgb in colors
     ],
     "palette": {
         "primary": hex_rgb(primary_rgb),
@@ -82,14 +75,10 @@ result = {
         "textOnAccent": best_text(accent_rgb, ink_dark_rgb, bg_light_rgb),
     },
 }
-
 os.makedirs(os.path.dirname(OUT_SRC), exist_ok=True)
 os.makedirs(os.path.dirname(OUT_PUB), exist_ok=True)
 with open(OUT_SRC, "w", encoding="utf-8") as f:
     json.dump(result, f, indent=2, ensure_ascii=False)
 with open(OUT_PUB, "w", encoding="utf-8") as f:
     json.dump(result, f, indent=2, ensure_ascii=False)
-
-print("=== EXTRACTED SIGN PALETTE (public/mahboba/sign.jpg) ===")
-print(json.dumps(result["palette"], indent=2))
-print("RAW SWATCHES:", [s["hex"] for s in result["extracted_swatches"]])
+print("EXTRACTED SIGN PALETTE:", json.dumps(result["palette"], indent=2))
