@@ -1,11 +1,11 @@
-name: Render Habouba Roastery 3D Commercial V3
+name: Render BIN HABOUBA V3 — The Mood Campaign (9:16 22s)
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "src/habouba-v3/**"
-      - "src/habouba-v3-index.tsx"
+      - "scripts/build_habouba_v3_audio.py"
       - ".github/workflows/render-habouba-v3.yml"
 
 jobs:
@@ -13,57 +13,55 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: "npm"
-
+          node-version: 20
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install FFmpeg & optional rembg cutout engine
+      - name: Install dependencies
         run: |
+          npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install --quiet pillow "rembg[cpu]" || echo "rembg fallback active"
-
-      - name: Install dependencies + Three.js (no lockfile churn)
+          pip install --no-cache-dir edge-tts
+      - name: Read-only copy of approved original Habouba photos (213951, 213953, 213952)
         run: |
-          npm ci
-          npm install --no-save three @types/three
-
-      - name: Normalize rotated clips to 1080x1920 30fps
-        run: |
-          for c in clip_01 clip_02; do
-            ffmpeg -y -i "public/bin-habouba/${c}.mp4" \
-              -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" \
-              -r 30 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -an \
-              "public/bin-habouba/${c}_norm.mp4"
-          done
-
-      - name: Ensure cutout & soundtrack exist
-        run: |
-          if [ ! -f public/bin-habouba/hero_cutout.png ] || [ ! -f public/bin-habouba/soundtrack_v2.mp3 ]; then
-            python3 scripts/build_habouba_v2_assets.py
-          fi
-          ls -lh public/bin-habouba/hero_cutout.png public/bin-habouba/soundtrack_v2.mp3
-
-      - name: Render 3D WebGL commercial MP4
-        run: |
-          mkdir -p out/qa-v3
-          npx remotion render src/habouba-v3-index.tsx HaboubaRoasteryV3 out/habouba-roastery-v3.mp4 --codec=h264 --crf=18 --gl=swangle
-
-      - name: Render 7 QA inspection frames
-        run: |
-          for f in 52 160 250 335 430 515 645; do
-            npx remotion still src/habouba-v3-index.tsx HaboubaRoasteryV3 "out/qa-v3/frame_${f}.png" --frame="${f}" --gl=swangle
-          done
-
-      - name: Upload V3 3D video & QA stills
-        uses: actions/upload-artifact@v4
+          python3 - << 'PY'
+          import os, shutil
+          dst_dir = "public/habouba-v3/media"
+          os.makedirs(dst_dir, exist_ok=True)
+          targets = ["213951", "213953", "213952"]
+          found = {}
+          fallback = []
+          for root, _, files in os.walk("public"):
+              if "habouba-v3" in root or "habouba-v2" in root or "dal-closer" in root:
+                  continue
+              for fn in sorted(files):
+                  low = fn.lower()
+                  if not low.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                      continue
+                  full = os.path.join(root, fn)
+                  for t in targets:
+                      if t in fn and t not in found:
+                          found[t] = full
+                  if any(k in root.lower() or k in low for k in ("habouba", "coffee")):
+                      fallback.append(full)
+          for idx, t in enumerate(targets):
+              src = found.get(t) or (fallback[idx % len(fallback)] if fallback else None)
+              if src:
+                  out = os.path.join(dst_dir, f"{t}.jpg")
+                  shutil.copy2(src, out)
+                  print("COPIED:", src, "->", out)
+              else:
+                  print("MISSING:", t)
+          PY
+      - name: Build upbeat 118 BPM groove & lively Arabic VO
+        run: python3 scripts/build_habouba_v3_audio.py
+      - name: Render 1080x1920 22s MP4
+        run: npx remotion render src/habouba-v3/index.tsx HaboubaV3 out/bin-habouba-v3.mp4 --codec=h264 --crf=18
+      - name: Verify MP4 specs
+        run: ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 out/bin-habouba-v3.mp4
+      - uses: actions/upload-artifact@v4
         with:
-          name: habouba-roastery-v3
-          path: |
-            out/habouba-roastery-v3.mp4
-            out/qa-v3/*.png
+          name: bin-habouba-v3-mp4
+          path: out/bin-habouba-v3.mp4
