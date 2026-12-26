@@ -1,0 +1,44 @@
+name: Render DAL Group Closer Than You Think
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "src/dal-closer/**"
+      - "src/dal-closer-index.tsx"
+      - "scripts/build_dal_closer_audio.py"
+      - ".github/workflows/render-dal-closer.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --no-cache-dir edge-tts
+      - name: Fetch verified official DAL assets
+        run: |
+          mkdir -p public/dal-closer
+          curl -fsSL -A "Mozilla/5.0" "https://www.dalgroup.com/storage/2021/06/cropped-logo.jpg" -o public/dal-closer/dal-logo.jpg || true
+          curl -fsSL -A "Mozilla/5.0" "https://www.dalgroup.com/storage/2021/06/Banner_1920x630_Flour-2.jpg" -o public/dal-closer/flour-banner.jpg || true
+          curl -fsSL -A "Mozilla/5.0" "https://sutrac.net/storage/2021/11/dalgroup-sutract-Technical-Training-slider.jpg" -o public/dal-closer/sutrac-training.jpg || true
+          curl -fsSL -A "Mozilla/5.0" "https://www.farmlandgrab.org/uploads/images/photos/15006/original_ft-sudan.jpg?1611774118" -o public/dal-closer/pivot-aerial.jpg || true
+          curl -fsSL -A "Mozilla/5.0" "https://madeinsudan.org/wp-content/uploads/2022/05/milk-.png" -o public/dal-closer/capo-milk.png || true
+          ls -lh public/dal-closer/
+      - name: Build Arabic documentary narration & cinematic score
+        run: python3 scripts/build_dal_closer_audio.py
+      - name: Render 1920x1080 16:9 film
+        run: npx remotion render src/dal-closer-index.tsx DalCloserFilm out/dal-closer-than-you-think.mp4 --codec=h264 --crf=20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dal-closer-output
+          path: out/dal-closer-than-you-think.mp4
