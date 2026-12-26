@@ -2,33 +2,30 @@ import React, { useEffect, useState } from "react";
 import {
   AbsoluteFill,
   Audio,
+  Easing,
   Img,
   Sequence,
   continueRender,
   delayRender,
   interpolate,
-  spring,
   staticFile,
   useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
 
 const FONT_URL =
   "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap";
 
-const C = {
-  obsidian: "#06101D",
-  navy: "#0D1E35",
-  gold: "#E8B86D",
-  amber: "#C98A3A",
-  emerald: "#2D8A68",
-  teal: "#6BC8E8",
-  ivory: "#F8F5EF",
-  muted: "#B8C4D4",
+const PALETTE = {
+  obsidian: "#070B11",
+  ivory: "#F6F2EA",
+  white: "#FFFFFF",
+  gold: "#E0AE63",
+  navy: "#0B1E3B",
+  teal: "#7DD3EC",
 };
 
 const useCairo = () => {
-  const [h] = useState(() => delayRender("load-cairo-dal-90"));
+  const [h] = useState(() => delayRender("load-cairo-v2"));
   useEffect(() => {
     const link = document.createElement("link");
     link.href = FONT_URL;
@@ -39,34 +36,70 @@ const useCairo = () => {
   }, [h]);
 };
 
-const CinemaImg: React.FC<{
+/* Full-bleed film shot with smooth dolly/pan, warm unified color grade, and optical blur fade */
+const FilmShot: React.FC<{
   src: string;
   duration: number;
   scaleFrom?: number;
   scaleTo?: number;
-  panXFrom?: number;
-  panXTo?: number;
+  xFrom?: number;
+  xTo?: number;
+  yFrom?: number;
+  yTo?: number;
   objectPosition?: string;
-  opacity?: number;
   filter?: string;
+  fadeIn?: number;
+  fadeOut?: number;
 }> = ({
   src,
   duration,
-  scaleFrom = 1.03,
-  scaleTo = 1.12,
-  panXFrom = 0,
-  panXTo = 0,
+  scaleFrom = 1.05,
+  scaleTo = 1.14,
+  xFrom = 0,
+  xTo = 0,
+  yFrom = 0,
+  yTo = 0,
   objectPosition = "50% 50%",
-  opacity = 1,
-  filter = "contrast(1.06) saturate(0.95)",
+  filter = "contrast(1.1) saturate(0.92) brightness(0.84) sepia(0.08)",
+  fadeIn = 18,
+  fadeOut = 18,
 }) => {
   const frame = useCurrentFrame();
   const [err, setErr] = useState(false);
-  if (err) return null;
-  const scale = interpolate(frame, [0, duration], [scaleFrom, scaleTo], { extrapolateRight: "clamp" });
-  const tx = interpolate(frame, [0, duration], [panXFrom, panXTo], { extrapolateRight: "clamp" });
+  if (err) {
+    return (
+      <AbsoluteFill
+        style={{
+          background: "linear-gradient(135deg, #0b1626 0%, #1a120b 100%)",
+        }}
+      />
+    );
+  }
+  const t = interpolate(frame, [0, duration], [0, 1], {
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+  });
+  const scale = interpolate(t, [0, 1], [scaleFrom, scaleTo]);
+  const tx = interpolate(t, [0, 1], [xFrom, xTo]);
+  const ty = interpolate(t, [0, 1], [yFrom, yTo]);
+
+  const opIn = fadeIn > 0 ? interpolate(frame, [0, fadeIn], [0, 1], { extrapolateRight: "clamp" }) : 1;
+  const opOut =
+    fadeOut > 0
+      ? interpolate(frame, [duration - fadeOut, duration], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : 1;
+  const blur =
+    interpolate(frame, [0, Math.max(1, fadeIn)], [6, 0], { extrapolateRight: "clamp" }) +
+    interpolate(frame, [duration - Math.max(1, fadeOut), duration], [0, 5], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+
   return (
-    <AbsoluteFill style={{ overflow: "hidden", opacity }}>
+    <AbsoluteFill style={{ overflow: "hidden", opacity: Math.min(opIn, opOut) }}>
       <Img
         src={staticFile(src)}
         onError={() => setErr(true)}
@@ -75,813 +108,561 @@ const CinemaImg: React.FC<{
           height: "100%",
           objectFit: "cover",
           objectPosition,
-          transform: `scale(${scale}) translateX(${tx}px)`,
-          filter,
+          transform: `scale(${scale}) translate(${tx}px, ${ty}px)`,
+          filter: `${filter} blur(${blur.toFixed(2)}px)`,
         }}
       />
     </AbsoluteFill>
   );
 };
 
-const FadeEnvelope: React.FC<{ duration: number; children: React.ReactNode }> = ({
-  duration,
-  children,
-}) => {
+/* Minimalist poetic cinema intertitle — zero cards, zero bullets, zero slide headers */
+const PoeticTitle: React.FC<{
+  text: string;
+  sub?: string;
+  duration: number;
+  align?: "center" | "right" | "left";
+  color?: string;
+  size?: number;
+}> = ({ text, sub, duration, align = "center", color = PALETTE.ivory, size = 64 }) => {
   const frame = useCurrentFrame();
-  const fadeIn = interpolate(frame, [0, 18], [0, 1], { extrapolateRight: "clamp" });
-  const fadeOut = interpolate(frame, [duration - 16, duration], [1, 0], {
+  const inOp = interpolate(frame, [10, 34], [0, 1], { extrapolateRight: "clamp" });
+  const outOp = interpolate(frame, [duration - 28, duration - 6], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  return <AbsoluteFill style={{ opacity: Math.min(fadeIn, fadeOut) }}>{children}</AbsoluteFill>;
-};
+  const op = Math.min(inOp, outOp);
+  const tracking = interpolate(frame, [0, duration], [0.5, 4.2], { extrapolateRight: "clamp" });
+  const ty = interpolate(frame, [0, duration], [10, -8], { extrapolateRight: "clamp" });
 
-const GrainOverlay: React.FC = () => (
-  <AbsoluteFill
-    style={{
-      pointerEvents: "none",
-      background:
-        "radial-gradient(ellipse at center, transparent 48%, rgba(3,8,16,0.58) 100%)",
-    }}
-  />
-);
-
-const Particles: React.FC<{ count?: number; color?: string; opacity?: number }> = ({
-  count = 24,
-  color = C.gold,
-  opacity = 0.42,
-}) => {
-  const frame = useCurrentFrame();
+  const justify = align === "center" ? "center" : align === "right" ? "flex-end" : "flex-start";
   return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {Array.from({ length: count }).map((_, i) => {
-        const s = (i + 1) * 97.3;
-        const x = ((s * 23.1 + frame * (0.22 + (i % 5) * 0.09)) % 1920 + 1920) % 1920;
-        const y = ((s * 13.7 - frame * (0.26 + (i % 4) * 0.11)) % 1080 + 1080) % 1080;
-        const r = 1.6 + (i % 4) * 1.1;
-        const tw = 0.35 + 0.65 * Math.abs(Math.sin(frame * 0.035 + i));
-        return (
+    <AbsoluteFill
+      style={{
+        justifyContent: "center",
+        alignItems: justify,
+        padding: align === "center" ? "0 140px" : "0 130px",
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          opacity: op,
+          transform: `translateY(${ty}px)`,
+          textAlign: align,
+          direction: "rtl",
+          fontFamily: "Cairo, sans-serif",
+          textShadow: "0 10px 40px rgba(0,0,0,0.75)",
+        }}
+      >
+        <div
+          style={{
+            fontSize: size,
+            fontWeight: 700,
+            color,
+            lineHeight: 1.3,
+          }}
+        >
+          {text}
+        </div>
+        {sub && (
           <div
-            key={i}
             style={{
-              position: "absolute",
-              left: x,
-              top: y,
-              width: r * 2,
-              height: r * 2,
-              borderRadius: "50%",
-              background: color,
-              opacity: opacity * tw,
-              boxShadow: `0 0 ${r * 6}px ${color}`,
+              marginTop: 14,
+              fontSize: 24,
+              fontWeight: 400,
+              color: PALETTE.gold,
+              letterSpacing: tracking,
+              direction: "ltr",
             }}
-          />
-        );
-      })}
+          >
+            {sub}
+          </div>
+        )}
+      </div>
     </AbsoluteFill>
   );
 };
 
-const TaglineChip: React.FC<{ num: string; title: string; accent?: string }> = ({
-  num,
-  title,
-  accent = C.gold,
+/* Subtle warm anamorphic light flare sweep between acts */
+const LightLeak: React.FC<{ color?: string; duration: number; peak?: number }> = ({
+  color = "rgba(232,184,109,0.34)",
+  duration,
+  peak = 0.72,
 }) => {
   const frame = useCurrentFrame();
-  const op = interpolate(frame, [6, 26], [0, 1], { extrapolateRight: "clamp" });
-  const tx = interpolate(frame, [6, 26], [24, 0], { extrapolateRight: "clamp" });
+  const mid = duration / 2;
+  const op = interpolate(frame, [0, mid, duration], [0, peak, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const x = interpolate(frame, [0, duration], [-400, 400]);
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: 64,
-        right: 88,
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
-        opacity: op,
-        transform: `translateX(${tx}px)`,
-        direction: "rtl",
-      }}
-    >
-      <div style={{ width: 42, height: 3, background: accent }} />
-      <span style={{ fontSize: 21, fontWeight: 800, color: accent, letterSpacing: 1.5 }}>
-        {num}
-      </span>
-      <span style={{ fontSize: 23, fontWeight: 400, color: C.ivory, opacity: 0.92 }}>
-        {title}
-      </span>
-    </div>
+    <AbsoluteFill style={{ pointerEvents: "none", opacity: op, mixBlendMode: "screen" }}>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `radial-gradient(ellipse 65% 95% at 50% 50%, ${color} 0%, transparent 70%)`,
+          transform: `translateX(${x}px)`,
+        }}
+      />
+    </AbsoluteFill>
   );
 };
 
-/* SCENE 1: A DAY BEGINS (0–450f = 15s) */
-const Scene01DayBegins: React.FC = () => {
+/* Animated 2.39:1 Anamorphic Letterbox + Living Film Grain + Vignette */
+const CinemaFrame: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t1 = spring({ frame: frame - 24, fps, config: { damping: 24, stiffness: 62 } });
-  const t2 = spring({ frame: frame - 78, fps, config: { damping: 26, stiffness: 58 } });
-  const [breadErr, setBreadErr] = useState(false);
-
+  const gx = ((frame * 37) % 100) - 50;
+  const gy = ((frame * 61) % 100) - 50;
   return (
-    <FadeEnvelope duration={450}>
-      <AbsoluteFill style={{ background: C.obsidian, fontFamily: "Cairo, sans-serif" }}>
-        <CinemaImg
-          src="dal-closer/assets/environments/nile-sunrise.jpg"
-          duration={450}
-          scaleFrom={1.04}
-          scaleTo={1.15}
-          opacity={0.78}
-          filter="contrast(1.08) saturate(1.06) brightness(0.72)"
-        />
-        <AbsoluteFill
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(6,16,29,0.55) 0%, rgba(6,16,29,0.22) 48%, rgba(6,16,29,0.82) 100%)",
-          }}
-        />
-        <Particles count={28} color={C.gold} opacity={0.48} />
-        <TaglineChip num="01" title="بداية اليوم — A Day Begins" />
-
-        {/* Subtle warm-graded flatbread vignette accent */}
-        {!breadErr && (
-          <div
-            style={{
-              position: "absolute",
-              left: 92,
-              bottom: 96,
-              width: 220,
-              height: 220,
-              borderRadius: "50%",
-              overflow: "hidden",
-              border: `2px solid ${C.gold}88`,
-              boxShadow: "0 18px 46px rgba(0,0,0,0.55)",
-              opacity: interpolate(frame, [95, 130], [0, 0.92], { extrapolateRight: "clamp" }),
-            }}
-          >
-            <Img
-              src={staticFile("dal-closer/assets/food/flatbread.jpg")}
-              onError={() => setBreadErr(true)}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                filter: "sepia(0.35) saturate(0.78) brightness(0.86) contrast(1.08)",
-              }}
-            />
-          </div>
-        )}
-
-        <div
-          style={{
-            position: "absolute",
-            right: 108,
-            bottom: 138,
-            width: 1120,
-            direction: "rtl",
-            textAlign: "right",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 78,
-              fontWeight: 900,
-              color: C.ivory,
-              lineHeight: 1.2,
-              opacity: t1,
-              transform: `translateY(${(1 - t1) * 32}px)`,
-              textShadow: "0 12px 36px rgba(0,0,0,0.65)",
-            }}
-          >
-            كُلّ صباح…
-          </div>
-          <div
-            style={{
-              marginTop: 18,
-              fontSize: 36,
-              fontWeight: 400,
-              color: C.gold,
-              opacity: t2,
-              transform: `translateY(${(1 - t2) * 24}px)`,
-              lineHeight: 1.5,
-            }}
-          >
-            يبدأ من تفاصيل صغيرة نتقاسمها مع من نحب
-          </div>
-        </div>
-        <GrainOverlay />
-      </AbsoluteFill>
-    </FadeEnvelope>
-  );
-};
-
-/* SCENE 2: THE THINGS WE SHARE (450–900f = 15s) */
-const Scene02ThingsWeShare: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const h1 = spring({ frame: frame - 18, fps, config: { damping: 24, stiffness: 68 } });
-  const h2 = spring({ frame: frame - 85, fps, config: { damping: 24, stiffness: 68 } });
-  const [capoErr, setCapoErr] = useState(false);
-  const [safiaErr, setSafiaErr] = useState(false);
-
-  return (
-    <FadeEnvelope duration={450}>
-      <AbsoluteFill style={{ background: C.obsidian, fontFamily: "Cairo, sans-serif" }}>
-        {/* Controlled pan over wide 1920x630 official flour banner inside cinema band */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 185,
-            height: 520,
-            overflow: "hidden",
-            borderTop: "1px solid rgba(232,184,109,0.28)",
-            borderBottom: "1px solid rgba(232,184,109,0.28)",
-          }}
-        >
-          <CinemaImg
-            src="dal-closer/assets/food/flour-banner.jpg"
-            duration={450}
-            scaleFrom={1.12}
-            scaleTo={1.18}
-            panXFrom={-34}
-            panXTo={34}
-            opacity={0.9}
-            filter="contrast(1.06) brightness(0.84) saturate(0.96)"
-          />
-          <AbsoluteFill
-            style={{
-              background:
-                "linear-gradient(270deg, rgba(6,16,29,0.9) 0%, rgba(6,16,29,0.32) 52%, rgba(6,16,29,0.75) 100%)",
-            }}
-          />
-        </div>
-
-        <Particles count={18} color="#F7E3B5" opacity={0.35} />
-        <TaglineChip num="02" title="ما نتقاسمه — The Things We Share" />
-
-        <div
-          style={{
-            position: "absolute",
-            right: 108,
-            top: 295,
-            width: 880,
-            direction: "rtl",
-            textAlign: "right",
-          }}
-        >
-          <div
-            style={{
-              fontSize: 64,
-              fontWeight: 900,
-              color: C.ivory,
-              lineHeight: 1.25,
-              opacity: h1,
-              transform: `translateY(${(1 - h1) * 26}px)`,
-            }}
-          >
-            أكثر من مجرد غذاء
-          </div>
-          <div
-            style={{
-              marginTop: 24,
-              fontSize: 34,
-              fontWeight: 700,
-              color: C.gold,
-              opacity: h2,
-            }}
-          >
-            Sayga · Zadna · CAPO · Safia
-          </div>
-          <div
-            style={{
-              marginTop: 14,
-              fontSize: 27,
-              color: C.ivory,
-              opacity: h2 * 0.9,
-              lineHeight: 1.55,
-            }}
-          >
-            أسماء رافقت البيوت السودانية وصارت جزءاً من إيقاع اليوم
-          </div>
-        </div>
-
-        {/* Restrained framed product accents (keeps lower-res references crisp) */}
-        <div
-          style={{
-            position: "absolute",
-            left: 104,
-            bottom: 100,
-            display: "flex",
-            gap: 20,
-            opacity: h2,
-          }}
-        >
-          {!capoErr && (
-            <div
-              style={{
-                width: 148,
-                height: 178,
-                borderRadius: 16,
-                background: "rgba(248,245,239,0.94)",
-                padding: 10,
-                border: "1px solid rgba(232,184,109,0.45)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0 16px 38px rgba(0,0,0,0.48)",
-              }}
-            >
-              <Img
-                src={staticFile("dal-closer/assets/food/capo-milk.png")}
-                onError={() => setCapoErr(true)}
-                style={{ width: "86%", height: "78%", objectFit: "contain" }}
-              />
-              <span style={{ fontSize: 13, fontWeight: 800, color: C.obsidian, marginTop: 4 }}>
-                CAPO
-              </span>
-            </div>
-          )}
-          {!safiaErr && (
-            <div
-              style={{
-                width: 148,
-                height: 178,
-                borderRadius: 16,
-                background: "rgba(12,24,42,0.9)",
-                padding: 10,
-                border: "1px solid rgba(107,200,232,0.45)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0 16px 38px rgba(0,0,0,0.48)",
-              }}
-            >
-              <Img
-                src={staticFile("dal-closer/assets/food/safia-bottle.jpg")}
-                onError={() => setSafiaErr(true)}
-                style={{
-                  width: "100%",
-                  height: "78%",
-                  objectFit: "cover",
-                  borderRadius: 10,
-                }}
-              />
-              <span style={{ fontSize: 13, fontWeight: 800, color: C.ivory, marginTop: 4 }}>
-                Safia
-              </span>
-            </div>
-          )}
-        </div>
-        <GrainOverlay />
-      </AbsoluteFill>
-    </FadeEnvelope>
-  );
-};
-
-/* SCENE 3: THE LAND THAT GIVES (900–1290f = 13s) */
-const Scene03LandThatGives: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const tIn = spring({ frame: frame - 18, fps, config: { damping: 24, stiffness: 64 } });
-  const rot = interpolate(frame, [0, 390], [0, 96]);
-
-  return (
-    <FadeEnvelope duration={390}>
-      <AbsoluteFill style={{ background: "#061511", fontFamily: "Cairo, sans-serif" }}>
-        <CinemaImg
-          src="dal-closer/assets/agriculture/sudan-sorghum-farmer.jpg"
-          duration={390}
-          scaleFrom={1.03}
-          scaleTo={1.12}
-          objectPosition="50% 25%"
-          opacity={0.76}
-          filter="contrast(1.06) brightness(0.76) saturate(0.95)"
-        />
-        <AbsoluteFill
-          style={{
-            background:
-              "linear-gradient(270deg, rgba(6,21,17,0.92) 0%, rgba(6,21,17,0.44) 55%, rgba(6,21,17,0.68) 100%)",
-          }}
-        />
-        {/* Stylized illustrative irrigation rings */}
-        <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0, opacity: 0.42 }}>
-          <g transform="translate(360 540)">
-            <circle r="245" fill="none" stroke={C.emerald} strokeWidth="2" />
-            <circle r="170" fill="none" stroke={C.gold} strokeWidth="1.2" strokeDasharray="8 12" />
-            <line
-              x1="0"
-              y1="0"
-              x2={Math.cos((rot * Math.PI) / 180) * 245}
-              y2={Math.sin((rot * Math.PI) / 180) * 245}
-              stroke={C.gold}
-              strokeWidth="3"
-            />
-            <circle r="7" fill={C.gold} />
-          </g>
-        </svg>
-
-        <TaglineChip num="03" title="الأرض المعطاء — The Land That Gives" accent="#65D0A5" />
-
-        <div
-          style={{
-            position: "absolute",
-            right: 108,
-            bottom: 165,
-            width: 980,
-            direction: "rtl",
-            textAlign: "right",
-            opacity: tIn,
-            transform: `translateY(${(1 - tIn) * 28}px)`,
-          }}
-        >
-          <div style={{ fontSize: 66, fontWeight: 900, color: C.ivory, lineHeight: 1.25 }}>
-            حيث يبدأ الأثر… من الأرض
-          </div>
-          <div style={{ fontSize: 32, color: "#8EE4BE", marginTop: 18, lineHeight: 1.5 }}>
-            سواعد المزارعين وتربة السودان المعطاء
-          </div>
-        </div>
-        <GrainOverlay />
-      </AbsoluteFill>
-    </FadeEnvelope>
-  );
-};
-
-/* SCENE 4: THE POWER TO MOVE (1290–1710f = 14s) */
-const Scene04PowerToMove: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const tIn = spring({ frame: frame - 16, fps, config: { damping: 24, stiffness: 66 } });
-  const gearRot = interpolate(frame, [0, 420], [0, 62]);
-  const [motorErr, setMotorErr] = useState(false);
-
-  return (
-    <FadeEnvelope duration={420}>
-      <AbsoluteFill style={{ background: "#0A0E14", fontFamily: "Cairo, sans-serif" }}>
-        <CinemaImg
-          src="dal-closer/assets/engineering/sutrac-training.jpg"
-          duration={420}
-          scaleFrom={1.04}
-          scaleTo={1.13}
-          objectPosition="50% 25%"
-          opacity={0.78}
-          filter="contrast(1.1) brightness(0.72)"
-        />
-        <AbsoluteFill
-          style={{
-            background:
-              "linear-gradient(270deg, rgba(10,14,20,0.92) 0%, rgba(10,14,20,0.38) 58%, rgba(10,14,20,0.72) 100%)",
-          }}
-        />
-        <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0, opacity: 0.28 }}>
-          <g transform={`translate(320 540) rotate(${gearRot})`}>
-            <circle r="220" fill="none" stroke={C.amber} strokeWidth="3" strokeDasharray="24 14" />
-            <circle r="145" fill="none" stroke={C.gold} strokeWidth="1.2" />
-          </g>
-        </svg>
-        <Particles count={22} color={C.amber} opacity={0.44} />
-        <TaglineChip num="04" title="قوة تبني وتتحرك — The Power to Move" accent={C.amber} />
-
-        {/* Cropped DAL Motors showroom preview (top half only to omit embedded slogan) */}
-        {!motorErr && (
-          <div
-            style={{
-              position: "absolute",
-              left: 96,
-              bottom: 92,
-              width: 390,
-              height: 175,
-              borderRadius: 16,
-              overflow: "hidden",
-              border: `1.5px solid ${C.gold}66`,
-              boxShadow: "0 20px 50px rgba(0,0,0,0.6)",
-              opacity: interpolate(frame, [70, 110], [0, 0.94], { extrapolateRight: "clamp" }),
-            }}
-          >
-            <Img
-              src={staticFile("dal-closer/assets/engineering/dal-motors-showroom.jpg")}
-              onError={() => setMotorErr(true)}
-              style={{
-                width: "100%",
-                height: "155%",
-                objectFit: "cover",
-                objectPosition: "50% 10%",
-              }}
-            />
-          </div>
-        )}
-
-        <div
-          style={{
-            position: "absolute",
-            right: 108,
-            bottom: 165,
-            width: 980,
-            direction: "rtl",
-            textAlign: "right",
-            opacity: tIn,
-            transform: `translateY(${(1 - tIn) * 28}px)`,
-          }}
-        >
-          <div style={{ fontSize: 66, fontWeight: 900, color: C.ivory, lineHeight: 1.25 }}>
-            عقول وسواعد تصون الحركة
-          </div>
-          <div style={{ fontSize: 32, color: C.gold, marginTop: 18, fontWeight: 700 }}>
-            SUTRAC (تأسست 1966) · DAL Motors
-          </div>
-        </div>
-        <GrainOverlay />
-      </AbsoluteFill>
-    </FadeEnvelope>
-  );
-};
-
-/* SCENE 5: CARE THAT MATTERS (1710–2100f = 13s) */
-const Scene05CareMatters: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const tIn = spring({ frame: frame - 18, fps, config: { damping: 24, stiffness: 64 } });
-  const pulse = 1 + Math.sin(frame * 0.06) * 0.04;
-
-  return (
-    <FadeEnvelope duration={390}>
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {/* Vignette */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(circle at 30% 50%, #103247 0%, #091829 54%, ${C.obsidian} 100%)`,
-          fontFamily: "Cairo, sans-serif",
+          background:
+            "radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(4,7,12,0.58) 100%)",
         }}
-      >
-        <Particles count={22} color={C.teal} opacity={0.34} />
-        <TaglineChip num="05" title="رعاية تهم الإنسان — Care That Matters" accent={C.teal} />
-
-        {/* Clean stylized medical trust emblem (no broken HTML logo URL, no fake hospital photos) */}
-        <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
-          <g transform={`translate(390 540) scale(${pulse})`}>
-            <circle r="190" fill="none" stroke={C.teal} strokeWidth="1.5" opacity="0.28" />
-            <circle r="128" fill="rgba(107,200,232,0.08)" stroke={C.teal} strokeWidth="2.5" opacity="0.72" />
-            <rect x="-14" y="-56" width="28" height="112" rx="8" fill={C.teal} opacity="0.88" />
-            <rect x="-56" y="-14" width="112" height="28" rx="8" fill={C.teal} opacity="0.88" />
-          </g>
-        </svg>
-
-        <div
-          style={{
-            position: "absolute",
-            right: 112,
-            top: 325,
-            width: 980,
-            direction: "rtl",
-            textAlign: "right",
-            opacity: tIn,
-            transform: `translateY(${(1 - tIn) * 26}px)`,
-          }}
-        >
-          <div style={{ fontSize: 64, fontWeight: 900, color: C.ivory, lineHeight: 1.25 }}>
-            الإنسان… القيمة الأسمى
-          </div>
-          <div style={{ fontSize: 34, color: C.teal, marginTop: 22, fontWeight: 700 }}>
-            دال الطبية · DAL Medical
-          </div>
-          <div style={{ fontSize: 28, color: C.muted, marginTop: 18, lineHeight: 1.65 }}>
-            رعاية دوائية ومسؤولية تضع الصحة والثقة أولاً
-          </div>
-        </div>
-        <GrainOverlay />
-      </AbsoluteFill>
-    </FadeEnvelope>
+      />
+      {/* Subtle analog texture motion */}
+      <AbsoluteFill
+        style={{
+          opacity: 0.045,
+          backgroundImage:
+            "repeating-radial-gradient(circle at 0 0, #fff 0, #fff 1px, transparent 1px, transparent 3px)",
+          transform: `translate(${gx * 0.2}px, ${gy * 0.2}px)`,
+        }}
+      />
+      {/* 2.39:1 Letterbox bars */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 76,
+          background: PALETTE.obsidian,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 76,
+          background: PALETTE.obsidian,
+        }}
+      />
+    </AbsoluteFill>
   );
 };
 
-/* SCENE 6: CLOSER THAN YOU THINK (2100–2460f = 12s) */
-const Scene06Closer: React.FC = () => {
+/* Seamless full-bleed warm ivory reveal — dal-logo.jpg white background disappears 100% */
+const BrandReveal: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const prog = interpolate(frame, [0, 220], [0, 1], { extrapolateRight: "clamp" });
-  const nodes = [
-    { label: "الغذاء", x: 960, y: 230, c: C.gold },
-    { label: "الأرض", x: 1340, y: 460, c: "#65D0A5" },
-    { label: "الهندسة", x: 1190, y: 760, c: C.amber },
-    { label: "الرعاية", x: 730, y: 760, c: C.teal },
-    { label: "الإنسان", x: 580, y: 460, c: C.ivory },
-  ];
-
-  return (
-    <FadeEnvelope duration={360}>
-      <AbsoluteFill style={{ background: C.obsidian, fontFamily: "Cairo, sans-serif" }}>
-        {/* Archival Khartoum Bridge reference — clearly contextualized */}
-        <CinemaImg
-          src="dal-closer/assets/environments/khartoum-bridge.jpg"
-          duration={360}
-          scaleFrom={1.04}
-          scaleTo={1.11}
-          opacity={0.28}
-          filter="grayscale(0.35) contrast(1.08) brightness(0.55)"
-        />
-        <AbsoluteFill
-          style={{
-            background: "radial-gradient(circle at 50% 50%, rgba(16,36,62,0.72) 0%, rgba(6,16,29,0.92) 78%)",
-          }}
-        />
-        <Particles count={30} color={C.gold} opacity={0.45} />
-
-        <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
-          {nodes.map((n, i) => (
-            <line
-              key={i}
-              x1="960"
-              y1="520"
-              x2={n.x}
-              y2={n.y}
-              stroke={n.c}
-              strokeWidth="2.5"
-              strokeDasharray="600"
-              strokeDashoffset={600 * (1 - prog)}
-              opacity="0.78"
-            />
-          ))}
-          <circle cx="960" cy="520" r="22" fill={C.gold} />
-          <circle cx="960" cy="520" r="82" fill="none" stroke={C.gold} strokeWidth="1.5" opacity="0.45" />
-        </svg>
-
-        {nodes.map((n, i) => {
-          const sp = spring({ frame: frame - 24 - i * 18, fps, config: { damping: 20, stiffness: 80 } });
-          return (
-            <div
-              key={n.label}
-              style={{
-                position: "absolute",
-                left: n.x - 95,
-                top: n.y - 32,
-                width: 190,
-                padding: "10px 0",
-                textAlign: "center",
-                borderRadius: 999,
-                border: `2px solid ${n.c}`,
-                background: "rgba(6,16,29,0.88)",
-                color: C.ivory,
-                fontSize: 28,
-                fontWeight: 800,
-                opacity: sp,
-                transform: `scale(${0.82 + sp * 0.18})`,
-              }}
-            >
-              {n.label}
-            </div>
-          );
-        })}
-
-        <div
-          style={{
-            position: "absolute",
-            bottom: 84,
-            width: "100%",
-            textAlign: "center",
-            fontSize: 34,
-            fontWeight: 700,
-            color: C.gold,
-            direction: "rtl",
-            opacity: interpolate(frame, [90, 130], [0, 1], { extrapolateRight: "clamp" }),
-          }}
-        >
-          منظومة متصلة… جذورها منذ 1951
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 36,
-            left: 56,
-            fontSize: 16,
-            color: C.muted,
-            opacity: 0.7,
-          }}
-        >
-          Background: Archival Khartoum Bridge (Wikimedia CC)
-        </div>
-        <GrainOverlay />
-      </AbsoluteFill>
-    </FadeEnvelope>
-  );
-};
-
-/* SCENE 7: DAL GROUP SIGNATURE (2460–2700f = 8s) */
-const Scene07Signature: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const logoIn = spring({ frame: frame - 14, fps, config: { damping: 22, stiffness: 60 } });
-  const textIn = spring({ frame: frame - 58, fps, config: { damping: 24, stiffness: 64 } });
+  const bgOp = interpolate(frame, [0, 32], [0, 1], { extrapolateRight: "clamp" });
+  const logoOp = interpolate(frame, [26, 62], [0, 1], { extrapolateRight: "clamp" });
+  const logoScale = interpolate(frame, [26, 240], [0.95, 1.015], { extrapolateRight: "clamp" });
+  const lineW = interpolate(frame, [66, 118], [0, 260], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.22, 1, 0.36, 1),
+  });
+  const sigOp = interpolate(frame, [78, 120], [0, 1], { extrapolateRight: "clamp" });
   const [logoErr, setLogoErr] = useState(false);
 
   return (
-    <FadeEnvelope duration={240}>
+    <AbsoluteFill style={{ opacity: bgOp }}>
+      {/* Pure white center blends seamlessly with dal-logo.jpg background — zero box! */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(circle at 50% 46%, #132A48 0%, ${C.obsidian} 74%)`,
-          fontFamily: "Cairo, sans-serif",
+          background:
+            "radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFFFFF 46%, #F3EDE2 100%)",
           justifyContent: "center",
           alignItems: "center",
+          fontFamily: "Cairo, sans-serif",
         }}
       >
-        <Particles count={34} color={C.gold} opacity={0.48} />
-
         <div
           style={{
-            opacity: logoIn,
-            transform: `scale(${0.9 + logoIn * 0.1})`,
-            padding: "34px 54px",
-            borderRadius: 28,
-            background: C.ivory,
-            border: `2px solid ${C.gold}`,
-            boxShadow: "0 0 90px rgba(232,184,109,0.28), 0 30px 70px rgba(0,0,0,0.65)",
+            opacity: logoOp,
+            transform: `scale(${logoScale})`,
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            minWidth: 540,
-            minHeight: 175,
           }}
         >
           {!logoErr ? (
             <Img
               src={staticFile("dal-closer/assets/corporate/dal-logo.jpg")}
               onError={() => setLogoErr(true)}
-              style={{ width: 500, height: "auto", objectFit: "contain" }}
+              style={{ width: 640, height: "auto", objectFit: "contain" }}
             />
           ) : (
-            <div style={{ fontSize: 60, fontWeight: 900, color: C.obsidian }}>DAL GROUP</div>
+            <div style={{ fontSize: 72, fontWeight: 900, color: PALETTE.navy }}>DAL GROUP</div>
           )}
         </div>
 
         <div
           style={{
-            marginTop: 44,
-            fontSize: 50,
-            fontWeight: 900,
-            letterSpacing: 6,
-            color: C.ivory,
-            opacity: textIn,
-            transform: `translateY(${(1 - textIn) * 20}px)`,
+            marginTop: 42,
+            width: lineW,
+            height: 2,
+            background: `linear-gradient(90deg, transparent, ${PALETTE.gold}, transparent)`,
           }}
-        >
-          DAL GROUP
-        </div>
+        />
+
         <div
           style={{
-            marginTop: 10,
-            fontSize: 30,
-            fontWeight: 600,
-            letterSpacing: 4.5,
-            color: C.gold,
-            opacity: textIn,
+            marginTop: 28,
+            opacity: sigOp,
+            textAlign: "center",
           }}
         >
-          CLOSER THAN YOU THINK
+          <div
+            style={{
+              fontSize: 40,
+              fontWeight: 900,
+              letterSpacing: 7,
+              color: PALETTE.navy,
+            }}
+          >
+            DAL GROUP
+          </div>
+          <div
+            style={{
+              marginTop: 8,
+              fontSize: 24,
+              fontWeight: 600,
+              letterSpacing: 5,
+              color: "#8E6B38",
+            }}
+          >
+            CLOSER THAN YOU THINK
+          </div>
+          <div
+            style={{
+              marginTop: 10,
+              fontSize: 25,
+              fontWeight: 400,
+              color: "#43536B",
+              direction: "rtl",
+            }}
+          >
+            أقرب مما تتخيل
+          </div>
         </div>
-        <div
-          style={{
-            marginTop: 14,
-            fontSize: 28,
-            fontWeight: 400,
-            color: C.muted,
-            opacity: textIn * 0.9,
-            direction: "rtl",
-          }}
-        >
-          أقرب مما تتخيل
-        </div>
-        <GrainOverlay />
       </AbsoluteFill>
-    </FadeEnvelope>
+    </AbsoluteFill>
   );
 };
 
+/*
+ * DIRECTOR'S CUT V2 — 18 FULL-BLEED CINEMATIC BEATS (2,700 frames = 90.0s @ 30fps)
+ * Zero PowerPoint cards, zero corner pills, zero floating cutouts, zero org charts.
+ */
 export const DalCloserFilm: React.FC = () => {
   useCairo();
+
   return (
-    <AbsoluteFill style={{ backgroundColor: C.obsidian }}>
+    <AbsoluteFill style={{ backgroundColor: PALETTE.obsidian }}>
       <Audio src={staticFile("dal-closer/soundtrack.mp3")} />
-      <Sequence from={0} durationInFrames={450}>
-        <Scene01DayBegins />
+
+      {/* ACT 1 — A DAY BEGINS (0–450f / 00:00–00:15): 3 full-bleed cuts */}
+      <Sequence from={0} durationInFrames={180}>
+        <FilmShot
+          src="dal-closer/assets/environments/nile-sunrise.jpg"
+          duration={180}
+          scaleFrom={1.06}
+          scaleTo={1.16}
+          xFrom={-16}
+          xTo={14}
+          filter="contrast(1.1) saturate(1.06) brightness(0.76) sepia(0.12)"
+          fadeIn={28}
+          fadeOut={22}
+        />
+        <PoeticTitle text="كُلّ صباح…" duration={180} align="center" size={76} />
       </Sequence>
-      <Sequence from={450} durationInFrames={450}>
-        <Scene02ThingsWeShare />
+
+      <Sequence from={160} durationInFrames={140}>
+        <FilmShot
+          src="dal-closer/assets/food/flatbread.jpg"
+          duration={140}
+          scaleFrom={1.14}
+          scaleTo={1.24}
+          yFrom={12}
+          yTo={-14}
+          filter="contrast(1.12) saturate(0.62) sepia(0.32) brightness(0.72)"
+          fadeIn={20}
+          fadeOut={20}
+        />
+        <AbsoluteFill
+          style={{
+            background: "radial-gradient(circle, rgba(224,174,99,0.08) 0%, rgba(7,11,17,0.68) 90%)",
+          }}
+        />
+        <PoeticTitle text="لحظةٌ دافئة…" duration={140} align="center" size={62} />
       </Sequence>
-      <Sequence from={900} durationInFrames={390}>
-        <Scene03LandThatGives />
+
+      <Sequence from={285} durationInFrames={165}>
+        <FilmShot
+          src="dal-closer/assets/environments/nile-sunrise.jpg"
+          duration={165}
+          scaleFrom={1.28}
+          scaleTo={1.16}
+          objectPosition="55% 60%"
+          filter="contrast(1.08) saturate(1.02) brightness(0.78)"
+          fadeIn={20}
+          fadeOut={24}
+        />
+        <PoeticTitle text="تبدأ منها الحياة" sub="A DAY BEGINS" duration={165} align="center" size={58} />
       </Sequence>
-      <Sequence from={1290} durationInFrames={420}>
-        <Scene04PowerToMove />
+
+      <Sequence from={426} durationInFrames={44}>
+        <LightLeak duration={44} color="rgba(232,184,109,0.45)" peak={0.65} />
       </Sequence>
+
+      {/* ACT 2 — THE THINGS WE SHARE (450–900f / 00:15–00:30): 3 macro-to-wide motion cuts */}
+      <Sequence from={450} durationInFrames={195}>
+        <FilmShot
+          src="dal-closer/assets/food/flour-banner.jpg"
+          duration={195}
+          scaleFrom={1.65}
+          scaleTo={1.52}
+          xFrom={-160}
+          xTo={100}
+          filter="contrast(1.12) brightness(0.76) saturate(0.92)"
+          fadeIn={22}
+          fadeOut={20}
+        />
+        <AbsoluteFill style={{ background: "rgba(7,11,17,0.34)" }} />
+        <PoeticTitle text="ما نتقاسمه كل يوم" sub="SAYGA · ZADNA" duration={195} align="center" size={62} />
+      </Sequence>
+
+      <Sequence from={628} durationInFrames={142}>
+        <FilmShot
+          src="dal-closer/assets/food/flour-banner.jpg"
+          duration={142}
+          scaleFrom={1.85}
+          scaleTo={1.98}
+          xFrom={140}
+          xTo={20}
+          objectPosition="50% 45%"
+          filter="contrast(1.15) brightness(0.7) saturate(0.82) sepia(0.14)"
+          fadeIn={18}
+          fadeOut={18}
+        />
+        <AbsoluteFill style={{ background: "rgba(7,11,17,0.42)" }} />
+        <PoeticTitle text="أسماء رافقت البيوت" sub="CAPO · SAFIA" duration={142} align="center" size={60} />
+      </Sequence>
+
+      <Sequence from={755} durationInFrames={145}>
+        <FilmShot
+          src="dal-closer/assets/food/flatbread.jpg"
+          duration={145}
+          scaleFrom={1.32}
+          scaleTo={1.18}
+          filter="contrast(1.1) saturate(0.45) sepia(0.38) brightness(0.68)"
+          fadeIn={18}
+          fadeOut={22}
+        />
+        <PoeticTitle text="أكثر من مجرد غذاء" sub="THE THINGS WE SHARE" duration={145} align="center" size={56} />
+      </Sequence>
+
+      <Sequence from={878} durationInFrames={42}>
+        <LightLeak duration={42} color="rgba(105,196,154,0.35)" peak={0.55} />
+      </Sequence>
+
+      {/* ACT 3 — THE LAND THAT GIVES (900–1290f / 00:30–00:43): 2 human-centered cuts */}
+      <Sequence from={900} durationInFrames={215}>
+        <FilmShot
+          src="dal-closer/assets/agriculture/sudan-sorghum-farmer.jpg"
+          duration={215}
+          scaleFrom={1.06}
+          scaleTo={1.16}
+          objectPosition="50% 22%"
+          filter="contrast(1.08) saturate(0.95) brightness(0.78) sepia(0.12)"
+          fadeIn={22}
+          fadeOut={20}
+        />
+        <AbsoluteFill
+          style={{ background: "linear-gradient(180deg, rgba(6,18,14,0.22) 0%, rgba(6,18,14,0.68) 100%)" }}
+        />
+        <PoeticTitle text="تبدأ الحكاية من الأرض" duration={215} align="center" size={64} />
+      </Sequence>
+
+      <Sequence from={1098} durationInFrames={192}>
+        <FilmShot
+          src="dal-closer/assets/agriculture/sudan-sorghum-farmer.jpg"
+          duration={192}
+          scaleFrom={1.38}
+          scaleTo={1.5}
+          objectPosition="52% 18%"
+          filter="contrast(1.14) saturate(0.84) sepia(0.22) brightness(0.72)"
+          fadeIn={20}
+          fadeOut={24}
+        />
+        <AbsoluteFill style={{ background: "rgba(6,18,14,0.4)" }} />
+        <PoeticTitle text="يدٌ تزرع الأمل" sub="THE LAND THAT GIVES" duration={192} align="center" size={60} />
+      </Sequence>
+
+      <Sequence from={1268} durationInFrames={44}>
+        <LightLeak duration={44} color="rgba(224,154,68,0.42)" peak={0.62} />
+      </Sequence>
+
+      {/* ACT 4 — THE POWER TO MOVE (1290–1710f / 00:43–00:57): 3 dynamic engineering cuts */}
+      <Sequence from={1290} durationInFrames={165}>
+        <FilmShot
+          src="dal-closer/assets/engineering/sutrac-training.jpg"
+          duration={165}
+          scaleFrom={1.06}
+          scaleTo={1.15}
+          objectPosition="48% 26%"
+          filter="contrast(1.14) brightness(0.76) saturate(0.95)"
+          fadeIn={22}
+          fadeOut={18}
+        />
+        <AbsoluteFill style={{ background: "rgba(7,11,17,0.34)" }} />
+        <PoeticTitle text="عقول تبني وتصون" sub="SUTRAC · EST. 1966" duration={165} align="center" size={62} />
+      </Sequence>
+
+      <Sequence from={1438} durationInFrames={142}>
+        {/* Tight macro crop on CAT engine & engineers hands */}
+        <FilmShot
+          src="dal-closer/assets/engineering/sutrac-training.jpg"
+          duration={142}
+          scaleFrom={1.58}
+          scaleTo={1.7}
+          objectPosition="72% 48%"
+          filter="contrast(1.18) brightness(0.72) saturate(0.88)"
+          fadeIn={18}
+          fadeOut={18}
+        />
+        <AbsoluteFill style={{ background: "rgba(7,11,17,0.38)" }} />
+        <PoeticTitle text="دقّة تُبقي الحياة تتحرك" duration={142} align="center" size={56} />
+      </Sequence>
+
+      <Sequence from={1565} durationInFrames={145}>
+        {/* Top-cropped full-bleed DAL Motors showroom hiding embedded lower text */}
+        <FilmShot
+          src="dal-closer/assets/engineering/dal-motors-showroom.jpg"
+          duration={145}
+          scaleFrom={1.42}
+          scaleTo={1.54}
+          objectPosition="50% 6%"
+          filter="contrast(1.12) brightness(0.68) saturate(0.84)"
+          fadeIn={18}
+          fadeOut={22}
+        />
+        <AbsoluteFill
+          style={{
+            background: "linear-gradient(180deg, rgba(7,11,17,0.28) 0%, rgba(7,11,17,0.88) 76%, rgba(7,11,17,0.98) 100%)",
+          }}
+        />
+        <PoeticTitle text="حركة تحمل المستقبل" sub="DAL MOTORS · THE POWER TO MOVE" duration={145} align="center" size={56} />
+      </Sequence>
+
+      {/* ACT 5 — CARE THAT MATTERS (1710–2100f / 00:57–01:10): serene glass light & human warmth */}
       <Sequence from={1710} durationInFrames={390}>
-        <Scene05CareMatters />
+        <AbsoluteFill
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 70% at 32% 45%, #16445A 0%, #0C2233 48%, #070B11 100%)",
+          }}
+        />
+        {/* Soft cinematic depth-of-field bokeh orbs (replaces lifeless SVG plus icon) */}
+        <LightLeak duration={390} color="rgba(125,211,236,0.26)" peak={0.75} />
+        <Sequence from={0} durationInFrames={205}>
+          <PoeticTitle text="الإنسان… أوّلاً" sub="DAL MEDICAL" duration={205} align="center" size={72} color={PALETTE.ivory} />
+        </Sequence>
+        <Sequence from={190} durationInFrames={200}>
+          <PoeticTitle
+            text="ثقةٌ ورعايةٌ تصل حيث تُحتَاج"
+            sub="CARE THAT MATTERS"
+            duration={200}
+            align="center"
+            size={54}
+            color={PALETTE.teal}
+          />
+        </Sequence>
       </Sequence>
-      <Sequence from={2100} durationInFrames={360}>
-        <Scene06Closer />
+
+      {/* ACT 6 — CLOSER THAN YOU THINK: RAPID MEMORY MONTAGE (2100–2460f / 01:10–01:22) */}
+      <Sequence from={2100} durationInFrames={56}>
+        <FilmShot
+          src="dal-closer/assets/environments/nile-sunrise.jpg"
+          duration={56}
+          scaleFrom={1.12}
+          scaleTo={1.24}
+          fadeIn={10}
+          fadeOut={12}
+        />
       </Sequence>
+      <Sequence from={2148} durationInFrames={56}>
+        <FilmShot
+          src="dal-closer/assets/food/flour-banner.jpg"
+          duration={56}
+          scaleFrom={1.68}
+          scaleTo={1.82}
+          fadeIn={10}
+          fadeOut={12}
+        />
+      </Sequence>
+      <Sequence from={2196} durationInFrames={56}>
+        <FilmShot
+          src="dal-closer/assets/agriculture/sudan-sorghum-farmer.jpg"
+          duration={56}
+          scaleFrom={1.2}
+          scaleTo={1.34}
+          objectPosition="50% 24%"
+          fadeIn={10}
+          fadeOut={12}
+        />
+      </Sequence>
+      <Sequence from={2244} durationInFrames={56}>
+        <FilmShot
+          src="dal-closer/assets/engineering/sutrac-training.jpg"
+          duration={56}
+          scaleFrom={1.32}
+          scaleTo={1.46}
+          objectPosition="52% 30%"
+          fadeIn={10}
+          fadeOut={12}
+        />
+      </Sequence>
+      <Sequence from={2292} durationInFrames={168}>
+        <FilmShot
+          src="dal-closer/assets/environments/khartoum-bridge.jpg"
+          duration={168}
+          scaleFrom={1.06}
+          scaleTo={1.16}
+          filter="grayscale(0.35) contrast(1.1) brightness(0.68) sepia(0.18)"
+          fadeIn={16}
+          fadeOut={28}
+        />
+        <AbsoluteFill style={{ background: "rgba(7,11,17,0.4)" }} />
+        <PoeticTitle
+          text="منذ عام 1951… خيوطٌ تنسج حياةً واحدة"
+          sub="ARCHIVAL KHARTOUM · CLOSER THAN YOU THINK"
+          duration={168}
+          align="center"
+          size={52}
+        />
+      </Sequence>
+
+      <Sequence from={2436} durationInFrames={36}>
+        <LightLeak duration={36} color="rgba(255,255,255,0.85)" peak={0.95} />
+      </Sequence>
+
+      {/* ACT 7 — SEAMLESS IVORY BRAND SIGNATURE (2460–2700f / 01:22–01:30) */}
       <Sequence from={2460} durationInFrames={240}>
-        <Scene07Signature />
+        <BrandReveal />
       </Sequence>
+
+      {/* Unified Cinema Framing (2.39:1 Letterbox + Film Grain + Vignette) */}
+      <CinemaFrame />
     </AbsoluteFill>
   );
 };
