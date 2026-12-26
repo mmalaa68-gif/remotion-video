@@ -22,16 +22,15 @@ SEGMENTS = [
 ]
 
 def run(cmd):
-    [invalid URL](cmd, check=True)
+    subprocess.run(cmd, check=True)
 
 def build_minimalist_asmr(path):
     rng = random.Random(42)
     n = int(SR * DUR)
-    # Pre-schedule coffee roast "first crack" pop instants (seconds)
     cracks = [0.45, 1.35, 2.15, 2.75, 4.8, 5.45, 6.05, 6.9, 7.6, 8.35, 8.85, 10.6]
     crack_set = [(c, rng.uniform(0.65, 1.0)) for c in cracks]
 
-    with [invalid URL](path, "w") as wf:
+    with wave.open(path, "w") as wf:
         wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(SR)
@@ -41,28 +40,24 @@ def build_minimalist_asmr(path):
             t = i / SR
             env_m = min(1.0, t / 1.2) * min(1.0, (DUR - t) / 1.8)
 
-            # Warm minimalist espresso-bar drone (D minor/open fifth)
             drone = (
                 0.085 * math.sin(2.0 * math.pi * 73.42 * t)
                 + 0.055 * math.sin(2.0 * math.pi * 110.00 * t)
                 + 0.032 * math.sin(2.0 * math.pi * 146.83 * t)
             ) * (0.88 + 0.12 * math.sin(2.0 * math.pi * 0.22 * t))
 
-            # Subtle plucked warm notes (sparse minimalist feel)
             pluck = 0.0
             for nt, freq in [(0.8, 220.0), (5.0, 261.63), (9.5, 293.66), (15.5, 220.0), (21.2, 293.66), (25.8, 220.0)]:
                 dt = t - nt
                 if 0.0 <= dt <= 2.6:
                     pluck += math.exp(-dt * 2.2) * math.sin(2.0 * math.pi * freq * dt) * 0.09
 
-            # Subtle roast crack ASMR bursts (0–11s)
             crack = 0.0
             for c_t, c_amp in crack_set:
                 dt = t - c_t
                 if 0.0 <= dt <= 0.028:
-                    crack += (rng.uniform(-1.0, 1.0) * math.exp(-dt * 220.0) * 0.26 * c_amp)
+                    crack += rng.uniform(-1.0, 1.0) * math.exp(-dt * 220.0) * 0.26 * c_amp
 
-            # Soft filtered steam / pour ASMR texture (9.5–17.0s)
             steam = 0.0
             if 9.2 <= t <= 17.2:
                 s_env = min(1.0, (t - 9.2) / 1.5) * min(1.0, (17.2 - t) / 2.0)
@@ -70,7 +65,6 @@ def build_minimalist_asmr(path):
                 lp = lp * 0.90 + noise * 0.10
                 steam = (noise - lp) * 0.048 * s_env
 
-            # Signature warm chime on brand reveal (21.2s & 26.0s)
             chime = 0.0
             for ct in (21.2, 26.0):
                 dt = t - ct
@@ -143,4 +137,4 @@ async def main():
     mix_all(placed)
 
 if __name__ == "__main__":
-    [invalid URL](main())
+    asyncio.run(main())
