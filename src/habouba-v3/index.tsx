@@ -6,7 +6,7 @@ const HaboubaV3Root: React.FC = () => (
   <Composition
     id="HaboubaV3"
     component={HaboubaV3}
-    durationInFrames={660}
+    durationInFrames={780}
     fps={30}
     width={1080}
     height={1920}

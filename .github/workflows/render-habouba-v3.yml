@@ -1,10 +1,11 @@
-name: Render BIN HABOUBA V3 — The Mood Campaign (9:16 22s)
+name: Render BIN HABOUBA V3 — True Sign Identity (9:16 26s)
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "src/habouba-v3/**"
+      - "scripts/extract_sign_palette.py"
       - "scripts/build_habouba_v3_audio.py"
       - ".github/workflows/render-habouba-v3.yml"
 
@@ -23,13 +24,22 @@ jobs:
         run: |
           npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install --no-cache-dir edge-tts
-      - name: Read-only copy of approved original Habouba photos (213951, 213953, 213952)
+          pip install --no-cache-dir edge-tts Pillow
+      - name: Extract authentic color palette from public/mahboba/sign.jpg
+        run: python3 scripts/extract_sign_palette.py
+      - name: Read-only copy of approved original photos & storefront sign
         run: |
           python3 - << 'PY'
           import os, shutil
           dst_dir = "public/habouba-v3/media"
           os.makedirs(dst_dir, exist_ok=True)
+          # Copy storefront sign read-only
+          for sp in ("public/mahboba/sign.jpg", "public/mahboba/sign.jpeg", "public/mahboba/sign.png", "public/mahboba/sign.webp"):
+              if os.path.exists(sp):
+                  shutil.copy2(sp, os.path.join(dst_dir, "sign.jpg"))
+                  print("COPIED SIGN:", sp)
+                  break
+          # Copy approved original product photos read-only
           targets = ["213951", "213953", "213952"]
           found = {}
           fallback = []
@@ -40,11 +50,13 @@ jobs:
                   low = fn.lower()
                   if not low.endswith((".jpg", ".jpeg", ".png", ".webp")):
                       continue
+                  if "sign" in low:
+                      continue
                   full = os.path.join(root, fn)
                   for t in targets:
                       if t in fn and t not in found:
                           found[t] = full
-                  if any(k in root.lower() or k in low for k in ("habouba", "coffee")):
+                  if any(k in root.lower() or k in low for k in ("mahboba", "habouba", "coffee")):
                       fallback.append(full)
           for idx, t in enumerate(targets):
               src = found.get(t) or (fallback[idx % len(fallback)] if fallback else None)
@@ -55,9 +67,9 @@ jobs:
               else:
                   print("MISSING:", t)
           PY
-      - name: Build upbeat 118 BPM groove & lively Arabic VO
+      - name: Build 98 BPM boutique groove & Arabic VO
         run: python3 scripts/build_habouba_v3_audio.py
-      - name: Render 1080x1920 22s MP4
+      - name: Render 1080x1920 26s MP4
         run: npx remotion render src/habouba-v3/index.tsx HaboubaV3 out/bin-habouba-v3.mp4 --codec=h264 --crf=18
       - name: Verify MP4 specs
         run: ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 out/bin-habouba-v3.mp4
@@ -65,3 +77,7 @@ jobs:
         with:
           name: bin-habouba-v3-mp4
           path: out/bin-habouba-v3.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habouba-v3-palette-report
+          path: public/habouba-v3/palette-report.json
