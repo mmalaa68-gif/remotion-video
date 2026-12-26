@@ -1,11 +1,10 @@
-name: Render BIN HABOUBA V3 — Storyboard Final (9:16 30s)
+name: Render BIN HABOUBA V3 — Sudanese Heritage Identity (9:16 30s)
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "src/habouba-v3/**"
-      - "scripts/extract_sign_palette.py"
       - "scripts/build_habouba_v3_audio.py"
       - ".github/workflows/render-habouba-v3.yml"
 
@@ -24,20 +23,26 @@ jobs:
         run: |
           npm ci --legacy-peer-deps || npm install --legacy-peer-deps
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install --no-cache-dir edge-tts Pillow
-      - name: Extract authentic color palette from public/mahboba/sign.jpg
-        run: python3 scripts/extract_sign_palette.py
-      - name: Read-only copy of original sign & product photos (213951, 213953, 213952)
+          pip install --no-cache-dir edge-tts
+      - name: Audit & read-only copy all REAL Habouba assets in public/
         run: |
           python3 - << 'PY'
           import os, shutil
           dst_dir = "public/habouba-v3/media"
           os.makedirs(dst_dir, exist_ok=True)
+          print("=== ALL REAL ASSETS IN public/mahboba/ ===")
+          if os.path.exists("public/mahboba"):
+              for fn in sorted(os.listdir("public/mahboba")):
+                  print("  public/mahboba/" + fn)
+          else:
+              print("  (directory not found)")
+
           for sp in ("public/mahboba/sign.jpg", "public/mahboba/sign.jpeg", "public/mahboba/sign.png", "public/mahboba/sign.webp"):
               if os.path.exists(sp):
                   shutil.copy2(sp, os.path.join(dst_dir, "sign.jpg"))
-                  print("COPIED SIGN:", sp)
+                  print("COPIED REAL SIGN:", sp)
                   break
+
           targets = ["213951", "213953", "213952"]
           found = {}
           fallback = []
@@ -59,11 +64,11 @@ jobs:
               if src:
                   out = os.path.join(dst_dir, f"{t}.jpg")
                   shutil.copy2(src, out)
-                  print("COPIED:", src, "->", out)
+                  print("COPIED REAL PHOTO:", src, "->", out)
               else:
                   print("MISSING:", t)
           PY
-      - name: Build 104 BPM audio synced to 30s Storyboard
+      - name: Build synced 30s audio
         run: python3 scripts/build_habouba_v3_audio.py
       - name: Render 1080x1920 30s MP4
         run: npx remotion render src/habouba-v3/index.tsx HaboubaV3 out/bin-habouba-v3.mp4 --codec=h264 --crf=18
@@ -72,13 +77,13 @@ jobs:
       - name: Extract 7 per-scene QA stills
         run: |
           mkdir -p out/qa_stills
-          ffmpeg -y -ss 1.8 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene01_brand_impact.jpg
-          ffmpeg -y -ss 4.8 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene02_identity.jpg
-          ffmpeg -y -ss 9.8 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene03_product_reveal.jpg
-          ffmpeg -y -ss 14.8 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene04_showcase.jpg
-          ffmpeg -y -ss 19.8 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene05_typography.jpg
-          ffmpeg -y -ss 23.0 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene06_brand_hero.jpg
-          ffmpeg -y -ss 29.0 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene07_contact_finale.jpg
+          ffmpeg -y -ss 2.0 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene01_opening.jpg
+          ffmpeg -y -ss 6.0 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene02_heritage_sign.jpg
+          ffmpeg -y -ss 10.5 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene03_product1.jpg
+          ffmpeg -y -ss 16.5 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene04_showcase.jpg
+          ffmpeg -y -ss 20.5 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene05_typography.jpg
+          ffmpeg -y -ss 24.0 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene06_brand_hero.jpg
+          ffmpeg -y -ss 29.0 -i out/bin-habouba-v3.mp4 -frames:v 1 out/qa_stills/scene07_contact.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: bin-habouba-v3-mp4
@@ -87,7 +92,3 @@ jobs:
         with:
           name: habouba-v3-scene-qa-stills
           path: out/qa_stills/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: habouba-v3-palette-report
-          path: public/habouba-v3/palette-report.json
